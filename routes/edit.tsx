@@ -29,8 +29,8 @@ export default function EditPage({ data }: PageProps<{ lang: Locale }>) {
         <meta name="robots" content="noindex" />
       </Head>
 
-      <div class="min-h-[100dvh] w-full overflow-x-hidden flex flex-col items-center justify-between px-5 sm:px-6 pt-5 pb-4 sm:pt-10 bg-gradient-to-br from-qr-cream via-qr-sunsetMid to-qr-sunset1">
-        <main class="w-full max-w-xl space-y-6">
+      <div class="min-h-[100dvh] w-full overflow-x-hidden flex flex-col items-center justify-between px-4 sm:px-6 pt-3.5 pb-4 sm:pt-7 bg-gradient-to-br from-qr-cream via-qr-sunsetMid to-qr-sunset1">
+        <main class="w-full max-w-xl space-y-3 sm:space-y-4">
           <PageTopBar
             lang={lang}
             rightSlot={
@@ -43,20 +43,11 @@ export default function EditPage({ data }: PageProps<{ lang: Locale }>) {
             }
           />
 
-          {/* Header */}
-          <header class="text-center space-y-2">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border-2 border-black bg-amber-200 text-xs font-black uppercase tracking-wider text-black shadow-chunky">
-              <span>👑</span>
-              <span>{es ? "QR editable" : "Editable QR"}</span>
-            </span>
-            <h1 class="text-3xl sm:text-5xl font-black text-black tracking-tight">
-              {es ? "Editar QR dinámico" : "Edit Dynamic QR"}
+          {/* Compact Header */}
+          <header class="text-center">
+            <h1 class="text-2xl sm:text-3xl font-black text-[#1e1714] tracking-tight">
+              {es ? "Gestionar QR" : "Manage QR"}
             </h1>
-            <p class="text-sm sm:text-base font-bold text-[#4a3f39]">
-              {es
-                ? "Actualiza el destino, la ruta y el sticker de tu código QR"
-                : "Update your QR code destination, routing, and sticker"}
-            </p>
           </header>
 
           {/* Edit Form Island */}

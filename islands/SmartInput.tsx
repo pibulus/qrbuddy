@@ -174,6 +174,7 @@ export default function SmartInput(
   // Snapshot of the original destination URL before wrapping it in an editable
   // short link, so switching back to Static restores the direct URL cleanly.
   const [staticSourceUrl, setStaticSourceUrl] = useState("");
+  const activateStatsEditableRef = useRef<() => void>(() => {});
 
   // Broadcast vault drawer visibility so top-left Saved capsule stays synced
   useEffect(() => {
@@ -292,11 +293,16 @@ export default function SmartInput(
         );
       }
     };
+    const onActivateStatsEditable = () => activateStatsEditableRef.current();
     globalThis.addEventListener("qrb-open-library", handleOpenLibrary);
     globalThis.addEventListener("qrb-open-vault", handleOpenLibrary);
     globalThis.addEventListener("qrb-open-inspector", handleOpenInspector);
     globalThis.addEventListener("qr-edit-label", handleEditLabel);
     globalThis.addEventListener("qrb-open-behavior", handleOpenBehavior);
+    globalThis.addEventListener(
+      "qrb-activate-editable-from-stats",
+      onActivateStatsEditable,
+    );
     globalThis.addEventListener(
       "qrb-print-artifact",
       handlePrintArtifact as EventListener,
@@ -345,6 +351,10 @@ export default function SmartInput(
       globalThis.removeEventListener("qrb-open-inspector", handleOpenInspector);
       globalThis.removeEventListener("qr-edit-label", handleEditLabel);
       globalThis.removeEventListener("qrb-open-behavior", handleOpenBehavior);
+      globalThis.removeEventListener(
+        "qrb-activate-editable-from-stats",
+        onActivateStatsEditable,
+      );
       globalThis.removeEventListener(
         "qrb-print-artifact",
         handlePrintArtifact as EventListener,
@@ -746,6 +756,20 @@ export default function SmartInput(
       isDynamic.value = true;
       haptics.light();
       requestAnimationFrame(() => textInputRef.current?.focus());
+    }
+  };
+
+  // Keep the latest handler wired for 1-tap activation from the flipped PocketStatsFace.
+  activateStatsEditableRef.current = () => {
+    const hasValidTarget = looksLikeUrl(url.value) ||
+      (isSequential && sequentialUrls.some((u) => looksLikeUrl(u)));
+    if (hasValidTarget) {
+      handleCreateEditable(editableLabel);
+    } else {
+      globalThis.dispatchEvent(
+        new CustomEvent("qrb-flip-stats", { detail: { open: false } }),
+      );
+      handleCreateEditable(editableLabel);
     }
   };
 
@@ -1724,7 +1748,7 @@ export default function SmartInput(
                       ? "Nombre (ej. Menú, Mesa 4)"
                       : "Name (e.g. Lunch Menu)"}
                     aria-label={isSpanish ? "Nombre del QR" : "QR name"}
-                    class="flex-1 min-w-0 min-h-[38px] px-3 py-1.5 rounded-xl border-2 border-[#1e1714]/25 focus:border-[#1e1714] focus:outline-none bg-[#fbf1e4] text-xs font-bold text-[#1e1714] placeholder:text-[#7c7267]"
+                    class="flex-1 min-w-0 min-h-[38px] px-3 py-1.5 rounded-xl border-2 border-[#1e1714]/25 focus:border-[#1e1714] focus:outline-none bg-[#fbf1e4] text-base sm:text-xs font-bold text-[#1e1714] placeholder:text-[#7c7267]"
                   />
                   <button
                     type="button"
@@ -1787,9 +1811,9 @@ export default function SmartInput(
                     ? "Nombra este QR (ej. Menú Comida, Mesa 4)"
                     : "Name this QR (e.g. Lunch Menu, Table 4)"}
                   aria-label={isSpanish ? "Nombre del QR" : "QR name"}
-                  class="w-full min-h-[34px] px-2.5 py-1 rounded-lg border border-[#1e1714]/35 focus:border-[#1e1714] focus:outline-none bg-[#fffef7] text-xs font-bold text-[#1e1714] placeholder:text-[#7c7267]"
+                  class="w-full min-h-[34px] px-2.5 py-1 rounded-lg border border-[#1e1714]/35 focus:border-[#1e1714] focus:outline-none bg-[#fffef7] text-base sm:text-xs font-bold text-[#1e1714] placeholder:text-[#7c7267]"
                 />
-                <div class="flex items-center justify-between gap-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-1">
                   <button
                     type="button"
                     onClick={() => {
@@ -1797,11 +1821,25 @@ export default function SmartInput(
                       haptics.light();
                       textInputRef.current?.focus();
                     }}
-                    class={`${STAGE_TOOL_BTN} ${STAGE_PRESS} min-h-[32px] px-2.5 rounded-lg font-black`}
+                    class={`${STAGE_TOOL_BTN} ${STAGE_PRESS} min-h-[32px] px-2 rounded-lg font-black text-[11px] sm:text-xs whitespace-nowrap`}
                   >
                     {isSpanish ? "Desvincular" : "Detach"}
                   </button>
-                  <div class="flex items-center gap-1.5 shrink-0">
+                  <div class="flex flex-wrap items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        globalThis.dispatchEvent(
+                          new CustomEvent("qrb-flip-stats", {
+                            detail: { open: true },
+                          }),
+                        );
+                        haptics.light();
+                      }}
+                      class={`${STAGE_TOOL_BTN} ${STAGE_PRESS} min-h-[32px] px-2 rounded-lg font-black text-[11px] sm:text-xs whitespace-nowrap`}
+                    >
+                      {isSpanish ? "Datos ↻" : "Stats ↻"}
+                    </button>
                     <button
                       type="button"
                       onClick={async () => {
@@ -1817,7 +1855,7 @@ export default function SmartInput(
                           haptics.error();
                         }
                       }}
-                      class={`${STAGE_TOOL_BTN} ${STAGE_PRESS} min-h-[32px] px-2.5 rounded-lg font-black`}
+                      class={`${STAGE_TOOL_BTN} ${STAGE_PRESS} min-h-[32px] px-2 rounded-lg font-black text-[11px] sm:text-xs whitespace-nowrap`}
                     >
                       {isSpanish ? "Copiar llave" : "Copy key"}
                     </button>
@@ -1827,7 +1865,7 @@ export default function SmartInput(
                           editUrl.value.includes("?") ? "&" : "?"
                         }lang=es`
                         : editUrl.value}
-                      class={`${STAGE_TOOL_BTN} ${STAGE_PRESS} min-h-[32px] inline-flex items-center px-2.5 rounded-lg bg-[#1e1714] text-[#fffef7] hover:bg-[#3b2e25] font-black`}
+                      class={`${STAGE_TOOL_BTN} ${STAGE_PRESS} min-h-[32px] inline-flex items-center px-2 rounded-lg bg-[#1e1714] text-[#fffef7] hover:bg-[#3b2e25] font-black text-[11px] sm:text-xs whitespace-nowrap`}
                     >
                       {isSpanish ? "Panel ↗" : "Manage ↗"}
                     </a>

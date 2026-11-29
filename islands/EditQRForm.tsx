@@ -14,7 +14,6 @@ import { getClientLocale, type Locale } from "../utils/i18n.ts";
 
 // Sub-components
 import AnalyticsDashboard from "../components/edit-qr/FieldReportCard.tsx";
-import QRStatusCard from "../components/edit-qr/QRStatusCard.tsx";
 import RoutingModeSelector from "../components/edit-qr/RoutingModeSelector.tsx";
 import RoutingConfigForm from "../components/edit-qr/RoutingConfigForm.tsx";
 import SplashSettings, {
@@ -383,12 +382,10 @@ export default function EditQRForm({ lang }: { lang?: Locale } = {}) {
   }
 
   return (
-    <div class="space-y-6">
-      {/* QR Status Card + Sticker Re-download */}
-      <QRStatusCard qrData={qrData} lang={lang} />
-
-      {/* Analytics Dashboard */}
+    <div class="space-y-3.5 sm:space-y-4">
+      {/* Unified Stats + Flippable QR Card */}
       <AnalyticsDashboard
+        qrData={qrData}
         analytics={qrData.analytics}
         totalVisits={qrData.scan_count}
         shortCode={qrData.short_code}
@@ -396,7 +393,7 @@ export default function EditQRForm({ lang }: { lang?: Locale } = {}) {
       />
 
       {/* Edit Form */}
-      <div class="bg-qr-cream border-4 border-black rounded-3xl p-4 sm:p-6 space-y-5 shadow-chunky">
+      <div class="bg-qr-cream border-4 border-black rounded-3xl p-3.5 sm:p-5 space-y-3.5 shadow-chunky">
         <h2 class="text-xl sm:text-2xl font-black text-black tracking-tight">
           {isSpanish ? "Ajustes del QR" : "Edit QR Settings"}
         </h2>
@@ -599,8 +596,8 @@ export default function EditQRForm({ lang }: { lang?: Locale } = {}) {
           </label>
           <p class="text-xs font-semibold text-[#574c44]">
             {isSpanish
-              ? "Desmarca para pausar este QR (los escaneos mostrarán la página KABOOM)"
-              : "Uncheck to pause this QR (scans will show KABOOM page)"}
+              ? "Desmarca para pausar este QR (mostrará «Enlace cerrado»)"
+              : "Uncheck to pause this QR (scans will show Link closed)"}
           </p>
         </div>
 

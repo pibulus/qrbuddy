@@ -1008,3 +1008,46 @@ Deno.test("Boom page uses calm 'Link closed' copy without 'Poof'/'Puf'", async (
     "routes/boom.tsx must not contain 'Poof' or 'Puf'",
   );
 });
+
+Deno.test("QRCard 3D stats flip & unified /edit dashboard wire cleanly without banned hexes", async () => {
+  const read = (p: string) =>
+    Deno.readTextFile(new URL(`../${p}`, import.meta.url));
+  const [pocketSrc, canvasSrc, editFormSrc, fieldSrc] = await Promise.all([
+    read("components/PocketStatsFace.tsx"),
+    read("islands/QRCanvas.tsx"),
+    read("islands/EditQRForm.tsx"),
+    read("components/edit-qr/FieldReportCard.tsx"),
+  ]);
+
+  assert(
+    canvasSrc.includes("data-qrb-stats-flip") &&
+      canvasSrc.includes("PocketStatsFace"),
+    "QRCanvas must wire data-qrb-stats-flip and PocketStatsFace back card",
+  );
+  assert(
+    pocketSrc.includes("data-activate-editable-stats"),
+    "PocketStatsFace must expose 1-tap editable activation CTA",
+  );
+  assert(
+    editFormSrc.includes("qrData={qrData}") &&
+      !editFormSrc.includes("KABOOM"),
+    "EditQRForm should pass qrData to unified AnalyticsDashboard and avoid KABOOM copy",
+  );
+  assert(
+    fieldSrc.includes("deriveQRStatus") &&
+      fieldSrc.includes('setCardFace("qr")'),
+    "FieldReportCard should unify QR status & flippable QR view",
+  );
+  for (
+    const [name, src] of [
+      ["PocketStatsFace.tsx", pocketSrc],
+      ["QRCanvas.tsx", canvasSrc],
+      ["FieldReportCard.tsx", fieldSrc],
+    ]
+  ) {
+    assert(
+      !/#(?:fff|ffffff|000|000000)\b/i.test(src),
+      `${name} must not contain raw #fff/#000 hexes`,
+    );
+  }
+});

@@ -126,6 +126,9 @@ export default function HomeStage(
                   triggerDownload={triggerDownload}
                   isDestructible={isDestructible}
                   isDynamic={isDynamic}
+                  editUrl={editUrl}
+                  isBucket={isBucket}
+                  enableStatsFlip
                   logoUrl={logoUrl}
                   maxDownloads={maxDownloads}
                   frameConfig={frameConfig}

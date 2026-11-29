@@ -1,3 +1,4 @@
+import { useSignal } from "@preact/signals";
 import { useEffect, useState } from "preact/hooks";
 import { QRData } from "../../hooks/useQRData.ts";
 import { getClientLocale, type Locale } from "../../utils/i18n.ts";
@@ -8,13 +9,28 @@ import {
   openPricingModal,
   pricingModalOpen,
 } from "../../islands/PricingModal.tsx";
+import QRCanvas from "../../islands/QRCanvas.tsx";
+import { addToast } from "../../islands/ToastManager.tsx";
+import { getHistory, getSavedItemByShortCode } from "../../utils/history.ts";
+import { loadDesignPreferences } from "../../utils/design-preferences.ts";
+import type { QR_STYLES } from "../../utils/qr-styles.ts";
+import type { QRStyle } from "../../types/qr-types.ts";
+import { deriveQRStatus, type QRStatusLabel } from "./QRStatusCard.tsx";
 
 interface AnalyticsDashboardProps {
   analytics: QRData["analytics"];
   totalVisits?: number;
   shortCode?: string;
+  qrData?: QRData;
   lang?: Locale;
 }
+
+const STATUS_LABELS_ES: Record<QRStatusLabel, string> = {
+  "Active ✓": "Activo ✓",
+  Paused: "En pausa",
+  Exhausted: "Agotado",
+  Expired: "Vencido",
+};
 
 export interface FormattedVisitTime {
   relative: string;
@@ -308,13 +324,36 @@ export default function AnalyticsDashboard(
     analytics,
     totalVisits: _totalVisits,
     shortCode = "qr",
+    qrData,
     lang,
   }: AnalyticsDashboardProps,
 ) {
   const isSpanish = getClientLocale(lang) === "es";
   const [hasPass, setHasPass] = useState(false);
   const [windowDays, setWindowDays] = useState<7 | 30>(7);
+  const [cardFace, setCardFace] = useState<"stats" | "qr">("stats");
+  const [savedLabel, setSavedLabel] = useState("");
   const isModalOpen = pricingModalOpen.value;
+
+  const baseUrl = typeof globalThis !== "undefined" &&
+      globalThis.location
+    ? `${globalThis.location.protocol}//${globalThis.location.host}`
+    : "https://qrbuddy.app";
+  const codeForRedirect = qrData?.short_code ?? shortCode;
+  const redirectUrl = `${baseUrl}/r?code=${codeForRedirect}`;
+
+  const qrUrl = useSignal(redirectUrl);
+  const qrStyle = useSignal<keyof typeof QR_STYLES | "custom">("sunset");
+  const triggerDownload = useSignal(false);
+  const customStyle = useSignal<QRStyle | null>(null);
+  const logoUrl = useSignal("");
+  const frameConfig = useSignal<{ enabled: boolean; caption: string } | null>(
+    null,
+  );
+
+  useEffect(() => {
+    qrUrl.value = redirectUrl;
+  }, [redirectUrl]);
 
   useEffect(() => {
     const syncPass = () => setHasPass(checkHasPassport());
@@ -327,23 +366,198 @@ export default function AnalyticsDashboard(
     };
   }, [isModalOpen]);
 
+  useEffect(() => {
+    if (!qrData) return;
+    const syncLabel = () => {
+      const savedEntry = getSavedItemByShortCode(qrData.short_code);
+      const serverLabel = typeof qrData.title === "string" &&
+          qrData.title.trim() &&
+          qrData.title.trim() !== qrData.destination_url.trim()
+        ? qrData.title.trim()
+        : "";
+      const label = (typeof savedEntry?.metadata?.label === "string" &&
+          savedEntry.metadata.label.trim()
+        ? savedEntry.metadata.label.trim()
+        : "") ||
+        serverLabel ||
+        (typeof savedEntry?.metadata?.title === "string" &&
+            savedEntry.metadata.title.trim() &&
+            savedEntry.metadata.title.trim() !== qrData.destination_url.trim()
+          ? savedEntry.metadata.title.trim()
+          : "");
+      setSavedLabel(label);
+    };
+    syncLabel();
+    globalThis.addEventListener?.("history-updated", syncLabel);
+    return () => globalThis.removeEventListener?.("history-updated", syncLabel);
+  }, [qrData?.short_code, qrData?.destination_url, qrData?.title]);
+
+  useEffect(() => {
+    if (!qrData) return;
+    const saved = getHistory().find((item) =>
+      item.metadata?.shortCode === qrData.short_code ||
+      item.content.includes(`code=${qrData.short_code}`)
+    )?.metadata?.design;
+    const prefs = saved ? null : loadDesignPreferences();
+    const design = saved ?? (prefs
+      ? {
+        style: prefs.style,
+        customStyle: prefs.customStyle,
+        logoUrl: prefs.logoUrl,
+        frameConfig: prefs.frameConfig,
+      }
+      : null);
+    if (!design) return;
+    qrStyle.value = design.style as keyof typeof QR_STYLES | "custom";
+    customStyle.value = design.customStyle ?? null;
+    logoUrl.value = design.logoUrl ?? "";
+    frameConfig.value = design.frameConfig?.enabled
+      ? {
+        enabled: true,
+        caption: design.frameConfig.caption ?? "",
+      }
+      : null;
+  }, [qrData?.short_code]);
+
   if (!analytics) return null;
+
+  const derivedStatus = qrData ? deriveQRStatus(qrData) : null;
+  const statusText = derivedStatus
+    ? (isSpanish
+      ? STATUS_LABELS_ES[derivedStatus.status]
+      : derivedStatus.status)
+    : null;
+  const statusBadgeClass = derivedStatus?.isActive
+    ? "bg-[#9ef0c8] text-[#1e1714] border-[#1e1714]"
+    : "bg-amber-200 text-[#1e1714] border-[#1e1714]";
+
+  const copyRedirectLink = async () => {
+    try {
+      await navigator.clipboard.writeText(redirectUrl);
+      haptics.success();
+      addToast(isSpanish ? "Copiado" : "Copied", 2000);
+    } catch {
+      haptics.error();
+      addToast(
+        isSpanish
+          ? "No se pudo acceder al portapapeles"
+          : "Couldn't reach the clipboard",
+        3000,
+      );
+    }
+  };
+
+  const renderCardHeader = () => (
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2 min-w-0">
+        {statusText && (
+          <span
+            class={`inline-flex items-center px-2.5 py-0.5 rounded-full border-2 text-xs font-black shrink-0 ${statusBadgeClass}`}
+          >
+            {statusText}
+          </span>
+        )}
+        <h2 class="text-lg sm:text-xl font-black text-[#1e1714] tracking-tight truncate">
+          {savedLabel || (qrData ? `/r?code=${codeForRedirect}` : (
+            isSpanish ? "Analíticas" : "Analytics"
+          ))}
+        </h2>
+      </div>
+
+      {qrData && (
+        <div
+          class="inline-flex items-center rounded-full bg-[#efe9dc] p-0.5 border-2 border-[#1e1714] shrink-0"
+          role="group"
+          aria-label={isSpanish ? "Vista de tarjeta" : "Card view"}
+        >
+          <button
+            type="button"
+            aria-pressed={cardFace === "stats"}
+            onClick={() => {
+              haptics.light();
+              setCardFace("stats");
+            }}
+            class={`min-h-[34px] px-3 rounded-full text-xs font-black transition-all ${
+              cardFace === "stats"
+                ? "bg-[#1e1714] text-[#fffef7]"
+                : "text-[#4a3f39] hover:text-[#1e1714]"
+            }`}
+          >
+            {isSpanish ? "Datos" : "Stats"}
+          </button>
+          <button
+            type="button"
+            aria-pressed={cardFace === "qr"}
+            onClick={() => {
+              haptics.light();
+              setCardFace("qr");
+            }}
+            class={`min-h-[34px] px-3 rounded-full text-xs font-black transition-all ${
+              cardFace === "qr"
+                ? "bg-[#1e1714] text-[#fffef7]"
+                : "text-[#4a3f39] hover:text-[#1e1714]"
+            }`}
+          >
+            QR ↻
+          </button>
+        </div>
+      )}
+    </div>
+  );
+
+  const renderQrFace = () => (
+    <div class="pt-1 pb-2 flex flex-col items-center gap-3">
+      <div class="w-full max-w-[220px] pb-3">
+        <QRCanvas
+          url={qrUrl}
+          style={qrStyle}
+          customStyle={customStyle}
+          logoUrl={logoUrl}
+          triggerDownload={triggerDownload}
+          frameConfig={frameConfig}
+          listenForExportEvents
+          lang={lang}
+        />
+      </div>
+      <div class="w-full flex flex-col sm:flex-row gap-2">
+        <input
+          id="qr-redirect-url"
+          type="text"
+          value={redirectUrl}
+          aria-label={isSpanish
+            ? "URL pública de redirección"
+            : "Public Redirect URL"}
+          readOnly
+          class="flex-1 min-w-0 min-h-[44px] px-3 py-2 border-2 border-[#1e1714]/25 bg-[#fbf1e4] rounded-2xl text-base sm:text-xs font-mono text-[#1e1714] focus:border-[#1e1714] focus:outline-none"
+        />
+        <button
+          type="button"
+          onClick={copyRedirectLink}
+          class="min-h-[44px] px-4 py-2 bg-[#ffbe0b] hover:bg-[#ffd04a] text-[#1e1714] rounded-2xl border-2 border-[#1e1714] font-black text-xs shadow-chunky transition-all active:scale-95 shrink-0"
+        >
+          {isSpanish ? "Copiar link" : "Copy link"}
+        </button>
+      </div>
+    </div>
+  );
 
   if (analytics.available === false) {
     return (
       <section
-        class="bg-white border-4 border-black rounded-3xl p-4 sm:p-6 shadow-chunky"
+        class="bg-[#fffef7] border-4 border-[#1e1714] rounded-3xl p-4 sm:p-5 space-y-3 shadow-chunky"
         role="status"
         aria-label={isSpanish ? "Estado de analíticas" : "Analytics status"}
       >
-        <h2 class="text-xl sm:text-2xl font-black text-black tracking-tight">
-          {isSpanish ? "Analíticas" : "Analytics"}
-        </h2>
-        <p class="mt-2 text-sm font-bold text-[#4a3f39]">
-          {isSpanish
-            ? "Las estadísticas no están disponibles por ahora. Recarga para reintentar; los ajustes del QR siguen funcionando."
-            : "Stats are temporarily unavailable. Reload to retry; your QR settings still work."}
-        </p>
+        {renderCardHeader()}
+        {qrData && cardFace === "qr"
+          ? renderQrFace()
+          : (
+            <p class="text-sm font-bold text-[#4a3f39]">
+              {isSpanish
+                ? "Las estadísticas no están disponibles por ahora. Recarga para reintentar; los ajustes del QR siguen funcionando."
+                : "Stats are temporarily unavailable. Reload to retry; your QR settings still work."}
+            </p>
+          )}
       </section>
     );
   }
@@ -415,340 +629,378 @@ export default function AnalyticsDashboard(
 
   return (
     <section
-      class="bg-white border-4 border-black rounded-3xl p-4 sm:p-6 space-y-4 shadow-chunky"
-      aria-label={windowDays === 30 && hasPass
+      class="bg-[#fffef7] border-4 border-[#1e1714] rounded-3xl p-3.5 sm:p-5 space-y-2.5 shadow-chunky"
+      aria-label={qrData && cardFace === "qr"
+        ? (isSpanish ? "Código QR y enlace" : "QR Code & Link")
+        : windowDays === 30 && hasPass
         ? (isSpanish ? "Analíticas de 30 días" : "30-Day Analytics")
         : (isSpanish ? "Analíticas de 7 días" : "7-Day Analytics")}
     >
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-2">
-          <h2 class="text-xl sm:text-2xl font-black text-black tracking-tight">
-            {isSpanish ? "Analíticas" : "Analytics"}
-          </h2>
-          <span class="text-xs font-black bg-amber-200 text-black border-2 border-black px-3 py-1 rounded-full">
-            {isSpanish ? "Últimos" : "Last"}{" "}
-            {windowDays === 30 && hasPass ? "30" : "7"}{" "}
-            {isSpanish ? "días" : "Days"} · {activeTotal}{" "}
-            {visitWord(activeTotal)}
-          </span>
-        </div>
+      {renderCardHeader()}
 
-        {/* 7 Days / 30 Days Toggle */}
-        <div
-          class="inline-flex items-center rounded-full bg-amber-50 p-1 border-2 border-black"
-          role="group"
-          aria-label={isSpanish ? "Rango de analíticas" : "Analytics range"}
-        >
-          <button
-            type="button"
-            aria-pressed={windowDays === 7 || !hasPass}
-            onClick={() => {
-              haptics.light();
-              setWindowDays(7);
-            }}
-            class={`min-h-[44px] px-3 rounded-full text-xs font-black transition-all ${
-              windowDays === 7 || !hasPass
-                ? "bg-black text-white"
-                : "text-[#4a3f39] hover:bg-amber-100"
-            }`}
-          >
-            {isSpanish ? "7 días" : "7 Days"}
-          </button>
-          <button
-            type="button"
-            aria-pressed={windowDays === 30 && hasPass}
-            onClick={handleSelect30Days}
-            class={`min-h-[44px] px-3 rounded-full text-xs font-black transition-all ${
-              windowDays === 30 && hasPass
-                ? "bg-black text-white"
-                : "text-[#4a3f39] hover:bg-amber-100"
-            }`}
-          >
-            {isSpanish ? "30 días" : "30 Days"}
-            {!hasPass ? " 🛂" : ""}
-          </button>
-        </div>
-      </div>
-
-      {/* Screen-reader full breakdown */}
-      <p class="sr-only">
-        {isSpanish
-          ? `Total de los últimos ${
-            windowDays === 30 && hasPass ? "30" : "7"
-          } días: ${activeTotal} visitas registradas. Desglose diario: ${summaryText}. Última visita registrada: ${lastVisit.relative}${
-            lastVisit.localDateTime ? ` (${lastVisit.localDateTime})` : ""
-          }.`
-          : `Last ${
-            windowDays === 30 && hasPass ? "30" : "7"
-          } days total: ${activeTotal} recorded visits. Daily breakdown: ${summaryText}. Last recorded visit: ${lastVisit.relative}${
-            lastVisit.localDateTime ? ` (${lastVisit.localDateTime})` : ""
-          }.`}
-      </p>
-
-      {/* Activity Chart */}
-      <div class="bg-qr-cream rounded-2xl p-3.5 border-2 border-black flex flex-col justify-between min-w-0">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <p class="text-xs text-black font-black uppercase tracking-wider">
-            {windowDays === 30 && hasPass
-              ? (isSpanish ? "Actividad de 30 días" : "30-Day Activity")
-              : (isSpanish ? "Actividad de 7 días" : "7-Day Activity")}
-          </p>
-          <span class="text-[11px] font-bold text-[#574c44]">
+      {qrData && cardFace === "qr" ? renderQrFace() : (
+        <>
+          {/* Screen-reader full breakdown */}
+          <p class="sr-only">
             {isSpanish
-              ? "Pasa el cursor o toca las barras para ver conteos"
-              : "Hover or tap bars for counts"}
-          </span>
-        </div>
+              ? `Total de los últimos ${
+                windowDays === 30 && hasPass ? "30" : "7"
+              } días: ${activeTotal} visitas registradas. Desglose diario: ${summaryText}. Última visita registrada: ${lastVisit.relative}${
+                lastVisit.localDateTime ? ` (${lastVisit.localDateTime})` : ""
+              }.`
+              : `Last ${
+                windowDays === 30 && hasPass ? "30" : "7"
+              } days total: ${activeTotal} recorded visits. Daily breakdown: ${summaryText}. Last recorded visit: ${lastVisit.relative}${
+                lastVisit.localDateTime ? ` (${lastVisit.localDateTime})` : ""
+              }.`}
+          </p>
 
-        {windowDays === 30 && hasPass
-          ? (
-            <div
-              class="flex items-end justify-between gap-[2px] pt-4 pb-1 h-20"
-              role="group"
-              aria-label={isSpanish
-                ? `Últimos 30 días: ${monthTotal} visitas registradas`
-                : `Last 30 days: ${monthTotal} recorded visits`}
-            >
-              {activeBars.map((bar) => (
-                <div
-                  key={bar.index}
-                  tabIndex={0}
-                  role="img"
-                  title={`${bar.dateShort}: ${bar.count}`}
-                  aria-label={isSpanish
-                    ? `${bar.dayShort} ${bar.dateShort}: ${bar.count} ${
-                      bar.count === 1
-                        ? "visita registrada"
-                        : "visitas registradas"
-                    }`
-                    : `${bar.dayShort} ${bar.dateShort}: ${bar.count} recorded ${
-                      bar.count === 1 ? "visit" : "visits"
-                    }`}
-                  class="group flex-1 h-14 flex items-end justify-center focus:outline-none"
-                >
-                  <div
-                    class={`w-full rounded-t-sm border border-black/70 transition-all ${
-                      bar.count > 0
-                        ? "bg-qr-pop group-hover:bg-amber-300 group-focus-visible:bg-amber-300"
-                        : "bg-black/10"
-                    }`}
-                    style={{ height: `${bar.heightPx}px` }}
-                  />
-                </div>
-              ))}
-            </div>
-          )
-          : (
-            <div
-              class="flex items-end justify-between gap-1.5 pt-6 pb-1"
-              role="group"
-              aria-label={isSpanish
-                ? `Últimos 7 días: ${weekTotal} visitas registradas`
-                : `Last 7 days: ${weekTotal} recorded visits`}
-            >
-              {bars7.map((bar) => (
-                <div
-                  key={bar.index}
-                  tabIndex={0}
-                  role="img"
-                  aria-label={isSpanish
-                    ? `${bar.dayShort} ${bar.dateShort}: ${bar.count} ${
-                      bar.count === 1
-                        ? "visita registrada"
-                        : "visitas registradas"
-                    }`
-                    : `${bar.dayShort} ${bar.dateShort}: ${bar.count} recorded ${
-                      bar.count === 1 ? "visit" : "visits"
-                    }`}
-                  class="group relative flex-1 flex flex-col items-center gap-1.5 focus:outline-none min-w-0"
-                >
-                  {/* Count badge (always subtly legible, high-contrast pill on hover/focus) */}
-                  <span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-black leading-none border border-transparent text-[#4a3f39] group-hover:bg-amber-200 group-hover:text-black group-hover:border-black group-focus-visible:bg-amber-200 group-focus-visible:text-black group-focus-visible:border-black transition-all">
-                    {bar.count}
-                  </span>
-
-                  {/* Bar track */}
-                  <div class="w-full h-14 flex items-end justify-center">
-                    <div
-                      class={`w-full max-w-[28px] rounded-t-lg border-2 border-black transition-all ${
-                        bar.count > 0
-                          ? "bg-qr-pop group-hover:bg-amber-300 group-focus-visible:bg-amber-300"
-                          : "bg-black/10"
-                      }`}
-                      style={{ height: `${bar.heightPx}px` }}
-                    />
-                  </div>
-
-                  {/* Day-of-week label */}
-                  <span
-                    class="text-[11px] font-black text-black leading-none"
-                    title={`${bar.dayShort}, ${bar.dateShort}`}
-                  >
-                    {bar.dayInitial}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-      </div>
-
-      {/* Device Breakdown Pills */}
-      <div class="flex flex-wrap items-center gap-2 text-xs font-black text-black">
-        <span class="bg-qr-cream border-2 border-black px-3 py-1.5 rounded-full">
-          📱 iOS: {analytics.devices?.ios ?? 0}
-        </span>
-        <span class="bg-qr-cream border-2 border-black px-3 py-1.5 rounded-full">
-          🤖 Android: {analytics.devices?.android ?? 0}
-        </span>
-        <span class="bg-qr-cream border-2 border-black px-3 py-1.5 rounded-full">
-          💻 {isSpanish ? "Escritorio" : "Desktop"}:{" "}
-          {analytics.devices?.desktop ?? 0}
-        </span>
-        {(analytics.devices?.other ?? 0) > 0 && (
-          <span class="bg-qr-cream border-2 border-black px-3 py-1.5 rounded-full">
-            🌐 {isSpanish ? "Otros" : "Other"}: {analytics.devices?.other ?? 0}
-          </span>
-        )}
-      </div>
-
-      {/* Passport Field Report */}
-      {hasPass
-        ? (
-          <div class="bg-qr-cream border-2 border-black rounded-2xl p-3.5 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border-2 border-black bg-amber-200 text-[11px] font-black uppercase tracking-wide text-black shadow-sm">
-                🛂 {isSpanish
-                  ? "REPORTE DE CAMPO DEL PASAPORTE"
-                  : "PASSPORT FIELD REPORT"}
+          {/* Compact 4-Col KPI Strip */}
+          <div class="grid grid-cols-4 gap-1.5 sm:gap-2">
+            <div class="bg-[#fbf1e4] border-2 border-[#1e1714] rounded-xl px-2 py-1.5 min-w-0">
+              <span class="text-[10px] font-black uppercase tracking-wider text-[#574c44] block leading-none">
+                {isSpanish ? "Total" : "Total"}
               </span>
-              {typeof analytics.total_90d === "number" && (
-                <span class="text-xs font-black text-[#4a3f39]">
-                  {isSpanish ? "Escaneos a 90 días:" : "90-day scans:"}{" "}
-                  <span class="font-mono">{analytics.total_90d}</span>
-                </span>
-              )}
-            </div>
-
-            {/* 🌍 Top Cities & Countries */}
-            <div class="space-y-1.5">
-              <p class="text-xs font-black uppercase tracking-wider text-black">
-                {isSpanish
-                  ? "🌍 Ciudades y países top"
-                  : "🌍 Top Cities & Countries"}
+              <p class="mt-1 text-sm sm:text-base font-black font-mono text-[#1e1714] leading-tight truncate">
+                {qrData ? qrData.scan_count : activeTotal}
               </p>
-              {topCities.length === 0 && topCountries.length === 0
-                ? (
-                  <p class="text-xs font-bold text-[#574c44]">
-                    {isSpanish
-                      ? "Reuniendo sellos de ciudades conforme llegan los escaneos…"
-                      : "Collecting city stamps as scans arrive…"}
-                  </p>
-                )
-                : (
-                  <div class="flex flex-wrap gap-1.5">
-                    {topCities.map((city) => (
-                      <span
-                        key={`city-${city.name}`}
-                        class="bg-white border-2 border-black px-2.5 py-1 rounded-full text-xs font-black text-black"
-                      >
-                        📍 {city.name} · {city.count}
-                      </span>
-                    ))}
-                    {topCountries.map((country) => (
-                      <span
-                        key={`country-${country.code}`}
-                        class="bg-amber-100 border-2 border-black px-2.5 py-1 rounded-full text-xs font-black text-black"
-                      >
-                        🏳️ {country.code} · {country.count}
-                      </span>
-                    ))}
-                  </div>
-                )}
             </div>
 
-            {/* ⏰ Peak Rush Hour & 🌐 Browser Split */}
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div class="bg-white border-2 border-black rounded-xl p-2.5 space-y-1.5 min-w-0">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-[11px] font-black uppercase tracking-wider text-[#4a3f39]">
-                    {isSpanish ? "⏰ Hora pico" : "⏰ Peak Rush Hour"}
-                  </span>
-                  <span class="text-xs font-black text-black">
-                    {peakWindow ?? "—"}
-                  </span>
-                </div>
+            <div class="bg-[#fbf1e4] border-2 border-[#1e1714] rounded-xl px-2 py-1.5 min-w-0">
+              <span class="text-[10px] font-black uppercase tracking-wider text-[#574c44] block leading-none">
+                {windowDays === 30 && hasPass ? "30d" : "7d"}
+              </span>
+              <p class="mt-1 text-sm sm:text-base font-black font-mono text-[#1e1714] leading-tight truncate">
+                {activeTotal}
+              </p>
+            </div>
+
+            <div class="bg-[#fbf1e4] border-2 border-[#1e1714] rounded-xl px-2 py-1.5 min-w-0">
+              <span class="text-[10px] font-black uppercase tracking-wider text-[#574c44] block leading-none">
+                {isSpanish ? "Rest." : "Left"}
+              </span>
+              <p class="mt-1 text-sm sm:text-base font-black font-mono text-[#1e1714] leading-tight truncate">
+                {derivedStatus ? derivedStatus.scansRemaining : "∞"}
+              </p>
+            </div>
+
+            <div class="bg-[#fbf1e4] border-2 border-[#1e1714] rounded-xl px-2 py-1.5 min-w-0">
+              <span class="text-[10px] font-black uppercase tracking-wider text-[#574c44] block leading-none">
+                {isSpanish ? "Último" : "Last"}
+              </span>
+              <p class="mt-1 text-xs sm:text-sm font-black text-[#1e1714] leading-tight truncate">
+                {analytics.last_scan ? lastVisit.relative : "—"}
+              </p>
+            </div>
+          </div>
+
+          {/* Compact Activity Chart */}
+          <div class="bg-[#fbf1e4] rounded-2xl p-2.5 sm:p-3 border-2 border-[#1e1714] flex flex-col justify-between min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <p class="text-xs text-[#1e1714] font-black uppercase tracking-wider">
+                {windowDays === 30 && hasPass
+                  ? (isSpanish ? "Actividad 30d" : "30-Day Activity")
+                  : (isSpanish ? "Actividad 7d" : "7-Day Activity")}
+              </p>
+
+              <div class="flex items-center gap-1.5 shrink-0">
                 <div
-                  class="flex items-end gap-[2px] h-6"
+                  class="inline-flex items-center rounded-full bg-[#fffef7] p-0.5 border-2 border-[#1e1714]"
+                  role="group"
                   aria-label={isSpanish
-                    ? "Distribución de escaneos en 24 horas"
-                    : "24-hour scan distribution"}
+                    ? "Rango de analíticas"
+                    : "Analytics range"}
                 >
-                  {hours24.map((count, h) => (
-                    <span
-                      key={h}
-                      title={`${formatHour12(h)}: ${count}`}
-                      class={`flex-1 rounded-sm ${
-                        count > 0 ? "bg-qr-pop" : "bg-black/15"
-                      }`}
-                      style={{
-                        height: `${
-                          count > 0
-                            ? Math.max(
-                              20,
-                              Math.round((count / maxHourCount) * 100),
+                  <button
+                    type="button"
+                    aria-label={isSpanish ? "7 días" : "7 Days"}
+                    aria-pressed={windowDays === 7 || !hasPass}
+                    onClick={() => {
+                      haptics.light();
+                      setWindowDays(7);
+                    }}
+                    class={`min-h-[28px] px-2.5 rounded-full text-[11px] font-black transition-all ${
+                      windowDays === 7 || !hasPass
+                        ? "bg-[#1e1714] text-[#fffef7]"
+                        : "text-[#4a3f39] hover:bg-amber-100"
+                    }`}
+                  >
+                    7d
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={isSpanish ? "30 días" : "30 Days"}
+                    aria-pressed={windowDays === 30 && hasPass}
+                    onClick={handleSelect30Days}
+                    class={`min-h-[28px] px-2.5 rounded-full text-[11px] font-black transition-all ${
+                      windowDays === 30 && hasPass
+                        ? "bg-[#1e1714] text-[#fffef7]"
+                        : "text-[#4a3f39] hover:bg-amber-100"
+                    }`}
+                  >
+                    30d{!hasPass ? " 🛂" : ""}
+                  </button>
+                </div>
+
+                {hasPass && (
+                  <button
+                    type="button"
+                    onClick={handleExportCsv}
+                    class="min-h-[32px] inline-flex items-center justify-center gap-1 px-2.5 rounded-full border-2 border-[#1e1714] bg-[#fffef7] hover:bg-amber-200 text-[11px] font-black text-[#1e1714] shadow-[0_1.5px_0_#1e1714] transition-all active:scale-95 whitespace-nowrap"
+                  >
+                    ↓ CSV
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {windowDays === 30 && hasPass
+              ? (
+                <div
+                  class="flex items-end justify-between gap-[2px] pt-2 pb-0.5 h-16"
+                  role="group"
+                  aria-label={isSpanish
+                    ? `Últimos 30 días: ${monthTotal} visitas registradas`
+                    : `Last 30 days: ${monthTotal} recorded visits`}
+                >
+                  {activeBars.map((bar) => (
+                    <div
+                      key={bar.index}
+                      tabIndex={0}
+                      role="img"
+                      title={`${bar.dateShort}: ${bar.count}`}
+                      aria-label={isSpanish
+                        ? `${bar.dayShort} ${bar.dateShort}: ${bar.count} ${
+                          bar.count === 1
+                            ? "visita registrada"
+                            : "visitas registradas"
+                        }`
+                        : `${bar.dayShort} ${bar.dateShort}: ${bar.count} recorded ${
+                          bar.count === 1 ? "visit" : "visits"
+                        }`}
+                      class="group flex-1 h-12 flex items-end justify-center focus:outline-none"
+                    >
+                      <div
+                        class={`w-full rounded-t-sm border border-[#1e1714]/70 transition-all ${
+                          bar.count > 0
+                            ? "bg-qr-pop group-hover:bg-amber-300 group-focus-visible:bg-amber-300"
+                            : "bg-[#1e1714]/10"
+                        }`}
+                        style={{
+                          height: `${
+                            Math.min(
+                              44,
+                              Math.max(5, Math.round(bar.heightPx * 0.78)),
                             )
-                            : 12
-                        }%`,
-                      }}
-                    />
+                          }px`,
+                        }}
+                      />
+                    </div>
                   ))}
                 </div>
-              </div>
+              )
+              : (
+                <div
+                  class="flex items-end justify-between gap-1.5 pt-2 pb-0.5"
+                  role="group"
+                  aria-label={isSpanish
+                    ? `Últimos 7 días: ${weekTotal} visitas registradas`
+                    : `Last 7 days: ${weekTotal} recorded visits`}
+                >
+                  {bars7.map((bar) => (
+                    <div
+                      key={bar.index}
+                      tabIndex={0}
+                      role="img"
+                      aria-label={isSpanish
+                        ? `${bar.dayShort} ${bar.dateShort}: ${bar.count} ${
+                          bar.count === 1
+                            ? "visita registrada"
+                            : "visitas registradas"
+                        }`
+                        : `${bar.dayShort} ${bar.dateShort}: ${bar.count} recorded ${
+                          bar.count === 1 ? "visit" : "visits"
+                        }`}
+                      class="group relative flex-1 flex flex-col items-center gap-1 focus:outline-none min-w-0"
+                    >
+                      <span class="px-1 py-0.5 rounded text-[10px] font-mono font-black leading-none border border-transparent text-[#4a3f39] group-hover:bg-amber-200 group-hover:text-[#1e1714] group-hover:border-[#1e1714] group-focus-visible:bg-amber-200 group-focus-visible:text-[#1e1714] group-focus-visible:border-[#1e1714] transition-all">
+                        {bar.count}
+                      </span>
 
-              <div class="bg-white border-2 border-black rounded-xl p-2.5 flex flex-col justify-between min-w-0">
-                <span class="text-[11px] font-black uppercase tracking-wider text-[#4a3f39]">
-                  {isSpanish ? "🌐 Navegadores" : "🌐 Browser Split"}
-                </span>
-                <p class="mt-1 text-xs font-black text-black break-words">
-                  {browserSummary}
-                </p>
-              </div>
-            </div>
+                      <div class="w-full h-9 flex items-end justify-center">
+                        <div
+                          class={`w-full max-w-[26px] rounded-t-lg border-2 border-[#1e1714] transition-all ${
+                            bar.count > 0
+                              ? "bg-qr-pop group-hover:bg-amber-300 group-focus-visible:bg-amber-300"
+                              : "bg-[#1e1714]/10"
+                          }`}
+                          style={{
+                            height: `${
+                              Math.min(
+                                34,
+                                Math.max(5, Math.round(bar.heightPx * 0.6)),
+                              )
+                            }px`,
+                          }}
+                        />
+                      </div>
 
-            {/* 📥 Export CSV */}
-            <div class="flex justify-end pt-1">
+                      <span
+                        class="text-[11px] font-black text-[#1e1714] leading-none"
+                        title={`${bar.dayShort}, ${bar.dateShort}`}
+                      >
+                        {bar.dayInitial}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+          </div>
+
+          {/* 1-Row Device Footprint + Copy /r Link Strip */}
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <span class="bg-[#fbf1e4] border-2 border-[#1e1714] px-2.5 py-1 rounded-full text-[11px] font-black text-[#1e1714] truncate max-w-full">
+              📱 iOS {analytics.devices?.ios ?? 0} · Android{" "}
+              {analytics.devices?.android ?? 0} · {isSpanish ? "PC" : "Desktop"}
+              {" "}
+              {analytics.devices?.desktop ?? 0}
+              {(analytics.devices?.other ?? 0) > 0
+                ? ` · +${analytics.devices?.other}`
+                : ""}
+            </span>
+
+            {qrData && (
               <button
                 type="button"
-                onClick={handleExportCsv}
-                class="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full border-2 border-black bg-white hover:bg-amber-200 text-xs font-black text-black shadow-chunky transition-all hover:scale-105 active:scale-95"
+                onClick={copyRedirectLink}
+                class="min-h-[32px] px-2.5 rounded-full border-2 border-[#1e1714] bg-[#fffef7] hover:bg-amber-200 text-[11px] font-black text-[#1e1714] shadow-[0_1.5px_0_#1e1714] active:translate-y-px whitespace-nowrap transition-all shrink-0"
               >
-                {isSpanish ? "📥 Exportar CSV" : "📥 Export CSV"}
+                {isSpanish ? "🔗 Copiar /r" : "🔗 Copy /r"}
               </button>
-            </div>
+            )}
           </div>
-        )
-        : (
-          <div class="pt-1">
-            <button
-              type="button"
-              onClick={() => {
-                haptics.light();
-                openPricingModal();
-              }}
-              class="w-full min-h-[44px] px-3.5 py-2.5 rounded-2xl border-2 border-black bg-amber-100 hover:bg-amber-200 text-black text-xs font-black text-left sm:text-center leading-snug shadow-chunky transition-all hover:scale-[1.01] active:scale-[0.99]"
-            >
-              {isSpanish
-                ? "🛂 Desbloquea historial de 90 días, ciudades top, hora pico y ranking completo con el Pasaporte QRBuddy →"
-                : "🛂 Unlock 30/90-day history, top cities, rush hour & CSV export →"}
-            </button>
-          </div>
-        )}
 
-      <p class="text-xs font-semibold text-[#574c44]">
-        {isSpanish
-          ? "Las visitas incluyen aperturas directas del link y escaneos propios. La actividad y los dispositivos cubren 7 días; la última visita usa los registros conservados (hasta 90 días)."
-          : "Visits include direct link opens and your own scans. Activity and devices cover 7 days; the last visit uses retained logs (up to 90 days)."}
-      </p>
+          {/* Passport Field Report (or 1-line Unlock Strip) */}
+          {hasPass
+            ? (
+              <div class="bg-[#fbf1e4] border-2 border-[#1e1714] rounded-2xl p-3 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border-2 border-[#1e1714] bg-amber-200 text-[11px] font-black uppercase tracking-wide text-[#1e1714]">
+                    🛂 {isSpanish
+                      ? "REPORTE DE CAMPO DEL PASAPORTE"
+                      : "PASSPORT FIELD REPORT"}
+                  </span>
+                  {typeof analytics.total_90d === "number" && (
+                    <span class="text-xs font-black text-[#4a3f39]">
+                      {isSpanish ? "90 días:" : "90d:"}{" "}
+                      <span class="font-mono">{analytics.total_90d}</span>
+                    </span>
+                  )}
+                </div>
+
+                {/* Top Cities & Countries */}
+                <div class="space-y-1">
+                  <p class="text-[11px] font-black uppercase tracking-wider text-[#1e1714]">
+                    {isSpanish
+                      ? "🌍 Ciudades y países top"
+                      : "🌍 Top Cities & Countries"}
+                  </p>
+                  {topCities.length === 0 && topCountries.length === 0
+                    ? (
+                      <p class="text-xs font-bold text-[#574c44]">
+                        {isSpanish
+                          ? "Reuniendo sellos de ciudades conforme llegan los escaneos…"
+                          : "Collecting city stamps as scans arrive…"}
+                      </p>
+                    )
+                    : (
+                      <div class="flex flex-wrap gap-1.5">
+                        {topCities.map((city) => (
+                          <span
+                            key={`city-${city.name}`}
+                            class="bg-[#fffef7] border-2 border-[#1e1714] px-2.5 py-0.5 rounded-full text-xs font-black text-[#1e1714]"
+                          >
+                            📍 {city.name} · {city.count}
+                          </span>
+                        ))}
+                        {topCountries.map((country) => (
+                          <span
+                            key={`country-${country.code}`}
+                            class="bg-amber-100 border-2 border-[#1e1714] px-2.5 py-0.5 rounded-full text-xs font-black text-[#1e1714]"
+                          >
+                            🏳️ {country.code} · {country.count}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                </div>
+
+                {/* Peak Rush Hour & Browser Split */}
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div class="bg-[#fffef7] border-2 border-[#1e1714] rounded-xl p-2.5 space-y-1.5 min-w-0">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[11px] font-black uppercase tracking-wider text-[#4a3f39]">
+                        {isSpanish ? "⏰ Hora pico" : "⏰ Peak Rush Hour"}
+                      </span>
+                      <span class="text-xs font-black text-[#1e1714]">
+                        {peakWindow ?? "—"}
+                      </span>
+                    </div>
+                    <div
+                      class="flex items-end gap-[2px] h-5"
+                      aria-label={isSpanish
+                        ? "Distribución de escaneos en 24 horas"
+                        : "24-hour scan distribution"}
+                    >
+                      {hours24.map((count, h) => (
+                        <span
+                          key={h}
+                          title={`${formatHour12(h)}: ${count}`}
+                          class={`flex-1 rounded-sm ${
+                            count > 0 ? "bg-qr-pop" : "bg-[#1e1714]/15"
+                          }`}
+                          style={{
+                            height: `${
+                              count > 0
+                                ? Math.max(
+                                  20,
+                                  Math.round((count / maxHourCount) * 100),
+                                )
+                                : 12
+                            }%`,
+                          }}
+                        />
+                      ))}
+                    </div>
+                  </div>
+
+                  <div class="bg-[#fffef7] border-2 border-[#1e1714] rounded-xl p-2.5 flex flex-col justify-between min-w-0">
+                    <span class="text-[11px] font-black uppercase tracking-wider text-[#4a3f39]">
+                      {isSpanish ? "🌐 Navegadores" : "🌐 Browser Split"}
+                    </span>
+                    <p class="mt-1 text-xs font-black text-[#1e1714] break-words">
+                      {browserSummary}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )
+            : (
+              <button
+                type="button"
+                onClick={() => {
+                  haptics.light();
+                  openPricingModal();
+                }}
+                class="w-full min-h-[40px] px-3.5 py-2 rounded-2xl border-2 border-[#1e1714] bg-amber-100 hover:bg-amber-200 text-[#1e1714] text-xs font-black text-left sm:text-center leading-snug shadow-[0_2px_0_#1e1714] transition-all active:translate-y-px"
+              >
+                {isSpanish
+                  ? "🛂 Desbloquea historial de 90 días, ciudades top, hora pico y CSV con el Pasaporte →"
+                  : "🛂 Unlock 30/90-day history, top cities, rush hour & CSV export →"}
+              </button>
+            )}
+        </>
+      )}
     </section>
   );
 }

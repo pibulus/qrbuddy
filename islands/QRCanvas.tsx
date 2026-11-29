@@ -26,6 +26,8 @@ import { buildQrSvgString, toSvgDataUrl } from "../utils/qr-vector-svg.ts";
 import { bannerColors } from "../utils/qr-design.ts";
 import { getQRThemeTokens } from "../utils/qr-styles.ts";
 import { getClientLocale, type Locale } from "../utils/i18n.ts";
+import { looksLikeUrl } from "../utils/url.ts";
+import PocketStatsFace from "../components/PocketStatsFace.tsx";
 
 export { buildQrFilename };
 
@@ -157,6 +159,9 @@ interface QRCanvasProps {
   triggerDownload: Signal<boolean>;
   isDestructible?: Signal<boolean>;
   isDynamic?: Signal<boolean>;
+  editUrl?: Signal<string>;
+  isBucket?: Signal<boolean>;
+  enableStatsFlip?: boolean;
   logoUrl?: Signal<string>;
   maxDownloads?: Signal<number>;
   /** Frame ("SCAN ME") config — previewed on the card, baked into PNGs. */
@@ -180,6 +185,9 @@ export default function QRCanvas(
     triggerDownload,
     isDestructible,
     isDynamic,
+    editUrl,
+    isBucket,
+    enableStatsFlip = false,
     logoUrl,
     maxDownloads,
     frameConfig,
@@ -213,6 +221,9 @@ export default function QRCanvas(
   const copiedTimerRef = useRef<number | null>(null);
   const [stylePop, setStylePop] = useState(false);
   const stylePopTimerRef = useRef<number | null>(null);
+  const [isFlipped, setIsFlipped] = useState(false);
+  const [isFlipAnimating, setIsFlipAnimating] = useState(false);
+  const flipTimerRef = useRef<number | null>(null);
   // Decode-check verdict for the current render: silence means scannable.
   const [scanWarning, setScanWarning] = useState(false);
   const scanCheckToken = useRef(0);
@@ -285,8 +296,52 @@ export default function QRCanvas(
       if (copiedTimerRef.current !== null) {
         clearTimeout(copiedTimerRef.current);
       }
+      if (flipTimerRef.current !== null) {
+        clearTimeout(flipTimerRef.current);
+      }
     };
   }, []);
+
+  const triggerFlipAnimation = () => {
+    const reducedMotion = globalThis.matchMedia?.(
+      "(prefers-reduced-motion: reduce)",
+    )?.matches;
+    if (flipTimerRef.current !== null) {
+      clearTimeout(flipTimerRef.current);
+      flipTimerRef.current = null;
+    }
+    if (!reducedMotion) {
+      setIsFlipAnimating(true);
+      flipTimerRef.current = setTimeout(() => {
+        setIsFlipAnimating(false);
+        flipTimerRef.current = null;
+      }, 320) as unknown as number;
+    } else {
+      setIsFlipAnimating(false);
+    }
+  };
+
+  const toggleStatsFlip = (next?: boolean) => {
+    setIsFlipped((prev) => {
+      const target = typeof next === "boolean" ? next : !prev;
+      if (target !== prev) {
+        triggerFlipAnimation();
+      }
+      return target;
+    });
+  };
+
+  useEffect(() => {
+    if (!enableStatsFlip || !listenForExportEvents) return;
+    const onFlipEvent = (event: Event) => {
+      const detail = (event as CustomEvent<{ open?: boolean }>).detail;
+      toggleStatsFlip(detail?.open);
+    };
+    globalThis.addEventListener("qrb-flip-stats", onFlipEvent);
+    return () => {
+      globalThis.removeEventListener("qrb-flip-stats", onFlipEvent);
+    };
+  }, [enableStatsFlip, listenForExportEvents]);
 
   const handleDragOver = (event: DragEvent) => {
     event.preventDefault();
@@ -917,6 +972,30 @@ export default function QRCanvas(
   }, [url.value, logoUrl?.value, style.value, customStyle?.value]);
 
   const isStagedOverlay = Boolean(isStagingUpload?.value);
+  const rawPayload = (url.value || "").trim();
+  const isStructuredNonUrl =
+    /^(?:WIFI:|BEGIN:VCARD|BEGIN:VEVENT|SMSTO:|mailto:|tel:)/i.test(
+      rawPayload,
+    );
+  const canShowStatsFlip = Boolean(
+    enableStatsFlip &&
+      !hideExportPill &&
+      !isDestructible?.value &&
+      !isBucket?.value &&
+      !isStructuredNonUrl &&
+      (!rawPayload ||
+        looksLikeUrl(rawPayload) ||
+        isDynamic?.value ||
+        Boolean(editUrl?.value)),
+  );
+
+  useEffect(() => {
+    if (isFlipped && (!canShowStatsFlip || isStagedOverlay)) {
+      setIsFlipped(false);
+      setIsFlipAnimating(false);
+    }
+  }, [isFlipped, canShowStatsFlip, isStagedOverlay]);
+
   const currentResolvedStyle = getCurrentStyle();
   const isTransparentStage = canExportTransparent(
     currentResolvedStyle,
@@ -947,267 +1026,347 @@ export default function QRCanvas(
 
   return (
     <div class={`max-w-full w-full ${stylePop ? "animate-pop-in" : ""}`}>
-      <div class="relative w-full">
-        {hasCaption && (
-          <button
-            type="button"
-            data-edit-label
-            disabled={isStagedOverlay}
-            onClick={(e: MouseEvent) => {
-              e.stopPropagation();
-              globalThis.dispatchEvent(new CustomEvent("qr-edit-label"));
-              haptics.light();
-            }}
-            style={{
-              background: banner.bg,
-              color: banner.ink,
-              borderBottomColor: "#1e1714",
-            }}
-            class={`block w-full border-4 border-b-2 border-[#1e1714] rounded-t-chunky px-4 py-3 text-center transition-all ${
-              isStagedOverlay ? "opacity-45 pointer-events-none" : ""
-            }`}
-            title={isSpanish ? "Editar la etiqueta" : "Edit the label"}
-            aria-label={isSpanish
-              ? `Editar etiqueta: ${captionText}`
-              : `Edit label: ${captionText}`}
-          >
-            <span class="block font-chunky font-black text-xl sm:text-2xl tracking-[0.1em] uppercase truncate">
-              {captionText}
-            </span>
-          </button>
-        )}
+      <div class="relative w-full" style={{ perspective: "1100px" }}>
         <div
-          ref={canvasRef}
-          onClick={handleCanvasTap}
-          onKeyDown={(e: KeyboardEvent) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              void handleCanvasTap();
-            }
+          class="relative w-full motion-reduce:transition-none transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
+          style={{
+            transformStyle: "preserve-3d",
+            transform: isFlipped ? "rotateY(180deg)" : "rotateY(0deg)",
           }}
-          onDragOver={handleDragOver}
-          onDragEnter={handleDragOver}
-          onDragLeave={handleDragLeave}
-          onDrop={handleDrop}
-          data-dropzone="true"
-          data-transparent={isTransparentStage ? "true" : undefined}
-          role="button"
-          tabIndex={0}
-          aria-label={isSpanish
-            ? "Copiar código QR como PNG"
-            : "Copy QR code as PNG"}
-          style={isTransparentStage
-            ? {
-              background:
-                "repeating-conic-gradient(#efe6d5 0% 25%, #fffef7 0% 50%) 50% / 18px 18px",
-            }
-            : undefined}
-          class={`
+        >
+          {/* Front Face */}
+          <div
+            aria-hidden={isFlipped ? "true" : undefined}
+            style={{
+              backfaceVisibility: "hidden",
+              WebkitBackfaceVisibility: "hidden",
+            }}
+            class={`relative w-full ${
+              isFlipped && !isFlipAnimating
+                ? "invisible pointer-events-none"
+                : ""
+            }`}
+          >
+            {hasCaption && (
+              <button
+                type="button"
+                data-edit-label
+                disabled={isStagedOverlay}
+                onClick={(e: MouseEvent) => {
+                  e.stopPropagation();
+                  globalThis.dispatchEvent(new CustomEvent("qr-edit-label"));
+                  haptics.light();
+                }}
+                style={{
+                  background: banner.bg,
+                  color: banner.ink,
+                  borderBottomColor: "#1e1714",
+                }}
+                class={`block w-full border-4 border-b-2 border-[#1e1714] rounded-t-chunky px-4 py-3 text-center transition-all ${
+                  isStagedOverlay ? "opacity-45 pointer-events-none" : ""
+                }`}
+                title={isSpanish ? "Editar la etiqueta" : "Edit the label"}
+                aria-label={isSpanish
+                  ? `Editar etiqueta: ${captionText}`
+                  : `Edit label: ${captionText}`}
+              >
+                <span class="block font-chunky font-black text-xl sm:text-2xl tracking-[0.1em] uppercase truncate">
+                  {captionText}
+                </span>
+              </button>
+            )}
+            <div
+              ref={canvasRef}
+              onClick={handleCanvasTap}
+              onKeyDown={(e: KeyboardEvent) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  void handleCanvasTap();
+                }
+              }}
+              onDragOver={handleDragOver}
+              onDragEnter={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+              data-dropzone="true"
+              data-transparent={isTransparentStage ? "true" : undefined}
+              role="button"
+              tabIndex={0}
+              aria-label={isSpanish
+                ? "Copiar código QR como PNG"
+                : "Copy QR code as PNG"}
+              style={isTransparentStage
+                ? {
+                  background:
+                    "repeating-conic-gradient(#efe6d5 0% 25%, #fffef7 0% 50%) 50% / 18px 18px",
+                }
+                : undefined}
+              class={`
           ${isTransparentStage ? "" : "bg-[#fffef7]"} rounded-chunky border-4
           ${hasCaption ? "border-t-0 rounded-t-none" : ""}
           ${
-            showSuccessFlash
-              ? "border-[var(--qr-theme-accent,#ec4899)]"
-              : "border-[#1e1714]"
-          }
+                showSuccessFlash
+                  ? "border-[var(--qr-theme-accent,#ec4899)]"
+                  : "border-[#1e1714]"
+              }
           shadow-chunky-hover cursor-pointer
           ${
-            pulse
-              ? "transition-transform duration-[140ms] ease-out"
-              : "transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
-          }
+                pulse
+                  ? "transition-transform duration-[140ms] ease-out"
+                  : "transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
+              }
           relative aspect-square
           w-full flex justify-center items-center
           ${
-            isTransparentStage && transparentStageSvgUrl
-              ? "[&>canvas]:opacity-0 [&>canvas]:absolute [&>canvas]:inset-0 [&>canvas]:w-full [&>canvas]:h-full [&>canvas]:pointer-events-none"
-              : "[&>canvas]:w-full [&>canvas]:h-auto"
-          }
+                isTransparentStage && transparentStageSvgUrl
+                  ? "[&>canvas]:opacity-0 [&>canvas]:absolute [&>canvas]:inset-0 [&>canvas]:w-full [&>canvas]:h-full [&>canvas]:pointer-events-none"
+                  : "[&>canvas]:w-full [&>canvas]:h-auto"
+              }
           focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--qr-theme-accent,#ec4899)]
           ${
-            isClicking || pulse
-              ? "scale-[0.985]"
-              : !url.value
-              ? "scale-[0.97]"
-              : hasCaption
-              ? ""
-              : "hover:scale-[1.03]"
-          }
+                isClicking || pulse
+                  ? "scale-[0.985]"
+                  : !url.value
+                  ? "scale-[0.97]"
+                  : hasCaption
+                  ? ""
+                  : "hover:scale-[1.03]"
+              }
           ${
-            isDragHover
-              ? "ring-8 ring-[var(--qr-theme-accent,#ec4899)] ring-opacity-60 animate-pulse"
-              : ""
-          }
+                isDragHover
+                  ? "ring-8 ring-[var(--qr-theme-accent,#ec4899)] ring-opacity-60 animate-pulse"
+                  : ""
+              }
           ${isStagedOverlay ? "opacity-45 pointer-events-none select-none" : ""}
         `}
-          title={isSpanish ? "Tocar para copiar el PNG" : "Tap to copy the PNG"}
-        >
-          {isTransparentStage && transparentStageSvgUrl && (
-            <img
-              src={transparentStageSvgUrl}
-              alt={isSpanish
-                ? "Código QR sin fondo"
-                : "Transparent QR code preview"}
-              class="relative z-[1] w-full h-full object-contain pointer-events-none"
-            />
-          )}
-          {
-            /* SSR'd first-paint QR — uses /qr-default.png on the blank home sunset
+              title={isSpanish
+                ? "Tocar para copiar el PNG"
+                : "Tap to copy the PNG"}
+            >
+              {isTransparentStage && transparentStageSvgUrl && (
+                <img
+                  src={transparentStageSvgUrl}
+                  alt={isSpanish
+                    ? "Código QR sin fondo"
+                    : "Transparent QR code preview"}
+                  class="relative z-[1] w-full h-full object-contain pointer-events-none"
+                />
+              )}
+              {
+                /* SSR'd first-paint QR — uses /qr-default.png on the blank home sunset
           state, and a live inline vector SVG on pre-populated vertical/tool
           studios (/for/*, /vs/*, /compare) so no route ever renders an empty
           white square before hydration or when scripts are delayed. */
-          }
-          {!qrReady && (
-            <img
-              src={!url.value && style.value === "sunset" &&
-                  !getCurrentStyle().renderMode && !getCurrentStyle().print
-                ? "/qr-default.png"
-                : toSvgDataUrl(
-                  buildQrSvgString({
-                    data: url.value || "https://qrbuddy.app",
-                    palette: style.value === "custom" ? "sunset" : style.value,
-                    dotShape: getCurrentStyle().dots?.shape,
-                    cornerSquareShape: getCurrentStyle().cornersSquare?.shape as
-                      | "dot"
-                      | "square"
-                      | "extra-rounded"
-                      | undefined,
-                    renderMode: getCurrentStyle().renderMode,
-                    artSample: getCurrentStyle().artSample,
-                    halftoneTone: getCurrentStyle().halftoneTone,
-                    halftoneShape: getCurrentStyle().halftoneShape,
-                    halftoneDetail: getCurrentStyle().halftoneDetail,
-                    print: getCurrentStyle().print,
-                    risoInk: getCurrentStyle().risoInk,
-                    risoStock: getCurrentStyle().risoStock,
-                    risoRegister: getCurrentStyle().risoRegister,
-                    foilDepth: getCurrentStyle().foilDepth,
-                  }),
-                )}
-              alt={isSpanish ? "Vista previa del código QR" : "QR code preview"}
-              width={720}
-              height={720}
-              class="absolute inset-0 w-full h-full rounded-lg pointer-events-none"
-            />
-          )}
-          {copied && (
+              }
+              {!qrReady && (
+                <img
+                  src={!url.value && style.value === "sunset" &&
+                      !getCurrentStyle().renderMode && !getCurrentStyle().print
+                    ? "/qr-default.png"
+                    : toSvgDataUrl(
+                      buildQrSvgString({
+                        data: url.value || "https://qrbuddy.app",
+                        palette: style.value === "custom"
+                          ? "sunset"
+                          : style.value,
+                        dotShape: getCurrentStyle().dots?.shape,
+                        cornerSquareShape: getCurrentStyle().cornersSquare
+                          ?.shape as
+                            | "dot"
+                            | "square"
+                            | "extra-rounded"
+                            | undefined,
+                        renderMode: getCurrentStyle().renderMode,
+                        artSample: getCurrentStyle().artSample,
+                        halftoneTone: getCurrentStyle().halftoneTone,
+                        halftoneShape: getCurrentStyle().halftoneShape,
+                        halftoneDetail: getCurrentStyle().halftoneDetail,
+                        print: getCurrentStyle().print,
+                        risoInk: getCurrentStyle().risoInk,
+                        risoStock: getCurrentStyle().risoStock,
+                        risoRegister: getCurrentStyle().risoRegister,
+                        foilDepth: getCurrentStyle().foilDepth,
+                      }),
+                    )}
+                  alt={isSpanish
+                    ? "Vista previa del código QR"
+                    : "QR code preview"}
+                  width={720}
+                  height={720}
+                  class="absolute inset-0 w-full h-full rounded-lg pointer-events-none"
+                />
+              )}
+              {copied && (
+                <div
+                  class="absolute inset-0 flex items-center justify-center pointer-events-none"
+                  aria-live="polite"
+                >
+                  <span class="px-4 py-2 rounded-full bg-[#fffef7] border-2 border-[#1e1714] shadow-[0_2px_0_#1e1714] text-sm font-black text-[#1e1714] animate-pop-in">
+                    {isSpanish ? "PNG copiado" : "Copied PNG"}
+                  </span>
+                </div>
+              )}
+            </div>
+            {isStagedOverlay && (
+              <div
+                data-staging-overlay
+                class="absolute inset-0 z-20 flex items-center justify-center p-4 pointer-events-none"
+              >
+                <span class="px-4 py-2 rounded-full bg-[#fffef7] border-2 border-[#1e1714] shadow-[0_2px_0_#1e1714] text-xs sm:text-sm font-black text-[#1e1714] text-center">
+                  {isSpanish
+                    ? "Confirma la subida abajo ↓"
+                    : "Confirm upload below ↓"}
+                </span>
+              </div>
+            )}
             <div
-              class="absolute inset-0 flex items-center justify-center pointer-events-none"
-              aria-live="polite"
+              class="absolute -z-10 -inset-6 opacity-25 blur-2xl rounded-full pointer-events-none transition-all duration-500"
+              style={{ background: getGlowGradient() }}
+            />
+
+            {/* Save pill — the payoff, in one saturated gold that pops on every palette */}
+            {!hideExportPill && !isStagedOverlay && (
+              <div
+                key={url.value ? "chip-live" : "chip-idle"}
+                class={`absolute -bottom-3 -right-3 min-h-[40px] rounded-full bg-[#ffbe0b] border-2 border-[#1e1714] shadow-[0_2px_0_#1e1714] inline-flex items-stretch overflow-hidden z-10 ${
+                  url.value ? "animate-bounce-in" : ""
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={(e: MouseEvent) => {
+                    e.stopPropagation();
+                    void handleDownloadClick();
+                  }}
+                  class="min-h-[36px] pl-3.5 pr-2.5 flex items-center justify-center gap-1 text-xs sm:text-sm font-black text-[#1e1714] transition-[background-color,transform] duration-[70ms] hover:bg-[#ffd04a] active:bg-[#f2ac00] active:translate-y-[1.5px]"
+                  aria-label={isSpanish
+                    ? "Guardar PNG: descargar código QR"
+                    : "Save PNG: download QR code"}
+                >
+                  {isSpanish ? "↓ Guardar PNG" : "↓ Save PNG"}
+                </button>
+                <span
+                  class="w-[2px] self-stretch bg-[#1e1714]"
+                  aria-hidden="true"
+                />
+                <button
+                  type="button"
+                  onClick={handleSvgDownloadClick}
+                  class="min-h-[36px] pl-2.5 pr-3.5 flex items-center justify-center text-xs font-black text-[#1e1714] transition-[background-color,transform] duration-[70ms] hover:bg-[#ffd04a] active:bg-[#f2ac00] active:translate-y-[1.5px]"
+                  aria-label={isSpanish
+                    ? "Descargar código QR como SVG vectorial"
+                    : "Download QR code as vector SVG"}
+                  title={isSpanish
+                    ? "Descargar SVG vectorial para imprenta"
+                    : "Download print-ready vector SVG"}
+                >
+                  SVG
+                </button>
+              </div>
+            )}
+
+            {/* Stats Flip Tab — bottom-left counterweight to Save PNG | SVG */}
+            {canShowStatsFlip && !scanWarning && !isStagedOverlay && (
+              <button
+                type="button"
+                data-qrb-stats-flip
+                onClick={(e: MouseEvent) => {
+                  e.stopPropagation();
+                  toggleStatsFlip(true);
+                  haptics.light();
+                }}
+                class="absolute -bottom-3 -left-3 min-h-[40px] px-3.5 rounded-full bg-[#fffef7] hover:bg-[#fbf1e4] text-[#1e1714] border-2 border-[#1e1714] shadow-[0_2px_0_#1e1714] inline-flex items-center gap-1.5 text-xs sm:text-sm font-black z-10 transition-[background-color,transform] duration-[70ms] hover:-translate-y-px active:translate-y-[1.5px] whitespace-nowrap"
+                aria-label={isSpanish
+                  ? "Girar tarjeta para ver estadísticas"
+                  : "Flip card to view QR stats"}
+              >
+                <span>{isSpanish ? "Datos ↻" : "Stats ↻"}</span>
+              </button>
+            )}
+
+            {/* Destructible badge */}
+            {isDestructible?.value && (
+              <div class="absolute -top-3 -right-3 bg-gradient-to-r from-amber-400 to-orange-500 text-white px-3 py-1 rounded-full border-2 border-black shadow-lg text-sm font-bold animate-float will-change-transform z-10 pointer-events-none select-none">
+                💣 {maxDownloads?.value === UNLIMITED_SCANS
+                  ? "∞"
+                  : maxDownloads?.value || 1} {isSpanish
+                  ? (maxDownloads?.value === 1 ? "escaneo" : "escaneos")
+                  : (maxDownloads?.value === 1 ? "scan" : "scans")}
+              </div>
+            )}
+
+            {/* Editable mode tag — the artifact itself shows the mode changed */}
+            {isDynamic?.value && !isDestructible?.value && (
+              <button
+                type="button"
+                onClick={(e: MouseEvent) => {
+                  e.stopPropagation();
+                  globalThis.dispatchEvent(
+                    new CustomEvent("qrb-open-behavior"),
+                  );
+                  haptics.light();
+                }}
+                class="absolute -top-3 -right-3 inline-flex items-center gap-1.5 bg-[#ffbe0b] hover:bg-[#ffd04a] text-[#1e1714] px-3 py-1 rounded-full border-2 border-[#1e1714] shadow-[0_2px_0_#1e1714] text-xs font-black animate-pop-in z-10 transition-transform hover:-translate-y-px active:translate-y-[1px] cursor-pointer"
+                aria-label={isSpanish
+                  ? "Editable: abrir ajustes de comportamiento"
+                  : "Editable: open behavior settings"}
+                title={isSpanish
+                  ? "Cambiar link editable"
+                  : "Change the editable link"}
+              >
+                <span
+                  aria-hidden="true"
+                  class="w-2 h-2 rounded-full bg-[#1e1714] animate-pulse"
+                />
+                editable
+              </button>
+            )}
+
+            {/* Scannability warning — only appears when a real decoder failed */}
+            {scanWarning && (
+              <div
+                class="absolute -bottom-3 -left-3 bg-gradient-to-r from-amber-400 to-orange-400 text-black px-3 py-1 rounded-full border-2 border-black shadow-lg text-sm font-bold animate-bounce-in z-10 pointer-events-none select-none"
+                title={isSpanish
+                  ? "Puede costar trabajo escanear esta combinación — prueba colores más oscuros o un link más corto"
+                  : "A scanner may struggle with this combo — try darker colors or a shorter link"}
+              >
+                {isSpanish
+                  ? "Mejor con más contraste"
+                  : "Better with more contrast"}
+              </div>
+            )}
+          </div>
+
+          {/* Back Face: Pocket Field Report */}
+          {canShowStatsFlip && (
+            <div
+              aria-hidden={!isFlipped ? "true" : undefined}
+              style={{
+                backfaceVisibility: "hidden",
+                WebkitBackfaceVisibility: "hidden",
+                transform: "rotateY(180deg)",
+              }}
+              class={`absolute inset-0 w-full h-full ${
+                !isFlipped && !isFlipAnimating
+                  ? "invisible pointer-events-none"
+                  : ""
+              }`}
             >
-              <span class="px-4 py-2 rounded-full bg-[#fffef7] border-2 border-[#1e1714] shadow-[0_2px_0_#1e1714] text-sm font-black text-[#1e1714] animate-pop-in">
-                {isSpanish ? "PNG copiado" : "Copied PNG"}
-              </span>
+              <PocketStatsFace
+                url={url.value}
+                editUrl={editUrl?.value ?? ""}
+                isDynamic={Boolean(isDynamic?.value)}
+                isFlipped={isFlipped}
+                onFlipBack={() => toggleStatsFlip(false)}
+                onActivateEditable={() =>
+                  globalThis.dispatchEvent(
+                    new CustomEvent("qrb-activate-editable-from-stats"),
+                  )}
+                lang={lang}
+              />
             </div>
           )}
         </div>
-        {isStagedOverlay && (
-          <div
-            data-staging-overlay
-            class="absolute inset-0 z-20 flex items-center justify-center p-4 pointer-events-none"
-          >
-            <span class="px-4 py-2 rounded-full bg-[#fffef7] border-2 border-[#1e1714] shadow-[0_2px_0_#1e1714] text-xs sm:text-sm font-black text-[#1e1714] text-center">
-              {isSpanish
-                ? "Confirma la subida abajo ↓"
-                : "Confirm upload below ↓"}
-            </span>
-          </div>
-        )}
-        <div
-          class="absolute -z-10 -inset-6 opacity-25 blur-2xl rounded-full pointer-events-none transition-all duration-500"
-          style={{ background: getGlowGradient() }}
-        />
-
-        {/* Save pill — the payoff, in one saturated gold that pops on every palette */}
-        {!hideExportPill && !isStagedOverlay && (
-          <div
-            key={url.value ? "chip-live" : "chip-idle"}
-            class={`absolute -bottom-3 -right-3 min-h-[40px] rounded-full bg-[#ffbe0b] border-2 border-[#1e1714] shadow-[0_2px_0_#1e1714] inline-flex items-stretch overflow-hidden z-10 ${
-              url.value ? "animate-bounce-in" : ""
-            }`}
-          >
-            <button
-              type="button"
-              onClick={(e: MouseEvent) => {
-                e.stopPropagation();
-                void handleDownloadClick();
-              }}
-              class="min-h-[36px] pl-3.5 pr-2.5 flex items-center justify-center gap-1 text-xs sm:text-sm font-black text-[#1e1714] transition-[background-color,transform] duration-[70ms] hover:bg-[#ffd04a] active:bg-[#f2ac00] active:translate-y-[1.5px]"
-              aria-label={isSpanish
-                ? "Guardar PNG: descargar código QR"
-                : "Save PNG: download QR code"}
-            >
-              {isSpanish ? "↓ Guardar PNG" : "↓ Save PNG"}
-            </button>
-            <span
-              class="w-[2px] self-stretch bg-[#1e1714]"
-              aria-hidden="true"
-            />
-            <button
-              type="button"
-              onClick={handleSvgDownloadClick}
-              class="min-h-[36px] pl-2.5 pr-3.5 flex items-center justify-center text-xs font-black text-[#1e1714] transition-[background-color,transform] duration-[70ms] hover:bg-[#ffd04a] active:bg-[#f2ac00] active:translate-y-[1.5px]"
-              aria-label={isSpanish
-                ? "Descargar código QR como SVG vectorial"
-                : "Download QR code as vector SVG"}
-              title={isSpanish
-                ? "Descargar SVG vectorial para imprenta"
-                : "Download print-ready vector SVG"}
-            >
-              SVG
-            </button>
-          </div>
-        )}
-
-        {/* Destructible badge */}
-        {isDestructible?.value && (
-          <div class="absolute -top-3 -right-3 bg-gradient-to-r from-amber-400 to-orange-500 text-white px-3 py-1 rounded-full border-2 border-black shadow-lg text-sm font-bold animate-float will-change-transform z-10 pointer-events-none select-none">
-            💣 {maxDownloads?.value === UNLIMITED_SCANS
-              ? "∞"
-              : maxDownloads?.value || 1} {isSpanish
-              ? (maxDownloads?.value === 1 ? "escaneo" : "escaneos")
-              : (maxDownloads?.value === 1 ? "scan" : "scans")}
-          </div>
-        )}
-
-        {/* Editable mode tag — the artifact itself shows the mode changed */}
-        {isDynamic?.value && !isDestructible?.value && (
-          <button
-            type="button"
-            onClick={(e: MouseEvent) => {
-              e.stopPropagation();
-              globalThis.dispatchEvent(new CustomEvent("qrb-open-behavior"));
-              haptics.light();
-            }}
-            class="absolute -top-3 -right-3 inline-flex items-center gap-1.5 bg-[#ffbe0b] hover:bg-[#ffd04a] text-[#1e1714] px-3 py-1 rounded-full border-2 border-[#1e1714] shadow-[0_2px_0_#1e1714] text-xs font-black animate-pop-in z-10 transition-transform hover:-translate-y-px active:translate-y-[1px] cursor-pointer"
-            aria-label={isSpanish
-              ? "Editable: abrir ajustes de comportamiento"
-              : "Editable: open behavior settings"}
-            title={isSpanish
-              ? "Cambiar link editable"
-              : "Change the editable link"}
-          >
-            <span
-              aria-hidden="true"
-              class="w-2 h-2 rounded-full bg-[#1e1714] animate-pulse"
-            />
-            editable
-          </button>
-        )}
-
-        {/* Scannability warning — only appears when a real decoder failed */}
-        {scanWarning && (
-          <div
-            class="absolute -bottom-3 -left-3 bg-gradient-to-r from-amber-400 to-orange-400 text-black px-3 py-1 rounded-full border-2 border-black shadow-lg text-sm font-bold animate-bounce-in z-10 pointer-events-none select-none"
-            title={isSpanish
-              ? "Puede costar trabajo escanear esta combinación — prueba colores más oscuros o un link más corto"
-              : "A scanner may struggle with this combo — try darker colors or a shorter link"}
-          >
-            {isSpanish
-              ? "Mejor con más contraste"
-              : "Better with more contrast"}
-          </div>
-        )}
       </div>
       {stageGuardrail && (
         <p
