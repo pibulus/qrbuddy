@@ -79,7 +79,7 @@ const FAQ_ITEMS: FAQItem[] = [
   },
   {
     q: "How many fields should go into a printed business card vCard?",
-    a: "Including more text increases the density of the QR modules. On a standard 2-inch business card, keeping the vCard to Name, Role, Company, Phone, Email, and one Website keeps the modules chunky and effortless to scan.",
+    a: "Including more text increases the density of the QR modules. On a standard 2-inch business card, keeping the vCard to Name, Role, Company, Phone, Email, and one Website keeps the modules chunky and fast to scan.",
   },
   {
     q: "Can a studio generate vCards or portfolio QRs for an entire team at once?",

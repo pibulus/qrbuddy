@@ -31,7 +31,7 @@ const VALUE_CARDS: ValueCard[] = [
   {
     title: "Contrast for Dim Rooms",
     desc:
-      "Every palette is locked to high print contrast so older phone cameras scan table cards effortlessly in candlelit bars.",
+      "Every palette is locked to high print contrast so older phone cameras scan table cards cleanly in candlelit bars.",
   },
   {
     title: "Vector SVG & 50-Table ZIPs",
