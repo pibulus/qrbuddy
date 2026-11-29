@@ -1051,3 +1051,51 @@ Deno.test("QRCard 3D stats flip & unified /edit dashboard wire cleanly without b
     );
   }
 });
+
+Deno.test("VerticalStudio & QrPrintGuide - de-slopped SEO layout, zero emoji EXPLORE_LINKS, shared FAQs", async () => {
+  const read = (p: string) =>
+    Deno.readTextFile(new URL(`../${p}`, import.meta.url));
+  const [vsSrc, pgSrc, pgRouteEn, pgRouteEs] = await Promise.all([
+    read("islands/VerticalStudio.tsx"),
+    read("islands/QrPrintGuideIsland.tsx"),
+    read("routes/guide/printing.tsx"),
+    read("routes/es/guia/impresion.tsx"),
+  ]);
+
+  assert(
+    !vsSrc.includes("Under the Hood") && !vsSrc.includes("Bajo el Capó"),
+    "VerticalStudio must not emit duplicated 'Under the Hood' boilerplate",
+  );
+  assert(
+    !vsSrc.includes("min-w-[500px]"),
+    "VerticalStudio comparison table must fit mobile viewports without min-w-[500px] horizontal scroll",
+  );
+  assert(
+    vsSrc.includes('chromeMode="headless"') &&
+      vsSrc.includes('chromeMode="design-only"'),
+    "VerticalStudio must isolate inspect mode (headless) and preset builders (design-only)",
+  );
+
+  // Verify EXPLORE_LINKS labels are emoji-free in EN and ES
+  const exploreMatch = vsSrc.match(
+    /export const EXPLORE_LINKS\s*=\s*(\{[\s\S]*?\})\s*as const;/,
+  );
+  assert(exploreMatch, "EXPLORE_LINKS export not found in VerticalStudio.tsx");
+  const exploreBlock = exploreMatch[1];
+  assertEquals(
+    /label:\s*"[^"]*[\p{Extended_Pictographic}\uFE0F]/u.test(exploreBlock),
+    false,
+    "EXPLORE_LINKS labels must stay emoji-free",
+  );
+
+  // Print guide routes share PRINT_GUIDE_FAQS and include BreadcrumbList
+  assert(pgSrc.includes("PRINT_GUIDE_FAQS"));
+  assert(
+    pgRouteEn.includes("PRINT_GUIDE_FAQS") &&
+      pgRouteEn.includes("BreadcrumbList"),
+  );
+  assert(
+    pgRouteEs.includes("PRINT_GUIDE_FAQS") &&
+      pgRouteEs.includes("BreadcrumbList"),
+  );
+});

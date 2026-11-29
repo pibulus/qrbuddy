@@ -19,30 +19,22 @@ export const handler: Handlers<PageData> = {
 
 const VALUE_CARDS: ValueCard[] = [
   {
-    icon: "📤",
-    tag: "Instant Drop",
     title: "Drop a File, Mint a QR",
     desc:
       "Drag any PDF, ZIP, image, or audio file onto the input bar to generate a hosted download page and scannable QR code in seconds.",
   },
   {
-    icon: "💣",
-    tag: "Auto-Purge",
-    title: "Self-Destructing Download Caps",
+    title: "Self-Destructing File Caps",
     desc:
       "Keep shares open for 30 days or set a strict download limit (1, 5, 10, or 100 claims) that purges the file once exhausted.",
   },
   {
-    icon: "🔐",
-    tag: "PIN Protected",
-    title: "Reusable Inbound File Lockers",
+    title: "PIN-Protected File Lockers",
     desc:
       "Mint a two-way locker QR so clients or attendees can drop files into a PIN-protected box from any mobile browser.",
   },
   {
-    icon: "📦",
-    tag: "Up to 500 MB",
-    title: "Heavy Transfers Without Login Walls",
+    title: "500 MB Drops, Zero Login",
     desc:
       "Free drops handle files up to 50 MB. The QRBuddy Passport unlocks 500 MB single-file transfers and white-label share pages.",
   },
@@ -51,28 +43,28 @@ const VALUE_CARDS: ValueCard[] = [
 const COMPARISON_ITEMS: ComparisonItem[] = [
   {
     feature: "Direct QR Codes",
-    free: "Unlimited · Works forever ($0)",
+    free: "Unlimited · $0 forever",
     supporter: "Included",
   },
   {
     feature: "Single-File QR Drops",
     free: "Files up to 50 MB",
-    supporter: "Files up to 500 MB (10× larger)",
+    supporter: "Files up to 500 MB (10×)",
   },
   {
-    feature: "Download Caps & Self-Destruct",
-    free: "1 / 5 / 10 / 100 or unlimited claims",
-    supporter: "Included + white-label share pages",
+    feature: "Download Caps & Purge",
+    free: "1, 5, 10, 100 or unlimited",
+    supporter: "Included + white-label",
   },
   {
     feature: "Retention & Scan Stats",
-    free: "30-day hosting + claim counter",
-    supporter: "30-day hosting + 90-day analytics CSV",
+    free: "30-day host + claim counter",
+    supporter: "30-day host + 90-day CSV",
   },
   {
     feature: "QRBuddy Passport",
-    free: "$0 · No account needed",
-    supporter: "~$32 USD (A$49) / yr · Never auto-renews",
+    free: "$0 · No account",
+    supporter: "~$32/yr · No renewal",
   },
 ];
 
@@ -124,22 +116,22 @@ export default function LockersPage({ data }: PageProps<PageData>) {
       />
 
       <VerticalStudio
+        currentPath="/for/lockers"
         badge="File Drops & Lockers"
         title="Drop a File."
         titleHighlight="Share the QR. Done."
         tagline="Turn PDFs, ZIPs, photos, or audio tracks into a scannable 30-day download page — with optional self-destructing download caps."
-        subtagline="Drag a file onto the input bar below or click the paperclip icon to stage a transfer."
         defaultStyle="pool"
         defaultUrl="https://qrbuddy.app/demo/drop"
         defaultCaption="OPEN FILE"
-        featuresTitle="Built for Fast Hand-Offs, Print Proofs & Ephemeral Transfers"
+        featuresTitle="Fast Hand-Offs, Print Proofs & Transfers"
         faqTitle="File Drop & Locker Questions"
         valueCards={VALUE_CARDS}
-        comparisonTitle="Free File Drops and the QRBuddy Passport"
-        comparisonSubtitle="50 MB drops and download caps are free; the Passport expands single-file transfers to 500 MB"
+        comparisonTitle="Free File Drops vs. QRBuddy Passport"
+        comparisonSubtitle="50 MB drops and download caps are free; Passport expands transfers to 500 MB"
         comparisonItems={COMPARISON_ITEMS}
         faqItems={FAQ_ITEMS}
-        ctaLabel="Get QRBuddy Passport 🛂✨"
+        ctaLabel="QRBuddy Passport →"
       />
     </>
   );

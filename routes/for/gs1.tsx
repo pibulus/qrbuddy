@@ -19,30 +19,22 @@ export const handler: Handlers<PageData> = {
 
 const VALUE_CARDS: ValueCard[] = [
   {
-    icon: "📦",
-    tag: "POS + Phone",
-    title: "One Barcode for Checkout & Web",
+    title: "One Code for Checkout & Web",
     desc:
       "Carries the product GTIN/UPC barcode for retail checkout lasers while opening ingredients, lab sheets, or reorder pages on phones.",
   },
   {
-    icon: "✅",
-    tag: "Mistake-Proof",
-    title: "Live Barcode Check-Digit Fixer",
+    title: "Live Check-Digit Fixer",
     desc:
       "Catches mistyped UPC or EAN barcode numbers before printing 5,000 labels and fixes the final check digit in one click.",
   },
   {
-    icon: "⚡",
-    tag: "Batch Routing",
     title: "Update Lab Sheets After Print",
     desc:
       "Pair packaging codes with QRBuddy editable links to swap batch certificates, recipes, or recall notices anytime.",
   },
   {
-    icon: "📐",
-    tag: "Pre-Press Ready",
-    title: "Print-House Vector SVG & ZIPs",
+    title: "Vector SVG & 50-SKU ZIPs",
     desc:
       "Export crisp Vector SVGs with verified print contrast or batch-generate up to 50 SKUs in one ZIP with manifest.csv.",
   },
@@ -51,33 +43,33 @@ const VALUE_CARDS: ValueCard[] = [
 const COMPARISON_ITEMS: ComparisonItem[] = [
   {
     feature: "GS1 2027 Barcode Builder",
-    free: "Unlimited · Direct-encoded ($0)",
+    free: "Unlimited · $0 forever",
     supporter: "Included",
   },
   {
     feature: "Vector SVG & 3000px Labels",
-    free: "Included free + contrast check",
+    free: "Included + contrast check",
     supporter: "Included",
   },
   {
     feature: "Bulk 50-SKU Batch ZIP",
-    free: "PNG + SVG + manifest.csv free",
+    free: "PNG + SVG + manifest.csv",
     supporter: "Included",
   },
   {
     feature: "Editable Product / Batch Links",
-    free: "5 permanent editable links",
-    supporter: "100 editable links + 90-day stats",
+    free: "5 free editable links",
+    supporter: "100 links + 90-day stats",
   },
   {
     feature: "Lab Sheet & Spec PDF Drops",
     free: "Up to 50 MB file drops",
-    supporter: "Up to 500 MB drops + white-label",
+    supporter: "500 MB + white-label",
   },
   {
     feature: "QRBuddy Passport",
-    free: "$0 · No account needed",
-    supporter: "~$32/yr once · No auto-renew",
+    free: "$0 · No account",
+    supporter: "~$32/yr · No renewal",
   },
 ];
 
@@ -129,22 +121,22 @@ export default function Gs1Page({ data }: PageProps<PageData>) {
       />
 
       <VerticalStudio
+        currentPath="/for/gs1"
         badge="GS1 Sunrise 2027 Packaging"
         title="2D Packaging Barcodes."
         titleHighlight="Built for Indie Makers."
         tagline="Create retail-ready /01/GTIN/10/LOT/17/EXP product QR codes with live check-digit verification and print-house Vector SVG export."
-        subtagline="Enter the brand domain, GTIN barcode, lot, and expiry below — then download a direct static vector or toggle Editable to route scans."
         defaultStyle="matcha"
         defaultCaption="PRODUCT INFO"
         toolPreset="gs1"
-        featuresTitle="Built for Food, Beverage, Coffee, Wine & Cosmetics Labels"
+        featuresTitle="Built for Retail, Food & Packaging"
         faqTitle="GS1 Sunrise 2027 & Packaging QR Questions"
         valueCards={VALUE_CARDS}
-        comparisonTitle="Free GS1 Builder and the QRBuddy Passport"
-        comparisonSubtitle="Direct GS1 Digital Link vectors and batch ZIPs are free; the Passport adds 100 editable SKU redirects and 90-day scan stats"
+        comparisonTitle="Free GS1 Builder vs. QRBuddy Passport"
+        comparisonSubtitle="Direct GS1 Digital Link vectors and batch ZIPs are free; Passport adds 100 editable SKU links"
         comparisonItems={COMPARISON_ITEMS}
         faqItems={FAQ_ITEMS}
-        ctaLabel="Get QRBuddy Passport 🛂✨"
+        ctaLabel="QRBuddy Passport →"
       />
     </>
   );

@@ -19,30 +19,22 @@ export const handler: Handlers<PageData> = {
 
 const VALUE_CARDS: ValueCard[] = [
   {
-    icon: "📦",
-    tag: "Caja + Celular",
     title: "Un Código para Caja y Cliente",
     desc:
       "Combina el código de barras de caja con enlaces web de producto, lote y fecha de caducidad en un solo código 2D limpio.",
   },
   {
-    icon: "✅",
-    tag: "Cero Errores",
     title: "Verificador de Dígito en Vivo",
     desc:
       "Detecta errores de captura en el código de barras al instante y corrige el último dígito verificador con un clic antes de imprimir.",
   },
   {
-    icon: "⚡",
-    tag: "Ruteo por Lote",
-    title: "Actualiza Certificados sin Reimprimir",
+    title: "Actualiza Fichas sin Reimprimir",
     desc:
       "Conecta el empaque a enlaces editables para renovar análisis de laboratorio, ingredientes o recetas sin cambiar etiquetas.",
   },
   {
-    icon: "📐",
-    tag: "Pre-Prensa Lista",
-    title: "SVG Vectorial y Paquetes ZIP de 50 SKUs",
+    title: "SVG Vectorial y Lotes de 50 SKUs",
     desc:
       "Descarga curvas SVG limpias para Illustrator o genera hasta 50 códigos de producto de un jalón con manifest.csv para imprenta.",
   },
@@ -50,34 +42,34 @@ const VALUE_CARDS: ValueCard[] = [
 
 const COMPARISON_ITEMS: ComparisonItem[] = [
   {
-    feature: "Constructor GS1 + Validador de Dígito",
-    free: "Ilimitado · Dura para siempre ($0)",
+    feature: "Constructor GS1 + Validador",
+    free: "Ilimitado · $0 siempre",
     supporter: "Incluido",
   },
   {
-    feature: "SVG Vectorial y PNG 3000px de Etiqueta",
-    free: "Gratis con contraste verificado",
+    feature: "SVG Vectorial y PNG 3000px",
+    free: "Gratis con contraste",
     supporter: "Incluido",
   },
   {
-    feature: "Paquetes ZIP por Lote (PNG + SVG + CSV)",
-    free: "Hasta 50 SKUs por ZIP gratis",
+    feature: "Paquetes ZIP (50 SKUs)",
+    free: "PNG + SVG + CSV gratis",
     supporter: "Incluido",
   },
   {
-    feature: "Links Editables de Producto y Lote",
-    free: "5 links editables gratis incluidos",
-    supporter: "100 links editables + CSV de 90 días",
+    feature: "Links Editables de Producto",
+    free: "5 links editables gratis",
+    supporter: "100 links + CSV 90 días",
   },
   {
-    feature: "Certificados y Fichas Técnicas PDF",
+    feature: "Certificados y Fichas PDF",
     free: "Archivos de hasta 50 MB",
-    supporter: "Archivos de hasta 500 MB + sin marca",
+    supporter: "500 MB + sin marca",
   },
   {
     feature: "Pasaporte QRBuddy",
-    free: "$0 · Sin cuenta necesaria",
-    supporter: "~$32 USD (A$49) / año · Sin cobro automático",
+    free: "$0 · Sin cuenta",
+    supporter: "~$32/año · Pago único",
   },
 ];
 
@@ -129,25 +121,25 @@ export default function Gs1EsPage({ data }: PageProps<PageData>) {
       />
 
       <VerticalStudio
+        currentPath="/es/gs1"
         lang="es"
         badge="Empaques GS1 Sunrise 2027"
         title="Códigos 2D para Empaques."
         titleHighlight="Hechos para Marcas Independientes."
         tagline="Genera rutas estándar /01/GTIN/10/LOTE/17/EXP con validación Mod-10 en vivo y descarga SVG vectorial listo para imprenta."
-        subtagline="Ingresa el dominio de marca, código GTIN, lote y caducidad abajo: descarga el vector directo o activa Editable para rutear escaneos."
         defaultStyle="matcha"
         defaultCaption="INFO PRODUCTO"
         toolPreset="gs1"
         homeUrl="/es"
         homeLabel="← Volver al estudio"
-        featuresTitle="Diseñado para Alimentos, Bebidas, Café, Vino y Cosmética"
+        featuresTitle="Para Alimentos, Bebidas y Empaques"
         faqTitle="Preguntas sobre GS1 Sunrise 2027 y Empaques"
         valueCards={VALUE_CARDS}
-        comparisonTitle="Constructor GS1 Gratis y Pasaporte QRBuddy"
-        comparisonSubtitle="Los vectores GS1 directos y lotes ZIP son gratis; el Pasaporte suma 100 redirecciones editables y analíticas"
+        comparisonTitle="Constructor GS1 Gratis vs. Pasaporte"
+        comparisonSubtitle="Vectores GS1 directos y lotes ZIP gratis; el Pasaporte suma 100 redirecciones editables"
         comparisonItems={COMPARISON_ITEMS}
         faqItems={FAQ_ITEMS}
-        ctaLabel="Obtener Pasaporte QRBuddy 🛂✨"
+        ctaLabel="Pasaporte QRBuddy →"
       />
     </>
   );

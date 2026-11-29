@@ -20,30 +20,22 @@ export const handler: Handlers<PageData> = {
 
 const VALUE_CARDS: ValueCard[] = [
   {
-    icon: "⚡",
     title: "Edita el Link Tras Imprimir",
-    tag: "5 Gratis · 100 Pro",
     desc:
       "Corrige un enlace, cambia el menú de temporada o alterna Desayuno y Cena sin reimprimir un solo folleto.",
   },
   {
-    icon: "📐",
     title: "SVG Vectorial y ZIP por Lotes",
-    tag: "Gratis Siempre",
     desc:
       "Descarga SVG vectorial real, PNG de 3000px o paquetes ZIP de 50 códigos con manifiesto CSV en un clic.",
   },
   {
-    icon: "📼",
-    title: "Mixtapes de 500 MB, Fotos y Notas",
-    tag: "Sello QRBuddy",
+    title: "Mixtapes de 500 MB y Notas",
     desc:
       "Convierte cualquier sticker en un mixtape reproducible, galería de fotos o nota secreta de 1 escaneo.",
   },
   {
-    icon: "🔍",
-    title: "Escaneo en Bares + Inspector QR",
-    tag: "Sin Registro",
+    title: "Contraste Real + Inspector QR",
     desc:
       "Paletas con contraste bloqueado para cámaras reales. Además: inspecciona QRs callejeros antes de abrirlos.",
   },
@@ -52,43 +44,43 @@ const VALUE_CARDS: ValueCard[] = [
 const COMPARISON_ITEMS: ComparisonItem[] = [
   {
     feature: "Precio Anual",
-    free: "$348 – $420 / año ($29–$35/mes)",
-    supporter: "$0 Gratis · ~$32/año Pasaporte",
+    free: "$348 – $420 / año",
+    supporter: "$0 Gratis · ~$32/año Pase",
   },
   {
     feature: "Apagón al Día 8",
-    free: "Desactiva QRs impresos tras la prueba",
-    supporter: "Jamás — los códigos siguen vivos",
+    free: "Desactiva QRs tras prueba",
+    supporter: "Jamás — siguen vivos",
   },
   {
     feature: "Trampa de Renovación",
-    free: "Cargo mensual recurrente",
-    supporter: "Cero cobro automático (pase 1 año)",
+    free: "Cargo mensual automático",
+    supporter: "Cero cobro automático",
   },
   {
     feature: "Editar Link Impreso",
-    free: "0–2 gratis antes del muro de pago",
-    supporter: "5 Gratis siempre · 100 con Pase",
+    free: "0–2 gratis antes de pagar",
+    supporter: "5 Gratis · 100 con Pase",
   },
   {
-    feature: "SVG Vectorial + ZIP de 50",
-    free: "Bloqueado tras plan de $35/mes",
-    supporter: "Gratis (SVG + PNG 3000px + CSV)",
+    feature: "SVG Vectorial + ZIP 50",
+    free: "Bloqueado ($35/mes)",
+    supporter: "Gratis (SVG + 3000px + CSV)",
   },
   {
     feature: "Horarios de Menú",
-    free: "Solo plan empresarial ($199+/mes)",
-    supporter: "Desayuno/Cena e iOS/Android",
+    free: "Plan empresarial ($199+/mes)",
+    supporter: "Horarios e iOS/Android",
   },
   {
     feature: "Mixtapes, Fotos y Notas",
     free: "Solo página PDF básica",
-    supporter: "Envíos de 500 MB + notas 1-vista",
+    supporter: "500 MB + notas 1-vista",
   },
   {
     feature: "Cuenta y Privacidad",
-    free: "Correo obligatorio y spam",
-    supporter: "Sin registro (clave de 4 palabras)",
+    free: "Correo y spam obligatorios",
+    supporter: "Sin registro (4 palabras)",
   },
 ];
 
@@ -140,32 +132,32 @@ export default function CompararEspanolPage({ data }: PageProps<PageData>) {
       />
 
       <VerticalStudio
+        currentPath="/es/comparar"
         lang="es"
         badge="Cero Rentas Trampa"
         title="Rompe la factura de $35/mes."
         titleHighlight="QRs libres para siempre."
         tagline="Códigos directos gratis para siempre. Links editables, SVG vectorial, ZIP por lotes y mixtapes de 500 MB — hechos para imprenta."
-        subtagline="Genera un QR permanente aquí abajo: descarga PNG 3000px o SVG vectorial al instante y sin crear cuenta."
         defaultStyle="sunset"
         defaultUrl="https://qrbuddy.app/es"
         defaultCaption="ESCANÉAME"
         navPills={getComparisonNavPills("es", "all")}
         homeUrl="/es"
         homeLabel="← Volver al inicio"
-        featuresTitle="El 80/20 que importa + El sello único de QRBuddy"
+        featuresTitle="Lo Que Cambia al Elegir QRBuddy"
         faqTitle="Preguntas frecuentes al cambiar de plataforma"
         valueCards={VALUE_CARDS}
-        comparisonTitle="QRBuddy vs. Los Gigantes del QR Secuestrado"
+        comparisonTitle="QRBuddy vs. Rentas Mensuales"
         comparisonSubtitle="Sin pagar $420 al año solo por redirigir un enlace"
         qrbuddyFirst
         comparisonColumns={{
           feature: "Capacidad",
           col1: "Bitly / QR.io / QRFY",
-          col2: "QRBuddy (Gratis + Pasaporte)",
+          col2: "QRBuddy (Gratis + Pase)",
         }}
         comparisonItems={COMPARISON_ITEMS}
         faqItems={FAQ_ITEMS}
-        ctaLabel="Obtener Pasaporte QRBuddy (~$32/año) 🛂✨"
+        ctaLabel="Pasaporte QRBuddy (~$32/año) →"
       />
     </>
   );

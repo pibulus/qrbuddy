@@ -19,30 +19,22 @@ export const handler: Handlers<PageData> = {
 
 const VALUE_CARDS: ValueCard[] = [
   {
-    icon: "📤",
-    tag: "Envío al Instante",
     title: "Suelta un Archivo, Obtén un QR",
     desc:
       "Arrastra cualquier PDF, ZIP, imagen o audio al cuadro principal para generar una página de descarga y su código QR en segundos.",
   },
   {
-    icon: "💣",
-    tag: "Autodestrucción",
-    title: "Límites de Descarga por Usos",
+    title: "Autodestrucción por Descargas",
     desc:
       "Mantén el enlace activo por 30 días o fija un tope estricto (1, 5, 10 o 100 descargas) que elimina el archivo al agotarse.",
   },
   {
-    icon: "🔐",
-    tag: "Protegido con PIN",
-    title: "Buzones Reutilizables de Recepción",
+    title: "Buzones Protegidos con PIN",
     desc:
       "Genera un buzón QR de dos vías para recibir archivos de clientes o invitados dentro de una casilla protegida por PIN.",
   },
   {
-    icon: "📦",
-    tag: "Hasta 500 MB",
-    title: "Archivos Pesados Sin Pedir Cuenta",
+    title: "Envíos de 500 MB sin Cuenta",
     desc:
       "El nivel gratuito admite archivos de hasta 50 MB. El Pasaporte QRBuddy desbloquea envíos individuales de hasta 500 MB y modo sin marca.",
   },
@@ -51,28 +43,28 @@ const VALUE_CARDS: ValueCard[] = [
 const COMPARISON_ITEMS: ComparisonItem[] = [
   {
     feature: "Códigos QR Directos",
-    free: "Ilimitados · Dura para siempre ($0)",
+    free: "Ilimitados · $0 siempre",
     supporter: "Incluidos",
   },
   {
     feature: "Envío de Archivo por QR",
     free: "Archivos de hasta 50 MB",
-    supporter: "Archivos de hasta 500 MB (10× más grande)",
+    supporter: "Hasta 500 MB (10×)",
   },
   {
-    feature: "Límite de Descargas y Autodestrucción",
-    free: "1 / 5 / 10 / 100 o descargas ilimitadas",
-    supporter: "Incluido + páginas limpias sin marca",
+    feature: "Topes y Autodestrucción",
+    free: "1, 5, 10, 100 o sin tope",
+    supporter: "Incluido + sin marca",
   },
   {
     feature: "Vigencia y Estadísticas",
-    free: "30 días en línea + contador",
-    supporter: "30 días + analíticas CSV de 90 días",
+    free: "30 días + contador",
+    supporter: "30 días + CSV 90 días",
   },
   {
     feature: "Pasaporte QRBuddy",
-    free: "$0 · Sin cuenta necesaria",
-    supporter: "~$32 USD (A$49) / año · Sin cobro automático",
+    free: "$0 · Sin cuenta",
+    supporter: "~$32/año · Pago único",
   },
 ];
 
@@ -124,25 +116,25 @@ export default function ArchivosEspanolPage({ data }: PageProps<PageData>) {
       />
 
       <VerticalStudio
+        currentPath="/es/archivos"
         lang="es"
         badge="Envío de Archivos y Buzones"
         title="Suelta un Archivo."
         titleHighlight="Comparte el QR. Listo."
         tagline="Convierte PDFs, paquetes ZIP, fotos o audios en un código QR descargable con vigencia de 30 días o autodestrucción por usos."
-        subtagline="Arrastra un archivo al cuadro de abajo o toca el clip para preparar el envío."
         defaultStyle="pool"
         defaultUrl="https://qrbuddy.app/demo/drop?lang=es"
         defaultCaption="ABRIR ARCHIVO"
         homeUrl="/es"
         homeLabel="← Volver al estudio"
-        featuresTitle="Hecho para Entregas Rápidas, Pruebas de Imprenta y Archivos"
+        featuresTitle="Entregas Rápidas, Pruebas y Buzones"
         faqTitle="Preguntas sobre Envío de Archivos por QR"
         valueCards={VALUE_CARDS}
-        comparisonTitle="Envíos Gratis y Pasaporte QRBuddy"
-        comparisonSubtitle="Los envíos de 50 MB y límites de descarga son gratis; el Pasaporte amplía archivos individuales a 500 MB"
+        comparisonTitle="Envíos Gratis vs. Pasaporte QRBuddy"
+        comparisonSubtitle="Envíos de 50 MB gratis; el Pasaporte amplía archivos individuales a 500 MB"
         comparisonItems={COMPARISON_ITEMS}
         faqItems={FAQ_ITEMS}
-        ctaLabel="Obtener Pasaporte QRBuddy 🛂✨"
+        ctaLabel="Pasaporte QRBuddy →"
       />
     </>
   );

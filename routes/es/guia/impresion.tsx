@@ -1,5 +1,7 @@
 import { Head } from "$fresh/runtime.ts";
-import QrPrintGuideIsland from "../../../islands/QrPrintGuideIsland.tsx";
+import QrPrintGuideIsland, {
+  PRINT_GUIDE_FAQS,
+} from "../../../islands/QrPrintGuideIsland.tsx";
 
 export default function GuiaImpresionPage() {
   const canonicalUrl = "https://qrbuddy.app/es/guia/impresion";
@@ -75,38 +77,33 @@ export default function GuiaImpresionPage() {
                   },
                 },
                 {
-                  "@type": "FAQPage",
-                  mainEntity: [
+                  "@type": "BreadcrumbList",
+                  itemListElement: [
                     {
-                      "@type": "Question",
-                      name:
-                        "¿Cuál es la fórmula para calcular el tamaño de impresión de un código QR?",
-                      acceptedAnswer: {
-                        "@type": "Answer",
-                        text:
-                          "Dividir la distancia entre 10 da una estimación inicial, no un mínimo garantizado. A 0.5 metros sugiere 5 cm. Usa un código mayor para contenido denso o poca luz y prueba una muestra impresa con los teléfonos previstos.",
-                      },
+                      "@type": "ListItem",
+                      position: 1,
+                      name: "QRBuddy",
+                      item: "https://qrbuddy.app/es",
                     },
                     {
-                      "@type": "Question",
-                      name:
-                        "¿Por qué los códigos QR 'gratuitos' dejan de funcionar después de imprimirlos?",
-                      acceptedAnswer: {
-                        "@type": "Answer",
-                        text:
-                          "La imagen de un QR estático no vence por sí sola, pero su destino puede desaparecer. Los QR editables dependen del servicio de redirección y de sus límites o vencimiento. Revisa las condiciones antes de imprimir.",
-                      },
-                    },
-                    {
-                      "@type": "Question",
-                      name: "¿Debo imprimir en archivo vectorial SVG o en PNG?",
-                      acceptedAnswer: {
-                        "@type": "Answer",
-                        text:
-                          "SVG permite cambiar el tamaño sin pixelación y es útil para diseños impresos. PNG también sirve si tiene suficientes píxeles para el tamaño final. Prueba la impresión antes de una tirada grande.",
-                      },
+                      "@type": "ListItem",
+                      position: 2,
+                      name: "Calculadora de Tamaño QR y Guía de Impresión",
+                      item: canonicalUrl,
                     },
                   ],
+                },
+                {
+                  "@type": "FAQPage",
+                  inLanguage: "es",
+                  mainEntity: PRINT_GUIDE_FAQS.es.map((item) => ({
+                    "@type": "Question",
+                    name: item.q,
+                    acceptedAnswer: {
+                      "@type": "Answer",
+                      text: item.a,
+                    },
+                  })),
                 },
               ],
             }),

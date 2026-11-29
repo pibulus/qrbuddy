@@ -19,29 +19,21 @@ export const handler: Handlers<PageData> = {
 
 const VALUE_CARDS: ValueCard[] = [
   {
-    icon: "🛡️",
-    tag: "Nothing Auto-Opens",
     title: "Stop Fake Sticker Scams",
     desc:
       "Fake stickers get pasted over parking meters and café tables. Preview the real website and page title safely before deciding to visit.",
   },
   {
-    icon: "🕵️",
-    tag: "Up to 5 Hops",
     title: "Unmask Shortened Links",
     desc:
       "Links like bit.ly or tinyurl hide where they actually lead. Unroll the full redirect chain in one click to see the true final domain.",
   },
   {
-    icon: "📸",
-    tag: "100% On-Device",
     title: "Scan Screenshots Privately",
     desc:
       "Drop a screenshot from a text message, email, or flyer. Images are read right inside the browser and never uploaded to any server.",
   },
   {
-    icon: "📶",
-    tag: "Plain English",
     title: "Read Wi-Fi & Contact Cards",
     desc:
       "See the exact Wi-Fi network name, password, phone number, or contact card tucked inside a code before connecting.",
@@ -51,27 +43,27 @@ const VALUE_CARDS: ValueCard[] = [
 const COMPARISON_ITEMS: ComparisonItem[] = [
   {
     feature: "Mystery Street Stickers",
-    free: "Often opens link on first tap",
-    supporter: "Previews safely · Never auto-opens",
+    free: "Opens link on first tap",
+    supporter: "Previews safely · Never opens",
   },
   {
     feature: "Hidden Shortlinks (bit.ly)",
     free: "Blindly follows redirect",
-    supporter: "Unmasks up to 5 redirect hops",
+    supporter: "Unmasks up to 5 hops",
   },
   {
     feature: "Scan from Screenshots",
-    free: "Awkward or requires photo upload",
+    free: "Awkward or requires upload",
     supporter: "Drop any image · 100% local",
   },
   {
     feature: "Wi-Fi & Contact Details",
-    free: "Hides raw password or fields",
+    free: "Hides raw password fields",
     supporter: "Shows plain text & password",
   },
   {
     feature: "Ads & App Store Traps",
-    free: "$9.99/wk scanner app subscriptions",
+    free: "$9.99/wk scanner traps",
     supporter: "$0 · Free forever in browser",
   },
   {
@@ -129,20 +121,20 @@ export default function InspectPage({ data }: PageProps<PageData>) {
       />
 
       <VerticalStudio
-        badge="Safe QR Scanner 🛡️"
+        currentPath="/for/inspect"
+        badge="Safe QR Scanner"
         title="See Where Any QR Code Goes."
         titleHighlight="Before Opening It."
-        tagline="Point the camera at a street sticker, drop a screenshot, or paste a shortened link to see the real website behind it — before anything opens."
-        subtagline="Test the live Link Unmasker or launch the camera & screenshot scanner below — 100% free, zero app install."
+        tagline="Point the camera at a street sticker, drop a screenshot, or paste a shortlink to see the real site before anything opens."
         defaultStyle="pool"
         defaultUrl="https://qrbuddy.app/?inspect=1"
         defaultCaption="SCAN SAFELY"
         toolPreset="inspect"
-        featuresTitle="Built for Parking Meters, Street Posters, Menus & Screenshots"
+        featuresTitle="Built for Meters, Posters & Menus"
         faqTitle="Safe QR Scanning Questions"
         valueCards={VALUE_CARDS}
-        comparisonTitle="QRBuddy Safe Scanner vs. Default Camera Apps"
-        comparisonSubtitle="Preview any QR code or shortened link safely in the browser — 100% free forever"
+        comparisonTitle="QRBuddy vs. Default Camera Apps"
+        comparisonSubtitle="Preview any QR code or shortened link safely in the browser"
         comparisonColumns={{
           feature: "What Matters",
           col1: "Phone Camera / Scanner Apps",
@@ -151,7 +143,7 @@ export default function InspectPage({ data }: PageProps<PageData>) {
         qrbuddyFirst
         comparisonItems={COMPARISON_ITEMS}
         faqItems={FAQ_ITEMS}
-        ctaLabel="Get QRBuddy Passport 🛂✨"
+        ctaLabel="QRBuddy Passport →"
       />
     </>
   );

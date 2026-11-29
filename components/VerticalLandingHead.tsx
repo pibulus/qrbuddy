@@ -18,7 +18,7 @@ export interface VerticalLandingHeadProps {
   /** Defaults to `title` — for/* pages use a shorter custom OG title. */
   ogTitle?: string;
   ogImageAlt: string;
-  themeColor: string;
+  themeColor?: string;
   supabaseUrl?: string;
   jsonLdName: string;
   applicationCategory: string;
@@ -40,7 +40,7 @@ export default function VerticalLandingHead({
   altHref,
   ogTitle,
   ogImageAlt,
-  themeColor,
+  themeColor: _themeColor,
   supabaseUrl,
   jsonLdName,
   applicationCategory,
@@ -94,12 +94,6 @@ export default function VerticalLandingHead({
       <meta name="twitter:title" content={resolvedOgTitle} />
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content="https://qrbuddy.app/og-card.png" />
-
-      {/* PWA & Icons */}
-      <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-      <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-      <link rel="manifest" href="/manifest.json" />
-      <meta name="theme-color" content={themeColor} />
 
       {/* JSON-LD Structured Data for Product, Breadcrumbs & FAQ */}
       <script

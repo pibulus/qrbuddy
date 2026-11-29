@@ -19,29 +19,21 @@ export const handler: Handlers<PageData> = {
 
 const VALUE_CARDS: ValueCard[] = [
   {
-    icon: "📶",
-    tag: "Zero Typing",
-    title: "One Scan Joins the Network",
+    title: "One Scan Joins the Wi-Fi",
     desc:
       "iPhone and Android cameras read the Wi-Fi card natively and connect guests in one tap — no more spelling out long router passwords.",
   },
   {
-    icon: "🔒",
-    tag: "100% On-Device",
-    title: "Password Never Leaves the Browser",
+    title: "Password Stays on Device",
     desc:
       "Network names and passwords are baked directly into the QR squares on the device. Credentials are never uploaded to any server.",
   },
   {
-    icon: "♾️",
-    tag: "$0 Forever",
-    title: "Works Offline & Never Expires",
+    title: "Offline & Never Expires",
     desc:
       "A Wi-Fi QR card is a direct graphic with zero middleman server. Print it once for a café wall or Airbnb binder and it works for years.",
   },
   {
-    icon: "🖼️",
-    tag: "Print-Ready",
     title: "Table-Tent & Frame Ready",
     desc:
       "Export a 3000px framed PNG or true Vector SVG with a custom 'JOIN WIFI' caption for acrylic stands, stickers, and welcome books.",
@@ -51,33 +43,33 @@ const VALUE_CARDS: ValueCard[] = [
 const COMPARISON_ITEMS: ComparisonItem[] = [
   {
     feature: "Wi-Fi QR Cards",
-    free: "Unlimited · Never expires ($0)",
+    free: "Unlimited · Never expires",
     supporter: "Included",
   },
   {
     feature: "Password Privacy",
     free: "100% local in browser",
-    supporter: "Same zero-server privacy",
+    supporter: "Same local encoding",
   },
   {
     feature: "Vector SVG & 3000px PNG",
-    free: "Included free with frames",
-    supporter: "Included + 50-code batch ZIPs",
+    free: "Included with frames",
+    supporter: "Included + 50-code ZIPs",
   },
   {
-    feature: "Editable House Manual / Menu Links",
-    free: "5 permanent editable links",
-    supporter: "100 editable links + 90-day stats",
+    feature: "Editable Manual / Menu Links",
+    free: "5 free editable links",
+    supporter: "100 links + 90-day stats",
   },
   {
-    feature: "Welcome Guide PDF / Photo Drops",
+    feature: "Welcome Guide / Photo Drops",
     free: "Up to 50 MB file drops",
-    supporter: "Up to 500 MB drops + white-label",
+    supporter: "500 MB + white-label",
   },
   {
     feature: "QRBuddy Passport",
-    free: "$0 · No account needed",
-    supporter: "~$32/yr once · No auto-renew",
+    free: "$0 · No account",
+    supporter: "~$32/yr · No renewal",
   },
 ];
 
@@ -129,22 +121,22 @@ export default function WifiPage({ data }: PageProps<PageData>) {
       />
 
       <VerticalStudio
+        currentPath="/for/wifi"
         badge="Cafés, Airbnbs & Studios"
         title="Print a Wi-Fi QR Card."
         titleHighlight="Join in One Scan."
         tagline="One camera scan connects guests to the network. Zero password typos, zero server uploads, zero expiration."
-        subtagline="Enter the network name and password below — the QR card updates live and exports in high-res PNG or Vector SVG."
         defaultStyle="pool"
         defaultCaption="JOIN WIFI"
         toolPreset="wifi"
-        featuresTitle="Built for Countertops, Welcome Binders & Meeting Rooms"
+        featuresTitle="For Counters, Airbnbs & Offices"
         faqTitle="Wi-Fi QR Code Questions"
         valueCards={VALUE_CARDS}
-        comparisonTitle="Free Wi-Fi Studio and the QRBuddy Passport"
-        comparisonSubtitle="Wi-Fi cards are 100% free forever; the Passport unlocks heavy-duty venue links and media drops"
+        comparisonTitle="Free Wi-Fi Studio vs. QRBuddy Passport"
+        comparisonSubtitle="Wi-Fi cards are 100% free forever; Passport unlocks venue links and large media drops"
         comparisonItems={COMPARISON_ITEMS}
         faqItems={FAQ_ITEMS}
-        ctaLabel="Get QRBuddy Passport 🛂✨"
+        ctaLabel="QRBuddy Passport →"
       />
     </>
   );

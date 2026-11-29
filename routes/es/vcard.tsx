@@ -19,30 +19,22 @@ export const handler: Handlers<PageData> = {
 
 const VALUE_CARDS: ValueCard[] = [
   {
-    icon: "👤",
-    tag: "En Un Toque",
     title: "Directo a la Agenda del Celular",
     desc:
       "Un escaneo abre la ficha nativa de 'Agregar contacto' en iPhone y Android con nombre, teléfono, correo y sitio web listos.",
   },
   {
-    icon: "✈️",
-    tag: "100% Sin Señal",
-    title: "Funciona sin Internet en Eventos",
+    title: "Funciona sin Internet",
     desc:
       "Las tarjetas de contacto directas no dependen de Wi-Fi ni señal celular en ferias o congresos: los datos viven en el código impreso.",
   },
   {
-    icon: "⚡",
-    tag: "Opción Editable",
-    title: "Combínalo con un Link Editable",
+    title: "Actualiza sin Reimprimir",
     desc:
       "Actualiza el portafolio o puesto de trabajo después de imprimir 500 tarjetas activando la opción de enlace editable.",
   },
   {
-    icon: "📐",
-    tag: "Papel y Pantalla",
-    title: "Nítido en Papel o Pantalla de Bloqueo",
+    title: "Nítido en Papel y Pantalla",
     desc:
       "Descarga SVG vectorial real para imprenta profesional o guarda un PNG de 3000px con marco para la pantalla de bloqueo.",
   },
@@ -50,29 +42,29 @@ const VALUE_CARDS: ValueCard[] = [
 
 const COMPARISON_ITEMS: ComparisonItem[] = [
   {
-    feature: "QR de Contacto Directo (vCard)",
-    free: "Ilimitado · Funciona sin internet ($0)",
+    feature: "QR de Contacto (vCard)",
+    free: "Ilimitado · Sin internet",
     supporter: "Incluido",
   },
   {
-    feature: "Archivos SVG Vectorial y PNG 3000px",
-    free: "Gratis con paletas y logo central",
-    supporter: "Incluido + lotes ZIP de 50 tarjetas",
+    feature: "SVG Vectorial y PNG 3000px",
+    free: "Gratis + logo central",
+    supporter: "Incluido + ZIPs de 50",
   },
   {
-    feature: "Links Editables de Portafolio o Bio",
-    free: "5 links editables gratis incluidos",
-    supporter: "100 links editables + stats de 90 días",
+    feature: "Links Editables de Bio",
+    free: "5 links editables gratis",
+    supporter: "100 links + stats 90 días",
   },
   {
-    feature: "Envío de Catálogos o Press Kits",
+    feature: "Catálogos o Press Kits",
     free: "Archivos de hasta 50 MB",
-    supporter: "Archivos de hasta 500 MB + sin marca",
+    supporter: "500 MB + sin marca",
   },
   {
     feature: "Pasaporte QRBuddy",
-    free: "$0 · Sin cuenta necesaria",
-    supporter: "~$32 USD (A$49) / año · Sin cobro automático",
+    free: "$0 · Sin cuenta",
+    supporter: "~$32/año · Pago único",
   },
 ];
 
@@ -124,25 +116,25 @@ export default function VCardEsPage({ data }: PageProps<PageData>) {
       />
 
       <VerticalStudio
+        currentPath="/es/vcard"
         lang="es"
         badge="Tarjetas y Credenciales"
         title="Tarjetas de Contacto Digitales."
         titleHighlight="Guardadas en un Escaneo."
         tagline="Arma un código QR vCard 3.0 que funciona sin internet para tarjetas de presentación, gafetes y pantallas de bloqueo."
-        subtagline="Completa los datos abajo: la matriz QR se actualiza al instante lista para exportar en SVG vectorial de imprenta o PNG."
         defaultStyle="grape"
         defaultCaption="GUARDAR CONTACTO"
         toolPreset="vcard"
         homeUrl="/es"
         homeLabel="← Volver al estudio"
-        featuresTitle="Hecho para Papelería Impresa, Gafetes y Networking"
+        featuresTitle="Para Papelería, Gafetes y Eventos"
         faqTitle="Preguntas sobre Códigos QR vCard"
         valueCards={VALUE_CARDS}
-        comparisonTitle="Estudio vCard Gratis y Pasaporte QRBuddy"
-        comparisonSubtitle="Los códigos vCard directos son gratis para siempre; el Pasaporte amplía links editables y envíos"
+        comparisonTitle="Estudio vCard Gratis vs. Pasaporte"
+        comparisonSubtitle="Los códigos vCard directos son gratis para siempre"
         comparisonItems={COMPARISON_ITEMS}
         faqItems={FAQ_ITEMS}
-        ctaLabel="Obtener Pasaporte QRBuddy 🛂✨"
+        ctaLabel="Pasaporte QRBuddy →"
       />
     </>
   );

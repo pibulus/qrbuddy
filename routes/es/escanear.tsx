@@ -19,29 +19,21 @@ export const handler: Handlers<PageData> = {
 
 const VALUE_CARDS: ValueCard[] = [
   {
-    icon: "🛡️",
-    tag: "Nada Se Abre Solo",
     title: "Frena Etiquetas Falsas",
     desc:
       "A veces pegan códigos falsos sobre parquímetros o menús. Revisa el sitio web real y su título antes de decidir entrar.",
   },
   {
-    icon: "🕵️",
-    tag: "Hasta 5 Saltos",
     title: "Revela Links Cortos Ocultos",
     desc:
       "Enlaces como bit.ly o tinyurl esconden a dónde llevan. Desenrolla toda la cadena en un clic para ver el dominio final.",
   },
   {
-    icon: "📸",
-    tag: "100% En Dispositivo",
     title: "Lee Capturas en Privado",
     desc:
       "Sube una captura de pantalla de WhatsApp, correo o cartel. La imagen se lee dentro del navegador y jamás se sube a un servidor.",
   },
   {
-    icon: "📶",
-    tag: "Texto Claro",
     title: "Lee Redes Wi-Fi y Contactos",
     desc:
       "Muestra el nombre exacto de la red Wi-Fi, la contraseña, el teléfono o la tarjeta de contacto antes de unirse a la red.",
@@ -51,33 +43,33 @@ const VALUE_CARDS: ValueCard[] = [
 const COMPARISON_ITEMS: ComparisonItem[] = [
   {
     feature: "Etiquetas en la Calle",
-    free: "Suele abrir el link al primer toque",
-    supporter: "Vista previa segura · No abre solo",
+    free: "Abre el link al primer toque",
+    supporter: "Vista previa · No abre solo",
   },
   {
-    feature: "Links Cortos (bit.ly / tinyurl)",
-    free: "Sigue la redirección a ciegas",
-    supporter: "Revela hasta 5 saltos ocultos",
+    feature: "Links Cortos (bit.ly)",
+    free: "Sigue la ruta a ciegas",
+    supporter: "Revela hasta 5 saltos",
   },
   {
-    feature: "Escanear desde Capturas",
+    feature: "Escanear Capturas",
     free: "Incómodo o sube la foto",
-    supporter: "Suelta cualquier imagen · 100% local",
+    supporter: "Lee local · Cero subida",
   },
   {
-    feature: "Datos de Wi-Fi y Contacto",
-    free: "Oculta la clave o los campos",
-    supporter: "Muestra texto y clave en claro",
+    feature: "Wi-Fi y Contactos",
+    free: "Oculta clave o campos",
+    supporter: "Muestra texto y clave",
   },
   {
-    feature: "Anuncios e Instalar Apps",
-    free: "Apps con anuncios o cobros semanales",
-    supporter: "$0 · Gratis siempre en navegador",
+    feature: "Anuncios y Apps",
+    free: "Cobros o anuncios",
+    supporter: "$0 · Gratis en navegador",
   },
   {
-    feature: "Estudio de Creación QR",
+    feature: "Estudio de Creación",
     free: "Solo escáner",
-    supporter: "Estudio completo + Pase ~$32/año",
+    supporter: "Estudio + Pase ~$32/año",
   },
 ];
 
@@ -129,32 +121,32 @@ export default function EscanearEsPage({ data }: PageProps<PageData>) {
       />
 
       <VerticalStudio
+        currentPath="/es/escanear"
         lang="es"
-        badge="Escáner Seguro de QR 🛡️"
+        badge="Escáner Seguro de QR"
         title="Mira A Dónde Va Cualquier QR."
         titleHighlight="Antes de Abrirlo."
-        tagline="Apunta la cámara a un cartel en la calle, sube una captura o pega un link corto para ver la página real que esconde — antes de que se abra nada."
-        subtagline="Prueba abajo el revelador de links cortos en vivo o abre el escáner de cámara y capturas — 100% gratis y sin instalar apps."
+        tagline="Apunta la cámara a un cartel, sube una captura o pega un link corto para ver la página real antes de que se abra nada."
         defaultStyle="pool"
         defaultUrl="https://qrbuddy.app/es?inspect=1"
         defaultCaption="ESCANEO SEGURO"
         toolPreset="inspect"
         homeUrl="/es"
         homeLabel="← Volver al estudio"
-        featuresTitle="Ideal para Parquímetros, Carteles, Menús y Capturas de Pantalla"
+        featuresTitle="Para Parquímetros, Carteles y Menús"
         faqTitle="Preguntas sobre Escaneo Seguro de QR"
         valueCards={VALUE_CARDS}
-        comparisonTitle="Escáner Seguro QRBuddy vs. Cámara Normal"
-        comparisonSubtitle="Revisa cualquier código QR o link corto sin abrirlo a ciegas — 100% gratis para siempre"
+        comparisonTitle="QRBuddy vs. Cámara Normal"
+        comparisonSubtitle="Revisa cualquier QR o link corto en el navegador sin abrirlo a ciegas"
         comparisonColumns={{
           feature: "Lo que importa",
-          col1: "Cámara Normal / Apps de Escaneo",
+          col1: "Cámara / Apps de Escaneo",
           col2: "Escáner Seguro QRBuddy",
         }}
         qrbuddyFirst
         comparisonItems={COMPARISON_ITEMS}
         faqItems={FAQ_ITEMS}
-        ctaLabel="Obtener Pasaporte QRBuddy 🛂✨"
+        ctaLabel="Pasaporte QRBuddy →"
       />
     </>
   );

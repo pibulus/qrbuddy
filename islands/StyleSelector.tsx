@@ -238,8 +238,8 @@ export default function StyleSelector(
         aria-expanded={isOpen.value}
         aria-haspopup="menu"
         aria-label={isSpanish
-          ? `Elegir tema (actual: ${currentStyleName})`
-          : `Choose theme (current: ${currentStyleName})`}
+          ? `Tema: ${currentStyleName}`
+          : `Theme: ${currentStyleName}`}
         class="inline-flex items-center gap-2 px-3 min-h-[44px] bg-[#fffef7] border-2 border-[#1e1714] rounded-full text-xs font-black text-[#1e1714] shadow-[0_2px_0_#1e1714] transition-[transform,box-shadow] duration-[70ms] hover:-translate-y-px hover:shadow-[0_3px_0_#1e1714] active:translate-y-[2px] active:shadow-none"
       >
         <span

@@ -19,30 +19,22 @@ export const handler: Handlers<PageData> = {
 
 const VALUE_CARDS: ValueCard[] = [
   {
-    icon: "🎧",
-    tag: "10-Track Player",
-    title: "Hosted Browser Mixtape Player",
+    title: "10-Track Mixtape Player",
     desc:
       "Drop up to 10 audio tracks (up to 5 MB each) onto the studio to mint a browser-playable mixtape page with auto-advance.",
   },
   {
-    icon: "🔗",
-    tag: "Tour Ready",
-    title: "Repoint Merch & Poster QRs Live",
+    title: "Live Merch & Poster Links",
     desc:
       "Print one editable QR on vinyl sleeves, cassette J-cards, or tour posters and switch the link for every new single or ticket drop.",
   },
   {
-    icon: "📦",
-    tag: "Up to 500 MB",
-    title: "Drop Full WAV Masters & Stem ZIPs",
+    title: "Send WAVs & Stem ZIPs",
     desc:
       "Send 50 MB files free or up to 500 MB stem packs with the Passport — complete with optional 1-scan self-destruct limits.",
   },
   {
-    icon: "🎨",
-    tag: "Pressing Plant SVG",
-    title: "Sticker, Sleeve & Poster Vectors",
+    title: "Sleeve & Sticker Vectors",
     desc:
       "Pick a contrast-locked palette, center band artwork, and export 3000px PNG or pure Vector SVG ready for vinyl and sticker printers.",
   },
@@ -50,29 +42,29 @@ const VALUE_CARDS: ValueCard[] = [
 
 const COMPARISON_ITEMS: ComparisonItem[] = [
   {
-    feature: "Direct Release & Bandcamp QR Codes",
-    free: "Unlimited · Works forever ($0)",
+    feature: "Direct Release & Bandcamp QRs",
+    free: "Unlimited · $0 forever",
     supporter: "Included",
   },
   {
     feature: "Editable Tour & Merch Links",
-    free: "5 free editable links included",
-    supporter: "100 editable links + schedule routing",
+    free: "5 free editable links",
+    supporter: "100 links + schedules",
   },
   {
     feature: "10-Track Mixtape Player",
-    free: "Up to 10 tracks (5 MB each · 30 days)",
-    supporter: "Included + track play leaderboard",
+    free: "10 tracks · 30 days",
+    supporter: "Included + play leaderboard",
   },
   {
     feature: "Single WAV / Stem Pack Drop",
     free: "Files up to 50 MB",
-    supporter: "Files up to 500 MB + white-label",
+    supporter: "Up to 500 MB + white-label",
   },
   {
     feature: "QRBuddy Passport",
-    free: "$0 · No account needed",
-    supporter: "~$32 USD (A$49) / yr · Never auto-renews",
+    free: "$0 · No account",
+    supporter: "~$32/yr · No renewal",
   },
 ];
 
@@ -124,22 +116,22 @@ export default function MusicPage({ data }: PageProps<PageData>) {
       />
 
       <VerticalStudio
+        currentPath="/for/music"
         badge="Musicians & Independent Labels"
         title="Put the Mixtape."
         titleHighlight="One Scan Away."
         tagline="Drop up to 10 audio tracks for a browser-playable mixtape page, or mint editable QR codes for vinyl sleeves, zines, and tour posters."
-        subtagline="Paste a release link or drop audio files below — export 3000px PNGs and pressing-plant Vector SVGs free."
         defaultStyle="vapor"
         defaultUrl="https://qrbuddy.app/demo/mixtape"
         defaultCaption="LISTEN NOW"
-        featuresTitle="Built for Vinyl Sleeves, Cassette J-Cards, Posters & Merch"
+        featuresTitle="Built for Vinyl, Posters & Merch"
         faqTitle="Music & Mixtape QR Questions"
         valueCards={VALUE_CARDS}
-        comparisonTitle="Free Music Studio and the QRBuddy Passport"
-        comparisonSubtitle="Static release QRs, 5 editable links, and 10-track mixtapes are free; the Passport adds 500 MB drops and track stats"
+        comparisonTitle="Free Music Studio vs. QRBuddy Passport"
+        comparisonSubtitle="Static release QRs, 5 editable links, and 10-track mixtapes are free"
         comparisonItems={COMPARISON_ITEMS}
         faqItems={FAQ_ITEMS}
-        ctaLabel="Get QRBuddy Passport 🛂✨"
+        ctaLabel="QRBuddy Passport →"
       />
     </>
   );

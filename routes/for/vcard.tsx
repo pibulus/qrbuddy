@@ -19,30 +19,22 @@ export const handler: Handlers<PageData> = {
 
 const VALUE_CARDS: ValueCard[] = [
   {
-    icon: "👤",
-    tag: "One-Tap Save",
-    title: "Saves Straight to Contacts",
+    title: "One Scan Saves to Contacts",
     desc:
       "One camera scan opens the native 'Add to Contacts' sheet on iPhone and Android with name, role, phone, email, and website pre-filled.",
   },
   {
-    icon: "✈️",
-    tag: "100% Offline",
-    title: "Works Without Cell Signal",
+    title: "Works Offline Anywhere",
     desc:
       "Direct contact cards need zero Wi-Fi or reception in busy expo halls — the contact details live right inside the printed squares.",
   },
   {
-    icon: "⚡",
-    tag: "Editable Option",
-    title: "Pair With an Editable Link",
+    title: "Update Links After Print",
     desc:
       "Update a portfolio URL or job title after printing 500 cards. Toggle Editable Link to keep the destination flexible.",
   },
   {
-    icon: "📐",
-    tag: "Print & Lockscreen",
-    title: "Sharp on Paper or Lockscreens",
+    title: "Sharp Print & Lockscreens",
     desc:
       "Download true Vector SVG for letterpress and print shops, or save a 3000px framed PNG for a phone lockscreen badge.",
   },
@@ -51,28 +43,28 @@ const VALUE_CARDS: ValueCard[] = [
 const COMPARISON_ITEMS: ComparisonItem[] = [
   {
     feature: "Direct Contact Card QR",
-    free: "Unlimited · Works offline ($0)",
+    free: "Unlimited · Works offline",
     supporter: "Included",
   },
   {
     feature: "Vector SVG for Print Cards",
-    free: "Included free + custom logos",
-    supporter: "Included + 50-card team ZIPs",
+    free: "Included + center logos",
+    supporter: "Included + 50-card ZIPs",
   },
   {
     feature: "Editable Portfolio / Bio Links",
-    free: "5 permanent editable links",
-    supporter: "100 editable links + 90-day stats",
+    free: "5 free editable links",
+    supporter: "100 links + 90-day stats",
   },
   {
     feature: "Press Kit / Lookbook Drops",
     free: "Up to 50 MB file drops",
-    supporter: "Up to 500 MB drops + white-label",
+    supporter: "500 MB + white-label",
   },
   {
     feature: "QRBuddy Passport",
-    free: "$0 · No account needed",
-    supporter: "~$32/yr once · No auto-renew",
+    free: "$0 · No account",
+    supporter: "~$32/yr · No renewal",
   },
 ];
 
@@ -124,22 +116,22 @@ export default function VCardPage({ data }: PageProps<PageData>) {
       />
 
       <VerticalStudio
+        currentPath="/for/vcard"
         badge="Business Cards & Badges"
         title="Digital Contact Cards."
         titleHighlight="Saved in One Scan."
         tagline="Build an offline-ready vCard QR for printed business cards, conference lanyards, and phone lockscreens."
-        subtagline="Fill in the contact fields below — the QR matrix updates live and exports in print-shop Vector SVG or high-res PNG."
         defaultStyle="grape"
         defaultCaption="SAVE CONTACT"
         toolPreset="vcard"
-        featuresTitle="Built for Print Stationery, Lanyards & Lockscreens"
+        featuresTitle="Built for Stationery & Lanyards"
         faqTitle="vCard & Business Card QR Questions"
         valueCards={VALUE_CARDS}
-        comparisonTitle="Free vCard Studio and the QRBuddy Passport"
-        comparisonSubtitle="Direct vCard QR codes are free forever; the Passport expands editable links and press-kit drops"
+        comparisonTitle="Free vCard Studio vs. QRBuddy Passport"
+        comparisonSubtitle="Direct vCard QR codes are free forever; Passport adds 100 editable links and press-kit drops"
         comparisonItems={COMPARISON_ITEMS}
         faqItems={FAQ_ITEMS}
-        ctaLabel="Get QRBuddy Passport 🛂✨"
+        ctaLabel="QRBuddy Passport →"
       />
     </>
   );

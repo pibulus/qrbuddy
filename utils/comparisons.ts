@@ -165,30 +165,22 @@ export const COMPETITORS: Record<CompetitorSlug, CompetitorEntry> = {
       },
       valueCards: [
         {
-          icon: "🔒",
           title: "Direct Static Codes Never Die",
-          tag: "Free Forever",
           desc:
             "Static mode bakes the destination URL directly into the QR modules. Zero intermediate server, zero expiration date.",
         },
         {
-          icon: "⚡",
           title: "Edit Links After Printing",
-          tag: "5 Free · 100 Pass",
           desc:
             "Every device gets 5 permanent editable dynamic QRs at $0, or 100 editable links with the ~$32/yr Passport.",
         },
         {
-          icon: "📐",
-          title: "Vector SVG & 50-Code Batch ZIP",
-          tag: "Zero Paywall",
+          title: "Vector SVG & Batch ZIPs",
           desc:
             "Export true Vector SVGs, 3000px PNGs, and print-shop CSV manifests immediately without entering a card.",
         },
         {
-          icon: "📼",
-          title: "500 MB Mixtapes, Photos & Secrets",
-          tag: "Only on QRBuddy",
+          title: "500 MB Mixtapes & Secrets",
           desc:
             "Drop audio mixtapes, wedding photo galleries, or 1-scan self-destructing notes right inside a QR code.",
         },
@@ -196,43 +188,43 @@ export const COMPETITORS: Record<CompetitorSlug, CompetitorEntry> = {
       comparisonItems: [
         {
           feature: "Annual Cost",
-          free: "$420 / year ($35/mo recurring)",
-          supporter: "$0 Free · ~$32/yr Passport",
+          free: "$420 / year ($35/mo)",
+          supporter: "$0 Free · ~$32/yr Pass",
         },
         {
           feature: "7-Day Trial Shutoff",
-          free: "Deactivates printed QRs on Day 8",
+          free: "Deactivates QRs on Day 8",
           supporter: "Never — codes stay alive",
         },
         {
           feature: "Auto-Renewal Trap",
-          free: "Recurring monthly card billing",
-          supporter: "Zero auto-billing (1-year pass)",
+          free: "Recurring monthly billing",
+          supporter: "Zero auto-billing (1 yr)",
         },
         {
           feature: "Edit Link After Print",
           free: "0 Free after 7-day trial",
-          supporter: "5 Free forever · 100 with Pass",
+          supporter: "5 Free · 100 with Pass",
         },
         {
           feature: "Vector SVG + Batch ZIP",
           free: "Locked behind $35/mo plan",
-          supporter: "Free (SVG + 3000px PNG + CSV)",
+          supporter: "Free (SVG + 3000px + CSV)",
         },
         {
           feature: "Smart Menu Schedules",
           free: "Not included",
-          supporter: "Breakfast/Dinner & iOS/Android",
+          supporter: "Time & iOS/Android split",
         },
         {
           feature: "Mixtapes, Photos & Secrets",
           free: "Basic PDF page only",
-          supporter: "500 MB drops + 1-scan notes",
+          supporter: "500 MB + 1-scan notes",
         },
         {
           feature: "Account Requirement",
           free: "Mandatory email & card wall",
-          supporter: "Zero sign-up (4-word passkey)",
+          supporter: "Zero login (4-word key)",
         },
       ],
       faqItems: [
@@ -249,7 +241,7 @@ export const COMPETITORS: Record<CompetitorSlug, CompetitorEntry> = {
           a: "Routing an HTTP redirect and rendering SVG vectors costs fractions of a cent on edge infrastructure. QRBuddy operates without paid search ad campaigns or recurring subscription traps, pricing the 365-day Passport at a flat A$49 (~$32 USD) with zero auto-renewal.",
         },
       ],
-      ctaLabel: "Unlock QRBuddy Passport (~$32/yr) 🛂✨",
+      ctaLabel: "QRBuddy Passport (~$32/yr) →",
     },
     es: {
       metaTitle:
@@ -278,30 +270,22 @@ export const COMPETITORS: Record<CompetitorSlug, CompetitorEntry> = {
       },
       valueCards: [
         {
-          icon: "🔒",
-          title: "QRs Estáticos que Jamás Mueren",
-          tag: "Gratis Siempre",
+          title: "QRs Estáticos que No Mueren",
           desc:
             "El modo estático graba la URL directamente en los módulos del QR. Cero servidores intermedios y cero caducidad.",
         },
         {
-          icon: "⚡",
           title: "Edita el Link Tras Imprimir",
-          tag: "5 Gratis · 100 Pro",
           desc:
             "Incluye 5 códigos dinámicos editables permanentes por $0, más el Pasaporte anual (~$32 USD) para 100 enlaces.",
         },
         {
-          icon: "📐",
           title: "SVG Vectorial y ZIP de 50",
-          tag: "Sin Muro de Pago",
           desc:
             "Descarga SVG vectorial real, PNG de 3000px y lotes ZIP al instante sin crear cuenta ni dejar tarjeta.",
         },
         {
-          icon: "📼",
-          title: "Mixtapes de 500 MB, Fotos y Notas",
-          tag: "Sello QRBuddy",
+          title: "Mixtapes de 500 MB y Notas",
           desc:
             "Comparte mixtapes de audio, galerías de fotos o notas secretas de 1 escaneo directamente desde un QR.",
         },
@@ -309,43 +293,43 @@ export const COMPETITORS: Record<CompetitorSlug, CompetitorEntry> = {
       comparisonItems: [
         {
           feature: "Costo Anual",
-          free: "$420 / año ($35/mes recurrente)",
-          supporter: "$0 Gratis · ~$32/año Pasaporte",
+          free: "$420 / año ($35/mes)",
+          supporter: "$0 Gratis · ~$32/año Pase",
         },
         {
           feature: "Apagón al Día 8",
-          free: "Pausa el QR tras 7 días de prueba",
-          supporter: "Jamás — los códigos siguen vivos",
+          free: "Pausa el QR tras 7 días",
+          supporter: "Jamás — siguen vivos",
         },
         {
           feature: "Trampa de Renovación",
           free: "Cargo mensual automático",
-          supporter: "Cero cobro automático (pase 1 año)",
+          supporter: "Cero cobro automático",
         },
         {
           feature: "Editar Link Impreso",
-          free: "0 gratis tras los 7 días",
-          supporter: "5 Gratis siempre · 100 con Pase",
+          free: "0 gratis tras 7 días",
+          supporter: "5 Gratis · 100 con Pase",
         },
         {
-          feature: "SVG Vectorial + ZIP de 50",
-          free: "Bloqueado tras plan de $35/mes",
-          supporter: "Gratis (SVG + PNG 3000px + CSV)",
+          feature: "SVG Vectorial + ZIP 50",
+          free: "Bloqueado ($35/mes)",
+          supporter: "Gratis (SVG + 3000px + CSV)",
         },
         {
           feature: "Horarios de Menú",
           free: "No incluido",
-          supporter: "Desayuno/Cena e iOS/Android",
+          supporter: "Horarios e iOS/Android",
         },
         {
           feature: "Mixtapes, Fotos y Notas",
           free: "Solo página PDF básica",
-          supporter: "Envíos de 500 MB + notas 1-vista",
+          supporter: "500 MB + notas 1-vista",
         },
         {
           feature: "Cuenta y Registro",
           free: "Correo y tarjeta obligatorios",
-          supporter: "Sin registro (clave de 4 palabras)",
+          supporter: "Sin registro (4 palabras)",
         },
       ],
       faqItems: [
@@ -362,7 +346,7 @@ export const COMPETITORS: Record<CompetitorSlug, CompetitorEntry> = {
           a: "Redirigir un enlace corto y generar vectores cuesta fracciones de centavo. QRBuddy opera de forma independiente sin campañas agresivas de anuncios pagados ni cobros mensuales automáticos.",
         },
       ],
-      ctaLabel: "Obtener Pasaporte QRBuddy (~$32/año) 🛂✨",
+      ctaLabel: "Pasaporte QRBuddy (~$32/año) →",
     },
   },
 
@@ -398,30 +382,22 @@ export const COMPETITORS: Record<CompetitorSlug, CompetitorEntry> = {
       },
       valueCards: [
         {
-          icon: "🛡️",
           title: "Zero Trial Bait-and-Switch",
-          tag: "100% Upfront",
           desc:
             "The Static vs. Editable pill sits right below the URL box so print buyers always know what goes into the ink.",
         },
         {
-          icon: "📐",
           title: "Free Print-Shop Vector SVG",
-          tag: "Free Forever",
           desc:
             "Download razor-sharp Vector SVGs and 3000px PNGs for Adobe Illustrator, Canva, and affinity print layouts at $0.",
         },
         {
-          icon: "⚡",
           title: "Smart Menu & Device Routing",
-          tag: "5 Free · 100 Pass",
           desc:
             "Route scans by time of day (Breakfast vs. Dinner menus), iOS vs. Android, or A/B percentage splits.",
         },
         {
-          icon: "📼",
-          title: "500 MB Mixtapes, Photos & Secrets",
-          tag: "Only on QRBuddy",
+          title: "500 MB Mixtapes & Secrets",
           desc:
             "Turn any sticker into a playable audio mixtape, event photo drop, or self-destructing 1-scan note.",
         },
@@ -430,42 +406,42 @@ export const COMPETITORS: Record<CompetitorSlug, CompetitorEntry> = {
         {
           feature: "Annual Cost",
           free: "$240 – $468 / year",
-          supporter: "$0 Free · ~$32/yr Passport",
+          supporter: "$0 Free · ~$32/yr Pass",
         },
         {
           feature: "7-Day Trial Shutoff",
-          free: "Pauses printed QRs after 7 days",
+          free: "Pauses QRs after 7 days",
           supporter: "Never — codes stay alive",
         },
         {
           feature: "Auto-Renewal Trap",
-          free: "Intro trial flips to monthly bill",
-          supporter: "Zero auto-billing (1-year pass)",
+          free: "Trial flips to monthly bill",
+          supporter: "Zero auto-billing (1 yr)",
         },
         {
           feature: "Edit Link After Print",
           free: "0 Free after 7-day trial",
-          supporter: "5 Free forever · 100 with Pass",
+          supporter: "5 Free · 100 with Pass",
         },
         {
           feature: "Vector SVG + Batch ZIP",
           free: "Requires active subscription",
-          supporter: "Free (SVG + 3000px PNG + CSV)",
+          supporter: "Free (SVG + 3000px + CSV)",
         },
         {
           feature: "Smart Menu Schedules",
           free: "Not included",
-          supporter: "Breakfast/Dinner & iOS/Android",
+          supporter: "Time & iOS/Android split",
         },
         {
           feature: "Mixtapes, Photos & Secrets",
           free: "Subscription-locked pages",
-          supporter: "500 MB drops + 1-scan notes",
+          supporter: "500 MB + 1-scan notes",
         },
         {
           feature: "Account Requirement",
           free: "Mandatory email & card wall",
-          supporter: "Zero sign-up (4-word passkey)",
+          supporter: "Zero login (4-word key)",
         },
       ],
       faqItems: [
@@ -482,7 +458,7 @@ export const COMPETITORS: Record<CompetitorSlug, CompetitorEntry> = {
           a: "Never. The QRBuddy Passport is a single A$49 (~$32 USD) payment for 365 days of expanded limits (100 editable links, 500 MB media drops, 90-day scan analytics) with zero automatic billing.",
         },
       ],
-      ctaLabel: "Unlock QRBuddy Passport (~$32/yr) 🛂✨",
+      ctaLabel: "QRBuddy Passport (~$32/yr) →",
     },
     es: {
       metaTitle:
@@ -512,30 +488,22 @@ export const COMPETITORS: Record<CompetitorSlug, CompetitorEntry> = {
       },
       valueCards: [
         {
-          icon: "🛡️",
           title: "Cero Pruebas Trampa",
-          tag: "100% Claro",
           desc:
             "El selector Estático vs. Editable aparece justo debajo del enlace para saber siempre qué va a imprenta.",
         },
         {
-          icon: "📐",
           title: "SVG Vectorial Gratis",
-          tag: "Gratis Siempre",
           desc:
             "Descarga archivos SVG vectoriales y PNG de 3000px listos para Illustrator, Canva e imprenta por $0.",
         },
         {
-          icon: "⚡",
-          title: "Rutas por Horario y Dispositivo",
-          tag: "5 Gratis · 100 Pro",
+          title: "Rutas por Horario y Equipo",
           desc:
             "Dirige escaneos por hora del día (menú de desayuno vs. cena), iOS vs. Android o pruebas A/B.",
         },
         {
-          icon: "📼",
-          title: "Mixtapes de 500 MB, Fotos y Notas",
-          tag: "Sello QRBuddy",
+          title: "Mixtapes de 500 MB y Notas",
           desc:
             "Convierte cualquier sticker en un mixtape reproducible, galería de fotos o nota secreta de 1 escaneo.",
         },
@@ -544,42 +512,42 @@ export const COMPETITORS: Record<CompetitorSlug, CompetitorEntry> = {
         {
           feature: "Costo Anual",
           free: "$240 – $468 / año",
-          supporter: "$0 Gratis · ~$32/año Pasaporte",
+          supporter: "$0 Gratis · ~$32/año Pase",
         },
         {
           feature: "Apagón al Día 8",
-          free: "Pausa el QR tras 7 días de prueba",
-          supporter: "Jamás — los códigos siguen vivos",
+          free: "Pausa el QR tras 7 días",
+          supporter: "Jamás — siguen vivos",
         },
         {
           feature: "Trampa de Renovación",
-          free: "Pasa a cobro mensual automático",
-          supporter: "Cero cobro automático (pase 1 año)",
+          free: "Pasa a cobro mensual",
+          supporter: "Cero cobro automático",
         },
         {
           feature: "Editar Link Impreso",
-          free: "0 gratis tras los 7 días",
-          supporter: "5 Gratis siempre · 100 con Pase",
+          free: "0 gratis tras 7 días",
+          supporter: "5 Gratis · 100 con Pase",
         },
         {
-          feature: "SVG Vectorial + ZIP de 50",
+          feature: "SVG Vectorial + ZIP 50",
           free: "Exige suscripción activa",
-          supporter: "Gratis (SVG + PNG 3000px + CSV)",
+          supporter: "Gratis (SVG + 3000px + CSV)",
         },
         {
           feature: "Horarios de Menú",
           free: "No incluido",
-          supporter: "Desayuno/Cena e iOS/Android",
+          supporter: "Horarios e iOS/Android",
         },
         {
           feature: "Mixtapes, Fotos y Notas",
-          free: "Bloqueado tras suscripción",
-          supporter: "Envíos de 500 MB + notas 1-vista",
+          free: "Bloqueado tras pagar",
+          supporter: "500 MB + notas 1-vista",
         },
         {
           feature: "Cuenta y Registro",
           free: "Correo y tarjeta obligatorios",
-          supporter: "Sin registro (clave de 4 palabras)",
+          supporter: "Sin registro (4 palabras)",
         },
       ],
       faqItems: [
@@ -596,7 +564,7 @@ export const COMPETITORS: Record<CompetitorSlug, CompetitorEntry> = {
           a: "Nunca. El Pasaporte QRBuddy cuesta un pago único de A$49 (~$32 USD) por 365 días sin renovación automática.",
         },
       ],
-      ctaLabel: "Obtener Pasaporte QRBuddy (~$32/año) 🛂✨",
+      ctaLabel: "Pasaporte QRBuddy (~$32/año) →",
     },
   },
 
@@ -620,7 +588,7 @@ export const COMPETITORS: Record<CompetitorSlug, CompetitorEntry> = {
       subtagline:
         "Test custom gradients, center logos, and instant Vector SVG export below — zero sign-up required.",
       defaultCaption: "SCAN ME",
-      featuresTitle: "Why Creators & Print Shops Switch From Bitly",
+      featuresTitle: "Why Print Shops Switch From Bitly",
       faqTitle: "Bitly vs. QRBuddy Questions",
       comparisonTitle: "QRBuddy vs. Bitly QR Codes",
       comparisonSubtitle:
@@ -628,34 +596,26 @@ export const COMPETITORS: Record<CompetitorSlug, CompetitorEntry> = {
       comparisonColumns: {
         feature: "Capability",
         col1: "Bitly QR Codes",
-        col2: "QRBuddy (Free + Passport)",
+        col2: "QRBuddy (Free + Pass)",
       },
       valueCards: [
         {
-          icon: "🎨",
-          title: "Free Vector SVGs, Logos & Gradients",
-          tag: "Free Forever",
+          title: "Free Vector SVGs & Gradients",
           desc:
             "Bitly restricts free users to basic codes without SVG export. QRBuddy unlocks 10 contrast-locked palettes and SVG export at $0.",
         },
         {
-          icon: "⚡",
           title: "Edit Destination URLs Anytime",
-          tag: "5 Free · 100 Pass",
           desc:
             "Every browser gets 5 permanent editable dynamic QRs free, and the ~$32/yr Passport unlocks 100 editable links.",
         },
         {
-          icon: "🕒",
           title: "Smart Menu & Device Schedules",
-          tag: "Included",
           desc:
             "Switch Breakfast/Lunch/Dinner menus by time of day, split iOS vs. Android app links, or run A/B splits.",
         },
         {
-          icon: "📼",
-          title: "500 MB Mixtapes, Photos & Secrets",
-          tag: "Only on QRBuddy",
+          title: "500 MB Mixtapes & Secrets",
           desc:
             "Bitly only shortens URLs. QRBuddy hosts playable audio mixtapes, photo galleries, and 1-scan secret notes.",
         },
@@ -664,7 +624,7 @@ export const COMPETITORS: Record<CompetitorSlug, CompetitorEntry> = {
         {
           feature: "Annual Cost",
           free: "$120 – $420 / year",
-          supporter: "$0 Free · ~$32/yr Passport",
+          supporter: "$0 Free · ~$32/yr Pass",
         },
         {
           feature: "Vector SVG + 3000px PNG",
@@ -674,32 +634,32 @@ export const COMPETITORS: Record<CompetitorSlug, CompetitorEntry> = {
         {
           feature: "Custom Colors & Logos",
           free: "Paywalled on free tier",
-          supporter: "10 print-verified palettes + logo free",
+          supporter: "10 palettes + logo free",
         },
         {
           feature: "Edit Link After Print",
           free: "Paid Growth/Premium plan",
-          supporter: "5 Free forever · 100 with Pass",
+          supporter: "5 Free · 100 with Pass",
         },
         {
           feature: "50-Code Batch ZIP + CSV",
           free: "Higher paid tiers only",
-          supporter: "Free (PNG + SVG + manifest.csv)",
+          supporter: "Free (SVG + PNG + CSV)",
         },
         {
           feature: "Smart Menu Schedules",
           free: "Enterprise tier ($199+/mo)",
-          supporter: "Breakfast/Dinner & iOS/Android",
+          supporter: "Time & iOS/Android split",
         },
         {
           feature: "Mixtapes, Photos & Secrets",
           free: "Not supported (links only)",
-          supporter: "500 MB drops + 1-scan notes",
+          supporter: "500 MB + 1-scan notes",
         },
         {
           feature: "Account Requirement",
           free: "Mandatory account login",
-          supporter: "Zero sign-up (4-word passkey)",
+          supporter: "Zero login (4-word key)",
         },
       ],
       faqItems: [
@@ -716,7 +676,7 @@ export const COMPETITORS: Record<CompetitorSlug, CompetitorEntry> = {
           a: "No. Static codes download immediately with zero sign-up, and editable codes + Passport upgrades use a privacy-first 4-word Sovereign Passport synced in the browser.",
         },
       ],
-      ctaLabel: "Unlock QRBuddy Passport (~$32/yr) 🛂✨",
+      ctaLabel: "QRBuddy Passport (~$32/yr) →",
     },
     es: {
       metaTitle:
@@ -734,8 +694,7 @@ export const COMPETITORS: Record<CompetitorSlug, CompetitorEntry> = {
       subtagline:
         "Prueba degradados, logos centrales y descarga SVG vectorial abajo — sin crear cuenta.",
       defaultCaption: "ESCANÉAME",
-      featuresTitle:
-        "Por Qué Diseñadores e Imprentas Cambian Bitly por QRBuddy",
+      featuresTitle: "Por Qué Imprentas Cambian Bitly por QRBuddy",
       faqTitle: "Preguntas sobre Bitly vs. QRBuddy",
       comparisonTitle: "QRBuddy vs. Bitly QR Codes",
       comparisonSubtitle:
@@ -743,34 +702,26 @@ export const COMPETITORS: Record<CompetitorSlug, CompetitorEntry> = {
       comparisonColumns: {
         feature: "Capacidad",
         col1: "Bitly QR Codes",
-        col2: "QRBuddy (Gratis + Pasaporte)",
+        col2: "QRBuddy (Gratis + Pase)",
       },
       valueCards: [
         {
-          icon: "🎨",
-          title: "SVG Vectorial, Logos y Degradados",
-          tag: "Gratis Siempre",
+          title: "SVG Vectorial, Logos y Color",
           desc:
             "Bitly limita su plan gratuito a códigos básicos sin SVG. QRBuddy ofrece 10 paletas verificadas y exportación SVG por $0.",
         },
         {
-          icon: "⚡",
-          title: "Edita el Destino Cuando Quieras",
-          tag: "5 Gratis · 100 Pro",
+          title: "Edita el Destino Sin Reimprimir",
           desc:
             "Incluye 5 códigos QR dinámicos editables gratis y 100 enlaces editables con el Pasaporte anual (~$32 USD).",
         },
         {
-          icon: "🕒",
-          title: "Horarios de Menú y Dispositivos",
-          tag: "Incluido",
+          title: "Horarios de Menú y Equipo",
           desc:
             "Cambia menús de Desayuno/Cena según la hora, separa iOS vs. Android o divide tráfico A/B.",
         },
         {
-          icon: "📼",
-          title: "Mixtapes de 500 MB, Fotos y Notas",
-          tag: "Sello QRBuddy",
+          title: "Mixtapes de 500 MB y Notas",
           desc:
             "Bitly solo acorta enlaces. QRBuddy aloja mixtapes de audio, galerías de fotos y notas de 1 escaneo.",
         },
@@ -779,7 +730,7 @@ export const COMPETITORS: Record<CompetitorSlug, CompetitorEntry> = {
         {
           feature: "Costo Anual",
           free: "$120 – $420 / año",
-          supporter: "$0 Gratis · ~$32/año Pasaporte",
+          supporter: "$0 Gratis · ~$32/año Pase",
         },
         {
           feature: "SVG Vectorial + PNG 3000px",
@@ -789,32 +740,32 @@ export const COMPETITORS: Record<CompetitorSlug, CompetitorEntry> = {
         {
           feature: "Colores y Logo Central",
           free: "Bloqueado en plan gratis",
-          supporter: "10 paletas para imprenta + logo gratis",
+          supporter: "10 paletas + logo gratis",
         },
         {
           feature: "Editar Link Impreso",
           free: "Solo en planes superiores",
-          supporter: "5 Gratis siempre · 100 con Pase",
+          supporter: "5 Gratis · 100 con Pase",
         },
         {
           feature: "Lotes ZIP de 50 + CSV",
           free: "Solo en planes altos",
-          supporter: "Gratis (PNG + SVG + manifest.csv)",
+          supporter: "Gratis (SVG + PNG + CSV)",
         },
         {
           feature: "Horarios de Menú",
           free: "Plan empresarial ($199+/mes)",
-          supporter: "Desayuno/Cena e iOS/Android",
+          supporter: "Horarios e iOS/Android",
         },
         {
           feature: "Mixtapes, Fotos y Notas",
           free: "No disponible (solo links)",
-          supporter: "Envíos de 500 MB + notas 1-vista",
+          supporter: "500 MB + notas 1-vista",
         },
         {
           feature: "Cuenta y Registro",
           free: "Cuenta obligatoria",
-          supporter: "Sin registro (clave de 4 palabras)",
+          supporter: "Sin registro (4 palabras)",
         },
       ],
       faqItems: [
@@ -831,7 +782,7 @@ export const COMPETITORS: Record<CompetitorSlug, CompetitorEntry> = {
           a: "No. Los códigos estáticos se descargan al instante sin registro, y los códigos editables usan un Pasaporte Soberano de 4 palabras sin muros de correo.",
         },
       ],
-      ctaLabel: "Obtener Pasaporte QRBuddy (~$32/año) 🛂✨",
+      ctaLabel: "Pasaporte QRBuddy (~$32/año) →",
     },
   },
 
@@ -857,7 +808,7 @@ export const COMPETITORS: Record<CompetitorSlug, CompetitorEntry> = {
       subtagline:
         "Generate direct static QRs ($0 forever) or transparent editable links (5 free, 100 with Passport) right now.",
       defaultCaption: "SCAN ME",
-      featuresTitle: "How QRBuddy Beats the 14-Day Trial Funnel",
+      featuresTitle: "Beyond the 14-Day Trial Funnel",
       faqTitle: "Questions When Leaving QR Code Generator Pro",
       comparisonTitle: "QRBuddy vs. QR Code Generator Pro",
       comparisonSubtitle:
@@ -865,34 +816,26 @@ export const COMPETITORS: Record<CompetitorSlug, CompetitorEntry> = {
       comparisonColumns: {
         feature: "Capability",
         col1: "QR Code Generator Pro",
-        col2: "QRBuddy (Free + Passport)",
+        col2: "QRBuddy (Free + Pass)",
       },
       valueCards: [
         {
-          icon: "🔒",
           title: "1-Click Static vs. Editable Pill",
-          tag: "Zero Tricks",
           desc:
             "Every URL input shows a clear pill: Static (Free forever) vs. Editable after print + Stats. No surprise trial redirects.",
         },
         {
-          icon: "💰",
           title: "~$32/yr Once vs. $120–$450/yr",
-          tag: "No Auto-Renew",
           desc:
             "Instead of billed-annually tiered subscriptions, the QRBuddy Passport is a flat A$49 (~$32 USD) for 365 days.",
         },
         {
-          icon: "📐",
-          title: "Vector SVG & 50-Code Batch ZIP",
-          tag: "Free Forever",
+          title: "Vector SVG & Batch ZIPs",
           desc:
             "Download Vector SVGs, 3000px PNGs, or 50-code batch ZIPs with a print manifest immediately — zero account wall.",
         },
         {
-          icon: "📼",
-          title: "500 MB Mixtapes, Photos & Secrets",
-          tag: "Only on QRBuddy",
+          title: "500 MB Mixtapes & Secrets",
           desc:
             "Host playable audio mixtapes, event photo galleries, and 1-scan self-destructing notes without a monthly plan.",
         },
@@ -900,43 +843,43 @@ export const COMPETITORS: Record<CompetitorSlug, CompetitorEntry> = {
       comparisonItems: [
         {
           feature: "Annual Cost",
-          free: "$120 – $450 / year (billed annually)",
-          supporter: "$0 Free · ~$32/yr Passport",
+          free: "$120 – $450 / year",
+          supporter: "$0 Free · ~$32/yr Pass",
         },
         {
           feature: "14-Day Trial Shutoff",
-          free: "Deactivates dynamic QRs on Day 15",
+          free: "Deactivates QRs on Day 15",
           supporter: "Never — codes stay alive",
         },
         {
           feature: "Auto-Renewal Trap",
-          free: "Recurring annual subscription",
-          supporter: "Zero auto-billing (1-year pass)",
+          free: "Recurring annual bill",
+          supporter: "Zero auto-billing (1 yr)",
         },
         {
           feature: "Edit Link After Print",
           free: "0 Free after 14-day trial",
-          supporter: "5 Free forever · 100 with Pass",
+          supporter: "5 Free · 100 with Pass",
         },
         {
           feature: "Vector SVG + Batch ZIP",
           free: "Locked behind Pro signup",
-          supporter: "Free (SVG + 3000px PNG + CSV)",
+          supporter: "Free (SVG + 3000px + CSV)",
         },
         {
           feature: "Smart Menu Schedules",
           free: "Not included",
-          supporter: "Breakfast/Dinner & iOS/Android",
+          supporter: "Time & iOS/Android split",
         },
         {
           feature: "Mixtapes, Photos & Secrets",
           free: "Basic templates only",
-          supporter: "500 MB drops + 1-scan notes",
+          supporter: "500 MB + 1-scan notes",
         },
         {
           feature: "Account Requirement",
-          free: "Mandatory email & trial signup",
-          supporter: "Zero sign-up (4-word passkey)",
+          free: "Mandatory email & trial",
+          supporter: "Zero login (4-word key)",
         },
       ],
       faqItems: [
@@ -953,7 +896,7 @@ export const COMPETITORS: Record<CompetitorSlug, CompetitorEntry> = {
           a: "Neither. Static codes and 5 editable dynamic links are $0 forever. The optional QRBuddy Passport is a one-time A$49 (~$32 USD) payment for 365 days with zero automatic renewal.",
         },
       ],
-      ctaLabel: "Unlock QRBuddy Passport (~$32/yr) 🛂✨",
+      ctaLabel: "QRBuddy Passport (~$32/yr) →",
     },
     es: {
       metaTitle:
@@ -973,7 +916,7 @@ export const COMPETITORS: Record<CompetitorSlug, CompetitorEntry> = {
       subtagline:
         "Genera QRs estáticos directos ($0 siempre) o enlaces editables (5 gratis, 100 con Pasaporte) ahora mismo.",
       defaultCaption: "ESCANÉAME",
-      featuresTitle: "Cómo QRBuddy Supera el Embudo de 14 Días",
+      featuresTitle: "Sin el Embudo de Prueba de 14 Días",
       faqTitle: "Preguntas Frecuentes al Dejar QR Code Generator Pro",
       comparisonTitle: "QRBuddy vs. QR Code Generator Pro",
       comparisonSubtitle:
@@ -981,34 +924,26 @@ export const COMPETITORS: Record<CompetitorSlug, CompetitorEntry> = {
       comparisonColumns: {
         feature: "Capacidad",
         col1: "QR Code Generator Pro",
-        col2: "QRBuddy (Gratis + Pasaporte)",
+        col2: "QRBuddy (Gratis + Pase)",
       },
       valueCards: [
         {
-          icon: "🔒",
-          title: "Selector Claro Estático vs. Editable",
-          tag: "Cero Trampas",
+          title: "Estático vs. Editable al Frente",
           desc:
             "Debajo de cada URL ves el botón Estático (Gratis siempre) vs. Editable tras imprimir. Sin redirecciones ocultas.",
         },
         {
-          icon: "💰",
-          title: "~$32/año Único vs. $120–$450/año",
-          tag: "Sin Autorenovación",
+          title: "~$32/año Único vs. $120–$450",
           desc:
             "En lugar de suscripciones anuales automáticas, el Pasaporte QRBuddy cuesta un pago único de A$49 (~$32 USD) por 365 días.",
         },
         {
-          icon: "📐",
-          title: "SVG Vectorial y Lotes ZIP de 50",
-          tag: "Gratis Siempre",
+          title: "SVG Vectorial y Lotes ZIP",
           desc:
             "Descarga SVG vectorial, PNG de 3000px o paquetes ZIP de 50 códigos con manifiesto CSV al instante y sin registro.",
         },
         {
-          icon: "📼",
-          title: "Mixtapes de 500 MB, Fotos y Notas",
-          tag: "Sello QRBuddy",
+          title: "Mixtapes de 500 MB y Notas",
           desc:
             "Aloja mixtapes de audio reproducibles, galerías de fotos y notas secretas de 1 escaneo sin pagar mes a mes.",
         },
@@ -1016,43 +951,43 @@ export const COMPETITORS: Record<CompetitorSlug, CompetitorEntry> = {
       comparisonItems: [
         {
           feature: "Costo Anual",
-          free: "$120 – $450 / año (cobro anual)",
-          supporter: "$0 Gratis · ~$32/año Pasaporte",
+          free: "$120 – $450 / año",
+          supporter: "$0 Gratis · ~$32/año Pase",
         },
         {
           feature: "Apagón al Día 15",
           free: "Desactiva QRs tras 14 días",
-          supporter: "Jamás — los códigos siguen vivos",
+          supporter: "Jamás — siguen vivos",
         },
         {
           feature: "Trampa de Renovación",
-          free: "Suscripción anual recurrente",
-          supporter: "Cero cobro automático (pase 1 año)",
+          free: "Suscripción anual automática",
+          supporter: "Cero cobro automático",
         },
         {
           feature: "Editar Link Impreso",
           free: "0 gratis tras 14 días",
-          supporter: "5 Gratis siempre · 100 con Pase",
+          supporter: "5 Gratis · 100 con Pase",
         },
         {
-          feature: "SVG Vectorial + ZIP de 50",
+          feature: "SVG Vectorial + ZIP 50",
           free: "Exige registro en prueba Pro",
-          supporter: "Gratis (SVG + PNG 3000px + CSV)",
+          supporter: "Gratis (SVG + 3000px + CSV)",
         },
         {
           feature: "Horarios de Menú",
           free: "No incluido",
-          supporter: "Desayuno/Cena e iOS/Android",
+          supporter: "Horarios e iOS/Android",
         },
         {
           feature: "Mixtapes, Fotos y Notas",
           free: "Solo plantillas básicas",
-          supporter: "Envíos de 500 MB + notas 1-vista",
+          supporter: "500 MB + notas 1-vista",
         },
         {
           feature: "Cuenta y Registro",
           free: "Correo y prueba obligatorios",
-          supporter: "Sin registro (clave de 4 palabras)",
+          supporter: "Sin registro (4 palabras)",
         },
       ],
       faqItems: [
@@ -1069,7 +1004,7 @@ export const COMPETITORS: Record<CompetitorSlug, CompetitorEntry> = {
           a: "Ninguna de las dos. Los códigos estáticos y 5 enlaces editables son gratis para siempre. El Pasaporte QRBuddy es un pago único de A$49 (~$32 USD) por 365 días sin renovación automática.",
         },
       ],
-      ctaLabel: "Obtener Pasaporte QRBuddy (~$32/año) 🛂✨",
+      ctaLabel: "Pasaporte QRBuddy (~$32/año) →",
     },
   },
 };

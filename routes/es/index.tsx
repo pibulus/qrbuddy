@@ -116,7 +116,7 @@ export default function SpanishHome({ data }: PageProps<SpanishHomeProps>) {
                 "name": "Pablo",
               },
               "featureList": [
-                "10 paletas verificadas para impresión (Atardecer, Océano, Bosque, Carmesí, Vaporwave, Cósmico, Dulce, Matrix, Brutal, Clásico) + creador de degradados personalizados",
+                "10 paletas verificadas para impresión (Atardecer, Rosa, Océano, Bosque, Lavanda, Vaporwave, Dulce, Terminal, Brutal, Clásico) + creador de degradados personalizados",
                 "Exportación PNG de alta resolución (hasta 3000px) y SVG vectorial con contraste WCAG en vivo",
                 "Todos los tipos de QR: URL, Wi-Fi, vCard, Bio Social, Centro Multimedia, Teléfono, SMS, Correo y Texto",
                 "Códigos QR dinámicos editables con rutas por horario (desayuno/comida/cena), iOS/Android y pruebas A/B",

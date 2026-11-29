@@ -94,6 +94,8 @@ interface SmartInputProps {
   isStagingUpload?: Signal<boolean>;
   onModalStateChange?: (isOpen: boolean) => void;
   hidePrimaryInput?: boolean;
+  /** Controls which stage chrome SmartInput renders below a vertical builder. */
+  chromeMode?: "full" | "design-only" | "headless";
   lang?: Locale;
 }
 
@@ -114,11 +116,13 @@ export default function SmartInput(
     isStagingUpload,
     onModalStateChange,
     hidePrimaryInput = false,
+    chromeMode = "full",
     lang,
   }: SmartInputProps,
 ) {
   const locale = getClientLocale(lang);
   const isSpanish = locale === "es";
+  const effectiveHidePrimary = hidePrimaryInput || chromeMode !== "full";
   const [validationState, setValidationState] = useState<
     "idle" | "valid" | "invalid"
   >("idle");
@@ -1220,10 +1224,11 @@ export default function SmartInput(
   ]);
 
   return (
-    <div class="w-full space-y-2.5">
+    <div class={chromeMode === "headless" ? "contents" : "w-full space-y-2.5"}>
       <LibraryDrawer
         isOpen={showLibrary}
-        onClose={() => setShowLibrary(false)}
+        onClose={() =>
+          setShowLibrary(false)}
         onSelect={handleHistorySelect}
         lang={locale}
       />
@@ -1334,199 +1339,81 @@ export default function SmartInput(
         lang={locale}
       />
 
-      <div class="relative group">
-        {/* Hidden file input (always mounted so toolbar/dropzone can trigger it) */}
-        <input
-          ref={fileInputRef}
-          type="file"
-          class="hidden"
-          onChange={handleFileInputChange}
-          accept="*/*"
-          multiple
-        />
+      {chromeMode !== "headless" && (
+        <div class="relative group">
+          {/* Hidden file input (always mounted so toolbar/dropzone can trigger it) */}
+          <input
+            ref={fileInputRef}
+            type="file"
+            class="hidden"
+            onChange={handleFileInputChange}
+            accept="*/*"
+            multiple
+          />
 
-        {/* URL/File Input or Structured Summary Bar - Hidden while staging files or when a vertical quick-builder owns the primary input */}
-        {!stagedFiles && !hidePrimaryInput && (
-          <div
-            class="relative"
-            data-dropzone="true"
-            onDragEnter={handleDragEnter}
-            onDragOver={handleDragOver}
-            onDragLeave={handleDragLeave}
-            onDrop={handleDrop}
-          >
-            {structuredSummary
-              ? (
-                <div
-                  data-structured-stage-chip={structuredSummary.template}
-                  class={`w-full min-h-[56px] sm:min-h-[60px] flex items-center justify-between gap-2 pl-3.5 sm:pl-4 pr-2.5 py-2 ${STAGE_INPUT} ${
-                    isDragging
-                      ? "border-[#1e1714] bg-[#fef3c7] shadow-[0_4px_0_#1e1714,0_0_0_4px_rgba(255,190,11,0.5)] scale-[1.01]"
-                      : ""
-                  } transition-[border-color,box-shadow,transform,background-color] duration-150 ease-out`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedTemplate(structuredSummary.template);
-                      setShowLibrary(false);
-                      setShowReader(false);
-                      setCreateModalTab("type");
-                      setCreateContentStep("fill");
-                      setIsCreateModalOpen(true);
-                      setCreateHasUpdates(false);
-                      haptics.light();
-                      sounds.click();
-                    }}
-                    aria-label={isSpanish
-                      ? `${structuredSummary.typeLabel}: ${structuredSummary.label}. Editar contenido`
-                      : `${structuredSummary.typeLabel}: ${structuredSummary.label}. Edit content`}
-                    class="group/chip flex-1 min-w-0 min-h-[40px] flex items-center justify-between gap-2.5 text-left rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1e1714]"
+          {/* URL/File Input or Structured Summary Bar - Hidden while staging files or when a vertical quick-builder owns the primary input */}
+          {!stagedFiles && !effectiveHidePrimary && (
+            <div
+              class="relative"
+              data-dropzone="true"
+              onDragEnter={handleDragEnter}
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+            >
+              {structuredSummary
+                ? (
+                  <div
+                    data-structured-stage-chip={structuredSummary.template}
+                    class={`w-full min-h-[56px] sm:min-h-[60px] flex items-center justify-between gap-2 pl-3.5 sm:pl-4 pr-2.5 py-2 ${STAGE_INPUT} ${
+                      isDragging
+                        ? "border-[#1e1714] bg-[#fef3c7] shadow-[0_4px_0_#1e1714,0_0_0_4px_rgba(255,190,11,0.5)] scale-[1.01]"
+                        : ""
+                    } transition-[border-color,box-shadow,transform,background-color] duration-150 ease-out`}
                   >
-                    <span class="flex items-center gap-2.5 min-w-0">
-                      <span
-                        aria-hidden="true"
-                        class="w-8 h-8 rounded-xl border-2 border-[#1e1714] bg-[#f7ecdc] flex items-center justify-center shrink-0 text-[#1e1714]"
-                      >
-                        <StageGlyph
-                          kind={structuredSummary.template}
-                          size={16}
-                        />
-                      </span>
-                      <span class="font-black text-sm sm:text-base text-[#1e1714] truncate">
-                        {structuredSummary.label}
-                      </span>
-                    </span>
-                    <span class="shrink-0 px-2.5 py-1 rounded-lg border-2 border-[#1e1714] bg-[#f7ecdc] group-hover/chip:bg-amber-200 text-xs font-black text-[#1e1714] shadow-[0_1.5px_0_#1e1714] transition-colors">
-                      {isSpanish ? "Editar" : "Edit"}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      url.value = "";
-                      isDestructible.value = false;
-                      setSelectedTemplate("url");
-                      setValidationState("idle");
-                      setTouched(false);
-                      haptics.light();
-                      requestAnimationFrame(() =>
-                        textInputRef.current?.focus()
-                      );
-                    }}
-                    aria-label={isSpanish
-                      ? "Borrar contenido del QR"
-                      : "Clear QR content"}
-                    title={isSpanish ? "Borrar" : "Clear"}
-                    class="shrink-0 min-w-[36px] min-h-[36px] w-9 h-9 rounded-full border-2 border-[#1e1714] bg-[#fffef7] hover:bg-amber-100 active:scale-90 transition-transform flex items-center justify-center font-black text-xs text-[#1e1714] shadow-[0_1.5px_0_#1e1714]"
-                  >
-                    ✕
-                  </button>
-                </div>
-              )
-              : (
-                <>
-                  <input
-                    ref={textInputRef}
-                    type="text"
-                    value={url.value}
-                    readOnly={Boolean(editUrl.value)}
-                    onInput={handleInput}
-                    onKeyDown={(e: KeyboardEvent) => {
-                      if (
-                        e.key === "Enter" &&
-                        isDynamic.value &&
-                        !editUrl.value &&
-                        !isCreatingDynamic &&
-                        looksLikeUrl(url.value)
-                      ) {
-                        e.preventDefault();
-                        handleCreateEditable(editableLabel);
-                        return;
-                      }
-                      if (
-                        editUrl.value &&
-                        !e.metaKey &&
-                        !e.ctrlKey &&
-                        !e.altKey &&
-                        (e.key.length === 1 ||
-                          e.key === "Backspace" ||
-                          e.key === "Delete")
-                      ) {
-                        e.preventDefault();
-                        addToast(
-                          isSpanish
-                            ? "Link editable bloqueado — toca Estático para editar el URL directo"
-                            : "Editable link locked — tap Static to edit the raw URL",
-                          3000,
-                        );
-                      }
-                    }}
-                    onFocus={() => {
-                      setIsInputFocused(true);
-                      handleFocus();
-                    }}
-                    onBlur={(e: FocusEvent) => {
-                      (e.target as HTMLInputElement).scrollLeft = 0;
-                      setIsInputFocused(false);
-                      setTouched(true);
-                    }}
-                    placeholder={isDragging
-                      ? (isSpanish ? "Suelta archivo aquí…" : "Drop file here…")
-                      : (isDynamic.value && !editUrl.value
-                        ? (isSpanish
-                          ? "Link de destino (https://…)"
-                          : "Destination URL (https://…)")
-                        : (isSpanish
-                          ? "Pega un link, texto o archivo"
-                          : "Paste a link, text, or drop a file"))}
-                    aria-label={isSpanish
-                      ? "Link, texto o archivo para codificar en QR"
-                      : "URL, text, or file to encode in QR code"}
-                    aria-invalid={validationState === "invalid"}
-                    aria-describedby={validationState === "invalid"
-                      ? "input-error"
-                      : undefined}
-                    class={getInputClass()}
-                    disabled={isUploading}
-                  />
-
-                  {/* Context-aware right action: Upload file when empty, Clear ✕ when text is present */}
-                  {!isUploading && !isDestructible.value &&
-                    url.value.trim() === "" && (
                     <button
                       type="button"
-                      onClick={handleFileInputClick}
-                      class="absolute right-1.5 top-1/2 transform -translate-y-1/2
-                           w-11 h-11 flex items-center justify-center rounded-xl
-                           text-[#1e1714] hover:bg-[#1e1714]/[0.06] hover:scale-105 transition-all"
-                      aria-label={isSpanish ? "Subir archivo" : "Upload file"}
-                      title={isSpanish ? "Subir archivo" : "Upload file"}
+                      onClick={() => {
+                        setSelectedTemplate(structuredSummary.template);
+                        setShowLibrary(false);
+                        setShowReader(false);
+                        setCreateModalTab("type");
+                        setCreateContentStep("fill");
+                        setIsCreateModalOpen(true);
+                        setCreateHasUpdates(false);
+                        haptics.light();
+                        sounds.click();
+                      }}
+                      aria-label={isSpanish
+                        ? `${structuredSummary.typeLabel}: ${structuredSummary.label}. Editar contenido`
+                        : `${structuredSummary.typeLabel}: ${structuredSummary.label}. Edit content`}
+                      class="group/chip flex-1 min-w-0 min-h-[40px] flex items-center justify-between gap-2.5 text-left rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1e1714]"
                     >
-                      <svg
-                        aria-hidden="true"
-                        viewBox="0 0 24 24"
-                        width="20"
-                        height="20"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2.2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      >
-                        <path d="M21 11.5 12.5 20a5.5 5.5 0 0 1-7.8-7.8l9-9a3.5 3.5 0 0 1 5 5l-9 9a1.5 1.5 0 0 1-2.1-2.1L16 6.7" />
-                      </svg>
+                      <span class="flex items-center gap-2.5 min-w-0">
+                        <span
+                          aria-hidden="true"
+                          class="w-8 h-8 rounded-xl border-2 border-[#1e1714] bg-[#f7ecdc] flex items-center justify-center shrink-0 text-[#1e1714]"
+                        >
+                          <StageGlyph
+                            kind={structuredSummary.template}
+                            size={16}
+                          />
+                        </span>
+                        <span class="font-black text-sm sm:text-base text-[#1e1714] truncate">
+                          {structuredSummary.label}
+                        </span>
+                      </span>
+                      <span class="shrink-0 px-2.5 py-1 rounded-lg border-2 border-[#1e1714] bg-[#f7ecdc] group-hover/chip:bg-amber-200 text-xs font-black text-[#1e1714] shadow-[0_1.5px_0_#1e1714] transition-colors">
+                        {isSpanish ? "Editar" : "Edit"}
+                      </span>
                     </button>
-                  )}
 
-                  {!isUploading && !isDestructible.value && !editUrl.value &&
-                    url.value.trim() !== "" && (
                     <button
                       type="button"
                       onClick={() => {
                         url.value = "";
-                        isDynamic.value = false;
+                        isDestructible.value = false;
+                        setSelectedTemplate("url");
                         setValidationState("idle");
                         setTouched(false);
                         haptics.light();
@@ -1534,276 +1421,401 @@ export default function SmartInput(
                           textInputRef.current?.focus()
                         );
                       }}
-                      class="absolute right-1.5 top-1/2 transform -translate-y-1/2
-                           w-11 h-11 flex items-center justify-center rounded-xl
-                           text-[#1e1714] group/clear"
                       aria-label={isSpanish
-                        ? "Borrar enlace o texto"
-                        : "Clear link or text"}
+                        ? "Borrar contenido del QR"
+                        : "Clear QR content"}
                       title={isSpanish ? "Borrar" : "Clear"}
+                      class="shrink-0 min-w-[36px] min-h-[36px] w-9 h-9 rounded-full border-2 border-[#1e1714] bg-[#fffef7] hover:bg-amber-100 active:scale-90 transition-transform flex items-center justify-center font-black text-xs text-[#1e1714] shadow-[0_1.5px_0_#1e1714]"
                     >
-                      <span class="w-7 h-7 rounded-full border-2 border-[#1e1714] bg-[#f7ecdc] group-hover/clear:bg-[#ffbe0b] group-active/clear:scale-90 transition-all flex items-center justify-center text-xs font-black text-[#1e1714]">
-                        ✕
-                      </span>
+                      ✕
                     </button>
-                  )}
-
-                  {!isUploading && !isDestructible.value &&
-                    Boolean(editUrl.value) && url.value.trim() !== "" && (
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        try {
-                          await navigator.clipboard.writeText(url.value);
-                          haptics.success();
+                  </div>
+                )
+                : (
+                  <>
+                    <input
+                      ref={textInputRef}
+                      type="text"
+                      value={url.value}
+                      readOnly={Boolean(editUrl.value)}
+                      onInput={handleInput}
+                      onKeyDown={(e: KeyboardEvent) => {
+                        if (
+                          e.key === "Enter" &&
+                          isDynamic.value &&
+                          !editUrl.value &&
+                          !isCreatingDynamic &&
+                          looksLikeUrl(url.value)
+                        ) {
+                          e.preventDefault();
+                          handleCreateEditable(editableLabel);
+                          return;
+                        }
+                        if (
+                          editUrl.value &&
+                          !e.metaKey &&
+                          !e.ctrlKey &&
+                          !e.altKey &&
+                          (e.key.length === 1 ||
+                            e.key === "Backspace" ||
+                            e.key === "Delete")
+                        ) {
+                          e.preventDefault();
                           addToast(
-                            isSpanish ? "Link copiado" : "Link copied",
-                            1600,
+                            isSpanish
+                              ? "Link editable bloqueado — toca Estático para editar el URL directo"
+                              : "Editable link locked — tap Static to edit the raw URL",
+                            3000,
                           );
-                        } catch {
-                          haptics.error();
                         }
                       }}
-                      class="absolute right-1.5 top-1/2 transform -translate-y-1/2
-                           w-11 h-11 flex items-center justify-center rounded-xl
-                           text-[#1e1714] group/copy"
+                      onFocus={() => {
+                        setIsInputFocused(true);
+                        handleFocus();
+                      }}
+                      onBlur={(e: FocusEvent) => {
+                        (e.target as HTMLInputElement).scrollLeft = 0;
+                        setIsInputFocused(false);
+                        setTouched(true);
+                      }}
+                      placeholder={isDragging
+                        ? (isSpanish
+                          ? "Suelta archivo aquí…"
+                          : "Drop file here…")
+                        : (isDynamic.value && !editUrl.value
+                          ? (isSpanish
+                            ? "Link de destino (https://…)"
+                            : "Destination URL (https://…)")
+                          : (isSpanish
+                            ? "Pega un link, texto o archivo"
+                            : "Paste a link, text, or drop a file"))}
                       aria-label={isSpanish
-                        ? "Copiar link corto"
-                        : "Copy short link"}
-                      title={isSpanish ? "Copiar link" : "Copy link"}
-                    >
-                      <span class="w-7 h-7 rounded-full border-2 border-[#1e1714] bg-[#f7ecdc] group-hover/copy:bg-[#ffbe0b] group-active/copy:scale-90 transition-all flex items-center justify-center text-[#1e1714]">
+                        ? "Link, texto o archivo para codificar en QR"
+                        : "URL, text, or file to encode in QR code"}
+                      aria-invalid={validationState === "invalid"}
+                      aria-describedby={validationState === "invalid"
+                        ? "input-error"
+                        : undefined}
+                      class={getInputClass()}
+                      disabled={isUploading}
+                    />
+
+                    {/* Context-aware right action: Upload file when empty, Clear ✕ when text is present */}
+                    {!isUploading && !isDestructible.value &&
+                      url.value.trim() === "" && (
+                      <button
+                        type="button"
+                        onClick={handleFileInputClick}
+                        class="absolute right-1.5 top-1/2 transform -translate-y-1/2
+                           w-11 h-11 flex items-center justify-center rounded-xl
+                           text-[#1e1714] hover:bg-[#1e1714]/[0.06] hover:scale-105 transition-all"
+                        aria-label={isSpanish ? "Subir archivo" : "Upload file"}
+                        title={isSpanish ? "Subir archivo" : "Upload file"}
+                      >
                         <svg
                           aria-hidden="true"
                           viewBox="0 0 24 24"
-                          width="13"
-                          height="13"
+                          width="20"
+                          height="20"
                           fill="none"
                           stroke="currentColor"
-                          stroke-width="2.4"
+                          stroke-width="2.2"
                           stroke-linecap="round"
                           stroke-linejoin="round"
                         >
-                          <rect
-                            x="9"
-                            y="9"
-                            width="11"
-                            height="11"
-                            rx="2"
-                          />
-                          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                          <path d="M21 11.5 12.5 20a5.5 5.5 0 0 1-7.8-7.8l9-9a3.5 3.5 0 0 1 5 5l-9 9a1.5 1.5 0 0 1-2.1-2.1L16 6.7" />
                         </svg>
-                      </span>
-                    </button>
-                  )}
+                      </button>
+                    )}
 
-                  {/* Upload progress */}
-                  {isUploading && (
-                    <div class="absolute inset-x-0 bottom-0 h-1 bg-[#efe9dc] rounded-b-xl overflow-hidden">
-                      <div
-                        class="h-full bg-[#ffbe0b] transition-all duration-300"
-                        style={{ width: `${uploadProgress}%` }}
-                      />
-                    </div>
-                  )}
-                </>
-              )}
-          </div>
-        )}
+                    {!isUploading && !isDestructible.value && !editUrl.value &&
+                      url.value.trim() !== "" && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          url.value = "";
+                          isDynamic.value = false;
+                          setValidationState("idle");
+                          setTouched(false);
+                          haptics.light();
+                          requestAnimationFrame(() =>
+                            textInputRef.current?.focus()
+                          );
+                        }}
+                        class="absolute right-1.5 top-1/2 transform -translate-y-1/2
+                           w-11 h-11 flex items-center justify-center rounded-xl
+                           text-[#1e1714] group/clear"
+                        aria-label={isSpanish
+                          ? "Borrar enlace o texto"
+                          : "Clear link or text"}
+                        title={isSpanish ? "Borrar" : "Clear"}
+                      >
+                        <span class="w-7 h-7 rounded-full border-2 border-[#1e1714] bg-[#f7ecdc] group-hover/clear:bg-[#ffbe0b] group-active/clear:scale-90 transition-all flex items-center justify-center text-xs font-black text-[#1e1714]">
+                          ✕
+                        </span>
+                      </button>
+                    )}
 
-        {/* Helper text */}
-        {touched && validationState === "invalid" && url.value.trim() !== "" &&
-          (
+                    {!isUploading && !isDestructible.value &&
+                      Boolean(editUrl.value) && url.value.trim() !== "" && (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          try {
+                            await navigator.clipboard.writeText(url.value);
+                            haptics.success();
+                            addToast(
+                              isSpanish ? "Link copiado" : "Link copied",
+                              1600,
+                            );
+                          } catch {
+                            haptics.error();
+                          }
+                        }}
+                        class="absolute right-1.5 top-1/2 transform -translate-y-1/2
+                           w-11 h-11 flex items-center justify-center rounded-xl
+                           text-[#1e1714] group/copy"
+                        aria-label={isSpanish
+                          ? "Copiar link corto"
+                          : "Copy short link"}
+                        title={isSpanish ? "Copiar link" : "Copy link"}
+                      >
+                        <span class="w-7 h-7 rounded-full border-2 border-[#1e1714] bg-[#f7ecdc] group-hover/copy:bg-[#ffbe0b] group-active/copy:scale-90 transition-all flex items-center justify-center text-[#1e1714]">
+                          <svg
+                            aria-hidden="true"
+                            viewBox="0 0 24 24"
+                            width="13"
+                            height="13"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.4"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          >
+                            <rect
+                              x="9"
+                              y="9"
+                              width="11"
+                              height="11"
+                              rx="2"
+                            />
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                          </svg>
+                        </span>
+                      </button>
+                    )}
+
+                    {/* Upload progress */}
+                    {isUploading && (
+                      <div class="absolute inset-x-0 bottom-0 h-1 bg-[#efe9dc] rounded-b-xl overflow-hidden">
+                        <div
+                          class="h-full bg-[#ffbe0b] transition-all duration-300"
+                          style={{ width: `${uploadProgress}%` }}
+                        />
+                      </div>
+                    )}
+                  </>
+                )}
+            </div>
+          )}
+
+          {/* Helper text */}
+          {touched && validationState === "invalid" &&
+            url.value.trim() !== "" &&
+            (
+              <p
+                id="input-error"
+                class="text-amber-800 text-sm font-bold mt-2 text-center animate-slide-down"
+                role="alert"
+              >
+                {isSpanish
+                  ? "Pega un link, escribe algo o suelta un archivo"
+                  : "Enter any text, URL, or drop a file"}
+              </p>
+            )}
+
+          {/* Upload error */}
+          {uploadError && (
             <p
-              id="input-error"
               class="text-amber-800 text-sm font-bold mt-2 text-center animate-slide-down"
               role="alert"
             >
-              {isSpanish
-                ? "Pega un link, escribe algo o suelta un archivo"
-                : "Enter any text, URL, or drop a file"}
+              {uploadError}
             </p>
           )}
 
-        {/* Upload error */}
-        {uploadError && (
-          <p
-            class="text-amber-800 text-sm font-bold mt-2 text-center animate-slide-down"
-            role="alert"
-          >
-            {uploadError}
-          </p>
-        )}
+          {/* Staged file panel — pick a download limit, then upload */}
+          {stagedFiles && (
+            <>
+              {stagedDecoded && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    // Preserve decoded data for the reader, but invalidate pending prep.
+                    if (isUploading || stagedUploadLock.current) return;
+                    selectionGeneration.current++;
+                    setStagedFiles(null);
+                    maxDownloads.value = UNLIMITED_SCANS;
+                    if (fileInputRef.current) fileInputRef.current.value = "";
+                    setShowReader(true);
+                    haptics.medium();
+                  }}
+                  class="w-full mt-4 min-h-[48px] rounded-xl border-3 border-[#1e1714] bg-[var(--qr-theme-tint,#fce7f3)] px-4 py-3 text-sm font-black text-[#1e1714] shadow-chunky hover:-translate-y-0.5 transition animate-slide-down inline-flex items-center justify-center gap-2"
+                >
+                  <StageGlyph kind="magnifier" size={16} />
+                  <span>
+                    {isSpanish
+                      ? "Esta imagen es un código QR · leerlo en su lugar"
+                      : "This image is a QR code · read it instead"}
+                  </span>
+                </button>
+              )}
+              <FileUploadOptions
+                files={stagedFiles}
+                maxDownloads={maxDownloads}
+                isUploading={isUploading}
+                isPrepping={isPrepping}
+                title={shareTitle}
+                setTitle={setShareTitle}
+                onConfirm={handleStagedConfirm}
+                onCancel={handleStagedCancel}
+                onReorderFiles={(newFiles) => setStagedFiles(newFiles)}
+                lang={locale}
+              />
+            </>
+          )}
 
-        {/* Staged file panel — pick a download limit, then upload */}
-        {stagedFiles && (
-          <>
-            {stagedDecoded && (
-              <button
-                type="button"
-                onClick={() => {
-                  // Preserve decoded data for the reader, but invalidate pending prep.
-                  if (isUploading || stagedUploadLock.current) return;
-                  selectionGeneration.current++;
-                  setStagedFiles(null);
-                  maxDownloads.value = UNLIMITED_SCANS;
-                  if (fileInputRef.current) fileInputRef.current.value = "";
-                  setShowReader(true);
-                  haptics.medium();
-                }}
-                class="w-full mt-4 min-h-[48px] rounded-xl border-3 border-[#1e1714] bg-[var(--qr-theme-tint,#fce7f3)] px-4 py-3 text-sm font-black text-[#1e1714] shadow-chunky hover:-translate-y-0.5 transition animate-slide-down inline-flex items-center justify-center gap-2"
-              >
-                <StageGlyph kind="magnifier" size={16} />
-                <span>
-                  {isSpanish
-                    ? "Esta imagen es un código QR · leerlo en su lugar"
-                    : "This image is a QR code · read it instead"}
-                </span>
-              </button>
-            )}
-            <FileUploadOptions
-              files={stagedFiles}
-              maxDownloads={maxDownloads}
-              isUploading={isUploading}
-              isPrepping={isPrepping}
-              title={shareTitle}
-              setTitle={setShareTitle}
-              onConfirm={handleStagedConfirm}
-              onCancel={handleStagedCancel}
-              onReorderFiles={(newFiles) => setStagedFiles(newFiles)}
+          {/* It's alive: open it, copy it, sticker it */}
+          {lastShare && !stagedFiles && !isUploading &&
+            url.value === lastShare.url && (
+            <ShareReady
+              share={lastShare}
+              frameConfig={frameConfig}
+              onUpdateUrl={(nextUrl) => {
+                url.value = nextUrl;
+                setLastShare((prev) => prev ? { ...prev, url: nextUrl } : null);
+              }}
               lang={locale}
             />
-          </>
-        )}
+          )}
 
-        {/* It's alive: open it, copy it, sticker it */}
-        {lastShare && !stagedFiles && !isUploading &&
-          url.value === lastShare.url && (
-          <ShareReady
-            share={lastShare}
-            frameConfig={frameConfig}
-            onUpdateUrl={(nextUrl) => {
-              url.value = nextUrl;
-              setLastShare((prev) => prev ? { ...prev, url: nextUrl } : null);
-            }}
-            lang={locale}
-          />
-        )}
-
-        {/* In-flow Link Mode Bar (progressive disclosure on valid URLs or active editable QRs) */}
-        {!stagedFiles && !isUploading && !isBucket.value &&
-          !isDestructible.value && !structuredSummary &&
-          (looksLikeUrl(url.value) || isDynamic.value ||
-            Boolean(editUrl.value)) &&
-          !(lastShare && url.value === lastShare.url) && (
-          <div class="mt-2.5 space-y-1.5 animate-slide-down">
-            <div class="flex items-center gap-2">
-              <div
-                role="group"
-                aria-label={isSpanish ? "Modo de enlace QR" : "QR link mode"}
-                class={`${STAGE_WELL} flex-1 min-w-0 grid grid-cols-2 gap-0.5`}
-              >
-                {(() => {
-                  const staticActive = !isDynamic.value && !editUrl.value &&
-                    !isCreatingDynamic;
-                  const seg = (active: boolean) =>
-                    `min-h-[30px] px-2 rounded-[9px] flex items-center justify-center gap-1.5 leading-none transition-[transform,box-shadow,background-color] duration-[70ms] border-2 ${
-                      active
-                        ? "bg-[#fffef7] border-[#1e1714] text-[#1e1714] shadow-[0_1.5px_0_#1e1714]"
-                        : "border-transparent text-[#1e1714] hover:bg-[#fffef7]/70 active:translate-y-px"
-                    }`;
-                  const title = "text-[13px] font-black whitespace-nowrap";
-                  return (
-                    <>
-                      <button
-                        type="button"
-                        aria-pressed={staticActive}
-                        onClick={() => {
-                          if (editUrl.value || isDynamic.value) {
-                            handleDisableEditable();
-                            haptics.light();
-                          }
-                        }}
-                        class={seg(staticActive)}
-                      >
-                        <span class={title}>
-                          {isSpanish ? "Estático" : "Static"}
-                        </span>
-                      </button>
-
-                      <button
-                        type="button"
-                        disabled={isCreatingDynamic}
-                        aria-pressed={!staticActive}
-                        onClick={() => {
-                          if (!editUrl.value && !isCreatingDynamic) {
-                            if (looksLikeUrl(url.value)) {
-                              handleCreateEditable(editableLabel);
-                            } else {
-                              isDynamic.value = true;
+          {/* In-flow Link Mode Bar (progressive disclosure on valid URLs or active editable QRs) */}
+          {chromeMode === "full" && !stagedFiles && !isUploading &&
+            !isBucket.value &&
+            !isDestructible.value && !structuredSummary &&
+            (looksLikeUrl(url.value) || isDynamic.value ||
+              Boolean(editUrl.value)) &&
+            !(lastShare && url.value === lastShare.url) && (
+            <div class="mt-2.5 space-y-1.5 animate-slide-down">
+              <div class="flex items-center gap-2">
+                <div
+                  role="group"
+                  aria-label={isSpanish ? "Modo de enlace QR" : "QR link mode"}
+                  class={`${STAGE_WELL} flex-1 min-w-0 grid grid-cols-2 gap-0.5`}
+                >
+                  {(() => {
+                    const staticActive = !isDynamic.value && !editUrl.value &&
+                      !isCreatingDynamic;
+                    const seg = (active: boolean) =>
+                      `min-h-[30px] px-2 rounded-[9px] flex items-center justify-center gap-1.5 leading-none transition-[transform,box-shadow,background-color] duration-[70ms] border-2 ${
+                        active
+                          ? "bg-[#fffef7] border-[#1e1714] text-[#1e1714] shadow-[0_1.5px_0_#1e1714]"
+                          : "border-transparent text-[#1e1714] hover:bg-[#fffef7]/70 active:translate-y-px"
+                      }`;
+                    const title = "text-[13px] font-black whitespace-nowrap";
+                    return (
+                      <>
+                        <button
+                          type="button"
+                          aria-pressed={staticActive}
+                          onClick={() => {
+                            if (editUrl.value || isDynamic.value) {
+                              handleDisableEditable();
                               haptics.light();
-                              requestAnimationFrame(() =>
-                                textInputRef.current?.focus()
-                              );
                             }
-                          }
-                        }}
-                        class={seg(!staticActive)}
-                      >
-                        <span class={title}>Editable</span>
-                        {isCreatingDynamic
-                          ? <span class="text-[11px] font-black">…</span>
-                          : editUrl.value
-                          ? (
-                            <span
-                              aria-hidden="true"
-                              class="w-2 h-2 rounded-full bg-[#34d399] border border-[#1e1714] shrink-0"
-                            />
-                          )
-                          : null}
-                      </button>
-                    </>
-                  );
-                })()}
+                          }}
+                          class={seg(staticActive)}
+                        >
+                          <span class={title}>
+                            {isSpanish ? "Estático" : "Static"}
+                          </span>
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={isCreatingDynamic}
+                          aria-pressed={!staticActive}
+                          onClick={() => {
+                            if (!editUrl.value && !isCreatingDynamic) {
+                              if (looksLikeUrl(url.value)) {
+                                handleCreateEditable(editableLabel);
+                              } else {
+                                isDynamic.value = true;
+                                haptics.light();
+                                requestAnimationFrame(() =>
+                                  textInputRef.current?.focus()
+                                );
+                              }
+                            }
+                          }}
+                          class={seg(!staticActive)}
+                        >
+                          <span class={title}>Editable</span>
+                          {isCreatingDynamic
+                            ? <span class="text-[11px] font-black">…</span>
+                            : editUrl.value
+                            ? (
+                              <span
+                                aria-hidden="true"
+                                class="w-2 h-2 rounded-full bg-[#34d399] border border-[#1e1714] shrink-0"
+                              />
+                            )
+                            : null}
+                        </button>
+                      </>
+                    );
+                  })()}
+                </div>
+
+                {Boolean(editUrl.value) && (
+                  <a
+                    href={isSpanish
+                      ? `${editUrl.value}${
+                        editUrl.value.includes("?") ? "&" : "?"
+                      }lang=es`
+                      : editUrl.value}
+                    class={`${STAGE_TOOL_BTN} ${STAGE_PRESS} shrink-0 min-h-[38px] inline-flex items-center px-3 rounded-xl font-black text-xs text-[#1e1714] hover:bg-[#ffbe0b] whitespace-nowrap`}
+                  >
+                    {isSpanish ? "Panel ↗" : "Manage ↗"}
+                  </a>
+                )}
               </div>
 
-              {Boolean(editUrl.value) && (
-                <a
-                  href={isSpanish
-                    ? `${editUrl.value}${
-                      editUrl.value.includes("?") ? "&" : "?"
-                    }lang=es`
-                    : editUrl.value}
-                  class={`${STAGE_TOOL_BTN} ${STAGE_PRESS} shrink-0 min-h-[38px] inline-flex items-center px-3 rounded-xl font-black text-xs text-[#1e1714] hover:bg-[#ffbe0b] whitespace-nowrap`}
-                >
-                  {isSpanish ? "Panel ↗" : "Manage ↗"}
-                </a>
-              )}
+              {isDynamic.value && !editUrl.value && !looksLikeUrl(url.value) &&
+                (
+                  <p
+                    data-editable-armed
+                    class="text-xs font-bold text-[#57524b] text-center"
+                  >
+                    {isSpanish
+                      ? "Pega arriba un link (https://…) para hacerlo editable."
+                      : "Paste a link above (https://…) to make it editable."}
+                  </p>
+                )}
             </div>
+          )}
 
-            {isDynamic.value && !editUrl.value && !looksLikeUrl(url.value) && (
-              <p
-                data-editable-armed
-                class="text-xs font-bold text-[#57524b] text-center"
-              >
-                {isSpanish
-                  ? "Pega arriba un link (https://…) para hacerlo editable."
-                  : "Paste a link above (https://…) to make it editable."}
-              </p>
-            )}
-          </div>
-        )}
-
-        {/* Upload progress text */}
-        {isUploading && (
-          <p class="text-[#574c44] text-sm mt-2 text-center animate-pulse">
-            {uploadStatusText} {uploadProgress}%
-          </p>
-        )}
-      </div>
+          {/* Upload progress text */}
+          {isUploading && (
+            <p class="text-[#574c44] text-sm mt-2 text-center animate-pulse">
+              {uploadStatusText} {uploadProgress}%
+            </p>
+          )}
+        </div>
+      )}
 
       {/* Toolbar - Below input so users enter data first, then customize (hidden while staging upload) */}
-      {!stagedFiles && (
+      {chromeMode === "full" && !stagedFiles && (
         <SmartInputToolbar
           selectedTemplate={selectedTemplate}
           onOpenCreate={(tab) => {
@@ -1829,6 +1841,29 @@ export default function SmartInput(
           isBatchMode={isBatchMode}
           lang={locale}
         />
+      )}
+
+      {chromeMode === "design-only" && !stagedFiles && (
+        <button
+          type="button"
+          data-qrb-open-tab="design"
+          onClick={() => {
+            setShowLibrary(false);
+            setShowReader(false);
+            setCreateModalTab("design");
+            setCreateContentStep("pick");
+            setIsCreateModalOpen(true);
+            setCreateHasUpdates(false);
+            haptics.light();
+            sounds.click();
+          }}
+          class={`${STAGE_TOOL_BTN} ${STAGE_PRESS} w-full h-[44px] px-4 rounded-2xl flex items-center justify-center gap-2 font-black text-sm text-[#1e1714] hover:bg-[var(--qr-theme-tint,#fdf2f8)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1e1714] focus-visible:ring-offset-2`}
+        >
+          <StageGlyph kind="palette" />
+          <span>
+            {isSpanish ? "Colores, Logo y Marco" : "Colors, Logo & Frame"}
+          </span>
+        </button>
       )}
     </div>
   );

@@ -19,30 +19,22 @@ export const handler: Handlers<PageData> = {
 
 const VALUE_CARDS: ValueCard[] = [
   {
-    icon: "💌",
-    tag: "Planes Editables",
     title: "Confirmaciones, Mapas y Regalos",
     desc:
       "Conecta invitaciones al sitio de la boda, ubicación del salón o mesa de regalos con un QR directo eterno o un enlace editable.",
   },
   {
-    icon: "📸",
-    tag: "Galería de 10 Fotos",
-    title: "Presentaciones de Fotos en un Toque",
+    title: "Galería de 10 Fotos",
     desc:
       "Suelta hasta 10 fotos en el estudio para crear una galería web de 30 días lista para ver y guardar desde cualquier celular.",
   },
   {
-    icon: "🎶",
-    tag: "Mixtape de Audio",
-    title: "Playlist de la Fiesta al Instante",
+    title: "Playlist de la Fiesta",
     desc:
       "Comparte hasta 10 pistas de audio (5 MB por pista) con reproducción continua en el navegador — sin instalar apps.",
   },
   {
-    icon: "📐",
-    tag: "Papel y Grabado",
-    title: "SVG Vectorial de Alta Papelería",
+    title: "SVG de Alta Papelería",
     desc:
       "Descarga vectores SVG reales y PNG de 3000px con contraste verificado para invitaciones en relieve, serigrafía y tarjetas de mesa.",
   },
@@ -50,29 +42,29 @@ const VALUE_CARDS: ValueCard[] = [
 
 const COMPARISON_ITEMS: ComparisonItem[] = [
   {
-    feature: "Códigos QR Directos para Invitaciones",
-    free: "Ilimitados · Dura para siempre ($0)",
+    feature: "QR Directos para Invitaciones",
+    free: "Ilimitados · $0 siempre",
     supporter: "Incluidos",
   },
   {
-    feature: "Links Editables del Evento y Horario",
-    free: "5 links editables gratis incluidos",
-    supporter: "100 links editables + Portadas",
+    feature: "Links Editables del Evento",
+    free: "5 links editables gratis",
+    supporter: "100 links + Portadas",
   },
   {
-    feature: "Galería de 10 Fotos o Mixtape de Audio",
-    free: "Hasta 10 fotos o pistas (5 MB/pista)",
-    supporter: "Incluido + archivos de hasta 500 MB",
+    feature: "Galería o Mixtape (10)",
+    free: "Hasta 10 fotos o pistas",
+    supporter: "Incluido + 500 MB",
   },
   {
-    feature: "Páginas Limpias Sin Marca",
-    free: "Sello discreto de QRBuddy al pie",
-    supporter: "Modo sin marca en un clic",
+    feature: "Páginas Sin Marca",
+    free: "Sello discreto al pie",
+    supporter: "Modo sin marca en 1 clic",
   },
   {
     feature: "Pasaporte QRBuddy",
-    free: "$0 · Sin cuenta necesaria",
-    supporter: "~$32 USD (A$49) / año · Sin cobro automático",
+    free: "$0 · Sin cuenta",
+    supporter: "~$32/año · Pago único",
   },
 ];
 
@@ -124,25 +116,25 @@ export default function BodasEspanolPage({ data }: PageProps<PageData>) {
       />
 
       <VerticalStudio
+        currentPath="/es/bodas"
         lang="es"
         badge="Bodas y Celebraciones"
         title="Códigos QR para Bodas."
         titleHighlight="A la Altura de la Papelería."
         tagline="Enlaza invitaciones con confirmaciones, mapas del salón, galerías de 10 fotos o playlists en un solo escaneo."
-        subtagline="Pega el enlace del evento o suelta fotos/audios abajo: exporta PNG de 3000px o SVG vectorial para imprenta."
         defaultStyle="blush"
         defaultUrl="https://qrbuddy.app/demo/wedding?lang=es"
         defaultCaption="NUESTRO DÍA"
         homeUrl="/es"
         homeLabel="← Volver al estudio"
-        featuresTitle="Diseñado para Invitaciones, Mesas y Recuerdos"
+        featuresTitle="Para Invitaciones, Mesas y Recuerdos"
         faqTitle="Preguntas sobre Códigos QR para Bodas"
         valueCards={VALUE_CARDS}
-        comparisonTitle="Estudio de Bodas Gratis y Pasaporte QRBuddy"
-        comparisonSubtitle="Los QRs estáticos y 5 links editables son gratis; el Pasaporte añade páginas sin marca y envíos de 500 MB"
+        comparisonTitle="Estudio de Bodas Gratis vs. Pasaporte"
+        comparisonSubtitle="QRs estáticos y 5 links editables gratis; el Pasaporte añade páginas sin marca"
         comparisonItems={COMPARISON_ITEMS}
         faqItems={FAQ_ITEMS}
-        ctaLabel="Obtener Pasaporte QRBuddy 🛂✨"
+        ctaLabel="Pasaporte QRBuddy →"
       />
     </>
   );

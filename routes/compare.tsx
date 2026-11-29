@@ -20,30 +20,22 @@ export const handler: Handlers<PageData> = {
 
 const VALUE_CARDS: ValueCard[] = [
   {
-    icon: "⚡",
     title: "Edit Links After Printing",
-    tag: "5 Free · 100 Pass",
     desc:
       "Fix a typo, swap a seasonal menu, or auto-switch Breakfast & Dinner links without reprinting a single flyer.",
   },
   {
-    icon: "📐",
-    title: "Print-Shop Vector SVG & Batch ZIP",
-    tag: "Free Forever",
+    title: "Vector SVG & Batch ZIP",
     desc:
       "Export razor-sharp Vector SVGs, 3000px PNGs, or 50-code batch ZIPs with a print manifest in one click.",
   },
   {
-    icon: "📼",
-    title: "500 MB Mixtapes, Photos & Secrets",
-    tag: "Only on QRBuddy",
+    title: "500 MB Mixtapes & Secrets",
     desc:
       "Turn any sticker into a playable audio mixtape, event photo drop, or self-destructing 1-scan note.",
   },
   {
-    icon: "🔍",
-    title: "Scans in Dim Bars + Street Inspector",
-    tag: "Zero Sign-Up",
+    title: "Dim-Light Contrast + Scanner",
     desc:
       "Every palette is contrast-locked for phone cameras. Plus: unmask sketchy street QRs before opening.",
   },
@@ -52,43 +44,43 @@ const VALUE_CARDS: ValueCard[] = [
 const COMPARISON_ITEMS: ComparisonItem[] = [
   {
     feature: "Annual Price",
-    free: "$348 – $420 / year ($29–$35/mo)",
-    supporter: "$0 Free · ~$32/yr Passport",
+    free: "$348 – $420 / year",
+    supporter: "$0 Free · ~$32/yr Pass",
   },
   {
     feature: "Day-8 Trial Shutoff",
-    free: "Deactivates printed QRs after trial",
+    free: "Deactivates QRs after trial",
     supporter: "Never — codes stay alive",
   },
   {
     feature: "Auto-Renewal Trap",
-    free: "Recurring monthly card charge",
-    supporter: "Zero auto-billing (1-year pass)",
+    free: "Recurring monthly charge",
+    supporter: "Zero auto-billing (1 yr)",
   },
   {
     feature: "Edit Link After Print",
     free: "0–2 Free before paywall",
-    supporter: "5 Free forever · 100 with Pass",
+    supporter: "5 Free · 100 with Pass",
   },
   {
     feature: "Vector SVG + 50-Code ZIP",
-    free: "Paywalled behind $35/mo plan",
-    supporter: "Free (SVG + 3000px PNG + CSV)",
+    free: "Paywalled ($35/mo plan)",
+    supporter: "Free (SVG + 3000px + CSV)",
   },
   {
     feature: "Smart Menu Schedules",
     free: "Enterprise tier ($199+/mo)",
-    supporter: "Breakfast/Dinner & iOS/Android",
+    supporter: "Time & iOS/Android split",
   },
   {
     feature: "Mixtapes, Photos & Secrets",
     free: "Basic PDF page only",
-    supporter: "500 MB drops + 1-scan notes",
+    supporter: "500 MB + 1-scan notes",
   },
   {
     feature: "Account Requirement",
-    free: "Mandatory email & spam drip",
-    supporter: "Zero sign-up (4-word passkey)",
+    free: "Mandatory email & spam",
+    supporter: "Zero login (4-word key)",
   },
 ];
 
@@ -140,29 +132,29 @@ export default function ComparePage({ data }: PageProps<PageData>) {
       />
 
       <VerticalStudio
+        currentPath="/compare"
         badge="Zero Hostage Fees"
         title="Kill the $35/mo"
         titleHighlight="QR Hostage Bill."
         tagline="Direct codes stay free forever. Editable links, Vector SVGs, batch ZIPs, and 500 MB mixtape drops — built for print."
-        subtagline="Mint a permanent QR below — download 3000px PNG or Vector SVG immediately with zero sign-up."
         defaultStyle="sunset"
         defaultUrl="https://qrbuddy.app"
         defaultCaption="SCAN ME"
         navPills={getComparisonNavPills("en", "all")}
-        featuresTitle="The 80/20 That Matters + Pure QRBuddy Soul"
+        featuresTitle="What Changes When Switching"
         faqTitle="Questions From Switchers & Print Shops"
         valueCards={VALUE_CARDS}
-        comparisonTitle="QRBuddy vs. The Hostage QR Giants"
+        comparisonTitle="QRBuddy vs. Subscription QR Giants"
         comparisonSubtitle="Print once. Keep every link alive without a $420/year ransom."
         qrbuddyFirst
         comparisonColumns={{
           feature: "Capability",
           col1: "Bitly / QR.io / QRFY",
-          col2: "QRBuddy (Free + Passport)",
+          col2: "QRBuddy (Free + Pass)",
         }}
         comparisonItems={COMPARISON_ITEMS}
         faqItems={FAQ_ITEMS}
-        ctaLabel="Unlock QRBuddy Passport (~$32/yr) 🛂✨"
+        ctaLabel="QRBuddy Passport (~$32/yr) →"
       />
     </>
   );

@@ -122,7 +122,7 @@ export default function Home({ data }: PageProps<HomeProps>) {
                 "name": "Pablo",
               },
               "featureList": [
-                "10 print-verified palettes (Sunset, Ocean, Forest, Crimson, Vaporwave, Cosmic, Candy, Matrix, Brutal, Classic) + custom gradient builder",
+                "10 print-verified palettes (Sunset, Blush, Ocean, Forest, Lavender, Vaporwave, Candy, Terminal, Brutal, Classic) + custom gradient builder",
                 "High-resolution PNG (up to 3000px) and true vector SVG export with live WCAG contrast verification",
                 "All core QR types: URL, Wi-Fi, Contact Card (vCard), Social Bio Hub, Media Hub, Phone, SMS, Email, Plain Text",
                 "Editable Dynamic QR codes with custom short codes, scan caps, and expiration dates",

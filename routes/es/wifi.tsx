@@ -19,30 +19,22 @@ export const handler: Handlers<PageData> = {
 
 const VALUE_CARDS: ValueCard[] = [
   {
-    icon: "📶",
-    tag: "Cero Teclado",
-    title: "Conexión en un Solo Escaneo",
+    title: "Conexión en un Escaneo",
     desc:
       "Las cámaras de iPhone y Android abren la ventana de conexión Wi-Fi al instante. Cero dictar contraseñas ni errores de dedo.",
   },
   {
-    icon: "🔒",
-    tag: "100% En Dispositivo",
-    title: "La Contraseña Queda en Casa",
+    title: "La Clave Queda en Casa",
     desc:
       "El nombre de red y la clave se codifican directamente dentro del navegador. La contraseña jamás se envía a un servidor.",
   },
   {
-    icon: "♾️",
-    tag: "$0 Para Siempre",
-    title: "Funciona Sin Internet y No Caduca",
+    title: "Sin Internet ni Caducidad",
     desc:
       "Los datos de la red viven en los cuadritos impresos. Sigue funcionando año tras año sin pagos ni suscripciones.",
   },
   {
-    icon: "🖼️",
-    tag: "Listo para Imprenta",
-    title: "Hecho para Enmarcar y Mostradores",
+    title: "Listo para Enmarcar",
     desc:
       "Descarga un PNG de 3000px con marco o un SVG vectorial para mostradores de cafetería, departamentos Airbnb y oficinas.",
   },
@@ -51,33 +43,33 @@ const VALUE_CARDS: ValueCard[] = [
 const COMPARISON_ITEMS: ComparisonItem[] = [
   {
     feature: "Tarjetas QR de Wi-Fi",
-    free: "Ilimitadas · Dura para siempre ($0)",
+    free: "Ilimitadas · Sin caducidad",
     supporter: "Incluido",
   },
   {
-    feature: "Privacidad de la Contraseña",
-    free: "100% local en navegador · Cero servidor",
-    supporter: "Misma codificación privada",
+    feature: "Privacidad de la Clave",
+    free: "100% local en navegador",
+    supporter: "Misma codificación local",
   },
   {
-    feature: "Archivos SVG Vectorial y PNG 3000px",
-    free: "Gratis con marcos y textos",
-    supporter: "Incluido + lotes ZIP de 50 códigos",
+    feature: "SVG Vectorial y PNG 3000px",
+    free: "Gratis con marcos",
+    supporter: "Incluido + ZIPs de 50",
   },
   {
-    feature: "Guía de Huéspedes o Menú (Editable)",
-    free: "5 links editables gratis incluidos",
-    supporter: "100 links editables + stats de 90 días",
+    feature: "Guía o Menú Editable",
+    free: "5 links editables gratis",
+    supporter: "100 links + stats 90 días",
   },
   {
-    feature: "Manual de Casa en PDF o Fotos",
+    feature: "Manual en PDF o Fotos",
     free: "Archivos de hasta 50 MB",
-    supporter: "Archivos de hasta 500 MB + sin marca",
+    supporter: "500 MB + sin marca",
   },
   {
     feature: "Pasaporte QRBuddy",
-    free: "$0 · Sin cuenta necesaria",
-    supporter: "~$32 USD (A$49) / año · Sin cobro automático",
+    free: "$0 · Sin cuenta",
+    supporter: "~$32/año · Pago único",
   },
 ];
 
@@ -129,25 +121,25 @@ export default function WifiEsPage({ data }: PageProps<PageData>) {
       />
 
       <VerticalStudio
+        currentPath="/es/wifi"
         lang="es"
         badge="Cafeterías, Airbnb y Oficinas"
         title="Imprime una Tarjeta Wi-Fi."
         titleHighlight="Conexión en un Escaneo."
         tagline="Un escaneo conecta a los invitados a la red. Cero errores de dedo, cero servidores externos y sin fecha de caducidad."
-        subtagline="Escribe el nombre de la red y la clave abajo: el código se actualiza en vivo listo para bajar en PNG o SVG vectorial."
         defaultStyle="pool"
         defaultCaption="WIFI GRATIS"
         toolPreset="wifi"
         homeUrl="/es"
         homeLabel="← Volver al estudio"
-        featuresTitle="Ideal para Mostradores, Huéspedes y Salas de Juntas"
+        featuresTitle="Para Mostradores, Huéspedes y Oficinas"
         faqTitle="Preguntas sobre Códigos QR de Wi-Fi"
         valueCards={VALUE_CARDS}
-        comparisonTitle="Estudio Wi-Fi Gratis y Pasaporte QRBuddy"
-        comparisonSubtitle="Las tarjetas Wi-Fi son 100% gratis para siempre; el Pasaporte amplía límites de links y archivos"
+        comparisonTitle="Estudio Wi-Fi Gratis vs. Pasaporte"
+        comparisonSubtitle="Las tarjetas Wi-Fi son 100% gratis para siempre"
         comparisonItems={COMPARISON_ITEMS}
         faqItems={FAQ_ITEMS}
-        ctaLabel="Obtener Pasaporte QRBuddy 🛂✨"
+        ctaLabel="Pasaporte QRBuddy →"
       />
     </>
   );

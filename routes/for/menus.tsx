@@ -19,30 +19,22 @@ export const handler: Handlers<PageData> = {
 
 const VALUE_CARDS: ValueCard[] = [
   {
-    icon: "📜",
-    tag: "Never Reprint",
-    title: "Static or Editable Menu Links",
+    title: "Static or Editable Menus",
     desc:
       "Make a permanent direct menu QR ($0 forever), or toggle Editable Link to swap seasonal menus without reprinting table tents.",
   },
   {
-    icon: "🕰️",
-    tag: "Smart Schedule",
-    title: "Breakfast, Lunch & Dinner Routing",
+    title: "Timed Menu Schedules",
     desc:
       "One printed table QR can automatically open the coffee & breakfast menu at 8 AM and the dinner & drinks list at 6 PM.",
   },
   {
-    icon: "🍷",
-    tag: "Dim-Light Safe",
-    title: "Scans Fast in Candlelit Bars",
+    title: "Contrast for Dim Rooms",
     desc:
-      "Every palette is locked to high print contrast so older phone cameras scan table cards effortlessly in dim dining rooms.",
+      "Every palette is locked to high print contrast so older phone cameras scan table cards effortlessly in candlelit bars.",
   },
   {
-    icon: "🎨",
-    tag: "Print-Shop SVG",
-    title: "Vector SVG, Logos & Table ZIPs",
+    title: "Vector SVG & 50-Table ZIPs",
     desc:
       "Drop a venue logo in the center and export a 3000px PNG, true Vector SVG, or a 50-table batch ZIP in one click.",
   },
@@ -51,28 +43,28 @@ const VALUE_CARDS: ValueCard[] = [
 const COMPARISON_ITEMS: ComparisonItem[] = [
   {
     feature: "Static Menu QR Codes",
-    free: "Unlimited · Works forever ($0)",
+    free: "Unlimited · $0 forever",
     supporter: "Included",
   },
   {
     feature: "Editable Menu Links",
-    free: "5 permanent editable links",
-    supporter: "100 editable links + time routing",
+    free: "5 free editable links",
+    supporter: "100 links + schedules",
   },
   {
     feature: "Hosted Menu PDF Drops",
     free: "Up to 50 MB per menu PDF",
-    supporter: "Up to 500 MB + white-label page",
+    supporter: "500 MB + white-label",
   },
   {
     feature: "Scan Stats & Rush Hours",
     free: "Live total scan counter",
-    supporter: "90-day Field Report & CSV export",
+    supporter: "90-day report & CSV",
   },
   {
     feature: "QRBuddy Passport",
-    free: "$0 · No account needed",
-    supporter: "~$32/yr once · No auto-renew",
+    free: "$0 · No account",
+    supporter: "~$32/yr · No renewal",
   },
 ];
 
@@ -124,22 +116,22 @@ export default function RestaurantMenusPage({ data }: PageProps<PageData>) {
       />
 
       <VerticalStudio
+        currentPath="/for/menus"
         badge="Hospitality & Dining"
         title="Menu QR Codes."
         titleHighlight="Built for the Dining Room."
         tagline="Mint permanent static menu QRs or editable links that swap from breakfast to dinner without reprinting table tents."
-        subtagline="Paste a menu URL below — export 3000px PNGs or print-shop Vector SVGs with zero account wall."
         defaultStyle="matcha"
         defaultUrl="https://qrbuddy.app/demo/menu"
         defaultCaption="VIEW MENU"
-        featuresTitle="Built for Cafés, Bars, Food Trucks & Print Shops"
+        featuresTitle="Built for Cafés, Bars & Print Shops"
         faqTitle="Restaurant Menu QR Questions"
         valueCards={VALUE_CARDS}
-        comparisonTitle="Free Menu Studio and the QRBuddy Passport"
-        comparisonSubtitle="Static codes and 5 editable links are free; the Passport unlocks 100 links and 90-day dining room analytics"
+        comparisonTitle="Free Menu Studio vs. QRBuddy Passport"
+        comparisonSubtitle="Static codes and 5 editable links are free; Passport adds 100 links and 90-day stats"
         comparisonItems={COMPARISON_ITEMS}
         faqItems={FAQ_ITEMS}
-        ctaLabel="Get QRBuddy Passport 🛂✨"
+        ctaLabel="QRBuddy Passport →"
       />
     </>
   );

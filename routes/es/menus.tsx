@@ -19,30 +19,22 @@ export const handler: Handlers<PageData> = {
 
 const VALUE_CARDS: ValueCard[] = [
   {
-    icon: "📜",
-    tag: "Sin Reimprimir",
-    title: "Cambia la Carta cuando Quieras",
+    title: "Cambia la Carta sin Reimprimir",
     desc:
       "Imprime los acrílicos de mesa una sola vez. Actualiza enlaces de temporada, precios o especiales en segundos sin tocar el código.",
   },
   {
-    icon: "🕰️",
-    tag: "Horario Automático",
-    title: "Cambio de Desayuno a Cena",
+    title: "Horario de Desayuno a Cena",
     desc:
       "Un mismo código en la mesa abre la carta de cafetería por la mañana y pasa al menú de cenas o coctelería por la noche.",
   },
   {
-    icon: "🍷",
-    tag: "Luz Tenue",
-    title: "Lectura Rápida con Luz de Vela",
+    title: "Lectura Rápida en Luz Tenue",
     desc:
       "Cada paleta está calibrada con alto contraste para que las cámaras lean a la primera en comedores con luz cálida o terrazas.",
   },
   {
-    icon: "📐",
-    tag: "SVG de Imprenta",
-    title: "Listo para Acrílicos, Madera y Papel",
+    title: "SVG para Acrílicos y Lotes",
     desc:
       "Descarga SVG vectorial real o PNG de 3000px con logo central — además de paquetes ZIP para numerar hasta 50 mesas de un jalón.",
   },
@@ -50,29 +42,29 @@ const VALUE_CARDS: ValueCard[] = [
 
 const COMPARISON_ITEMS: ComparisonItem[] = [
   {
-    feature: "Códigos QR Directos de Menú",
-    free: "Ilimitados · Dura para siempre ($0)",
+    feature: "Códigos QR Directos",
+    free: "Ilimitados · $0 siempre",
     supporter: "Incluidos",
   },
   {
     feature: "Links Editables de Menú",
-    free: "5 links editables gratis incluidos",
-    supporter: "100 links editables + horarios",
+    free: "5 links editables gratis",
+    supporter: "100 links + horarios",
   },
   {
-    feature: "Subida de Cartas en PDF",
+    feature: "Cartas en PDF por QR",
     free: "Archivos de hasta 50 MB",
-    supporter: "Archivos de hasta 500 MB + sin marca",
+    supporter: "500 MB + sin marca",
   },
   {
     feature: "Estadísticas y Hora Pico",
     free: "Contador total de escaneos",
-    supporter: " Tendencias de 90 días, hora pico y CSV",
+    supporter: "Reporte 90 días y CSV",
   },
   {
     feature: "Pasaporte QRBuddy",
-    free: "$0 · Sin cuenta necesaria",
-    supporter: "~$32 USD (A$49) / año · Sin cobro automático",
+    free: "$0 · Sin cuenta",
+    supporter: "~$32/año · Pago único",
   },
 ];
 
@@ -124,25 +116,25 @@ export default function MenusEspanolPage({ data }: PageProps<PageData>) {
       />
 
       <VerticalStudio
+        currentPath="/es/menus"
         lang="es"
         badge="Restaurantes y Cafeterías"
         title="Códigos QR para Menús."
         titleHighlight="Hechos para el Comedor."
         tagline="Genera códigos estáticos eternos o enlaces editables que cambian del desayuno a la cena sin reimprimir acrílicos."
-        subtagline="Pega el enlace del menú abajo: descarga PNG de 3000px o SVG vectorial para imprenta sin crear cuenta."
         defaultStyle="matcha"
         defaultUrl="https://qrbuddy.app/demo/menu?lang=es"
         defaultCaption="VER MENÚ"
         homeUrl="/es"
         homeLabel="← Volver al estudio"
-        featuresTitle="Hecho para Cafeterías, Restaurantes, Bares e Imprentas"
+        featuresTitle="Para Cafeterías, Bares e Imprentas"
         faqTitle="Preguntas Frecuentes sobre Menús QR"
         valueCards={VALUE_CARDS}
-        comparisonTitle="Estudio Gratis y Pasaporte QRBuddy"
-        comparisonSubtitle="Los códigos estáticos y 5 links editables son gratis; el Pasaporte suma 100 links y analíticas de 90 días"
+        comparisonTitle="Estudio Gratis vs. Pasaporte QRBuddy"
+        comparisonSubtitle="QRs estáticos y 5 links editables gratis; el Pasaporte suma 100 links y analíticas"
         comparisonItems={COMPARISON_ITEMS}
         faqItems={FAQ_ITEMS}
-        ctaLabel="Obtener Pasaporte QRBuddy 🛂✨"
+        ctaLabel="Pasaporte QRBuddy →"
       />
     </>
   );

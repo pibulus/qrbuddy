@@ -1,5 +1,7 @@
 import { Head } from "$fresh/runtime.ts";
-import QrPrintGuideIsland from "../../islands/QrPrintGuideIsland.tsx";
+import QrPrintGuideIsland, {
+  PRINT_GUIDE_FAQS,
+} from "../../islands/QrPrintGuideIsland.tsx";
 
 export default function GuidePrintingPage() {
   const canonicalUrl = "https://qrbuddy.app/guide/printing";
@@ -72,39 +74,33 @@ export default function GuidePrintingPage() {
                   },
                 },
                 {
-                  "@type": "FAQPage",
-                  mainEntity: [
+                  "@type": "BreadcrumbList",
+                  itemListElement: [
                     {
-                      "@type": "Question",
-                      name:
-                        "What is the formula for calculating minimum QR code print size?",
-                      acceptedAnswer: {
-                        "@type": "Answer",
-                        text:
-                          "Distance divided by 10 is a starting estimate, not a guaranteed minimum. At 0.5 meters it suggests 5 cm. Use a larger code for dense content or dim light, then test a printed sample with the intended phones.",
-                      },
+                      "@type": "ListItem",
+                      position: 1,
+                      name: "QRBuddy",
+                      item: "https://qrbuddy.app/",
                     },
                     {
-                      "@type": "Question",
-                      name:
-                        "Why do 'free' QR codes stop working after printing?",
-                      acceptedAnswer: {
-                        "@type": "Answer",
-                        text:
-                          "A static QR image has no expiry of its own, but its destination can disappear. Editable QRs depend on a redirect service and its limits or expiry. Check the provider's terms before printing.",
-                      },
-                    },
-                    {
-                      "@type": "Question",
-                      name:
-                        "Should I print QR codes from SVG vector files or PNG?",
-                      acceptedAnswer: {
-                        "@type": "Answer",
-                        text:
-                          "SVG scales without pixelation and is useful for print layouts. PNG also works when it has enough pixels for the final print size. Test the actual printed output before a large run.",
-                      },
+                      "@type": "ListItem",
+                      position: 2,
+                      name: "QR Code Print Size Calculator & Printing Guide",
+                      item: canonicalUrl,
                     },
                   ],
+                },
+                {
+                  "@type": "FAQPage",
+                  inLanguage: "en",
+                  mainEntity: PRINT_GUIDE_FAQS.en.map((item) => ({
+                    "@type": "Question",
+                    name: item.q,
+                    acceptedAnswer: {
+                      "@type": "Answer",
+                      text: item.a,
+                    },
+                  })),
                 },
               ],
             }),

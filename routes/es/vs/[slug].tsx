@@ -60,11 +60,11 @@ export default function CompetitorComparisonEsPage({
       />
 
       <VerticalStudio
+        currentPath={`/es/vs/${entry.slug}`}
         lang="es"
         badge={copy.badge}
         title={copy.title}
         tagline={copy.tagline}
-        subtagline={copy.subtagline}
         defaultStyle={entry.defaultStyle}
         defaultUrl="https://qrbuddy.app/es"
         defaultCaption={copy.defaultCaption}

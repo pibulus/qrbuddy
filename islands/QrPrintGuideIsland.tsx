@@ -2,7 +2,49 @@ import { useSignal } from "@preact/signals";
 import { AboutModal } from "./AboutModal.tsx";
 import { PricingModal } from "./PricingModal.tsx";
 import FooterDock from "./FooterDock.tsx";
+import PageTopBar from "../components/PageTopBar.tsx";
+import { ExploreDirectory } from "./VerticalStudio.tsx";
 import { buildQrSvgString, toSvgDataUrl } from "../utils/qr-vector-svg.ts";
+import { getQRThemeStyleVars } from "../utils/qr-styles.ts";
+
+export interface PrintGuideFaqItem {
+  q: string;
+  a: string;
+}
+
+export const PRINT_GUIDE_FAQS: {
+  en: PrintGuideFaqItem[];
+  es: PrintGuideFaqItem[];
+} = {
+  en: [
+    {
+      q: "What is the formula for calculating minimum QR code print size?",
+      a: "Distance divided by 10 is a starting estimate, not a guaranteed minimum. At 0.5 meters it suggests 5 cm. Use a larger code for dense content or dim light, then test a printed sample with the intended phones.",
+    },
+    {
+      q: "Why do 'free' QR codes stop working after printing?",
+      a: "A static QR image has no expiry of its own, but its destination can disappear. Editable QRs depend on a redirect service and its limits or expiry. Check the provider's terms before printing.",
+    },
+    {
+      q: "Should QR codes be printed from SVG vector files or PNG?",
+      a: "SVG scales without pixelation and is useful for print layouts. PNG also works when it has enough pixels for the final print size. Test the actual printed output before a large run.",
+    },
+  ],
+  es: [
+    {
+      q: "¿Cuál es la fórmula para calcular el tamaño de impresión de un código QR?",
+      a: "Dividir la distancia entre 10 da una estimación inicial, no un mínimo garantizado. A 0.5 metros sugiere 5 cm. Usa un código mayor para contenido denso o poca luz y prueba una muestra impresa con los teléfonos previstos.",
+    },
+    {
+      q: "¿Por qué los códigos QR 'gratuitos' dejan de funcionar después de imprimirlos?",
+      a: "La imagen de un QR estático no vence por sí sola, pero su destino puede desaparecer. Los QR editables dependen del servicio de redirección y de sus límites o vencimiento. Revisa las condiciones antes de imprimir.",
+    },
+    {
+      q: "¿Debo imprimir en archivo vectorial SVG o en PNG?",
+      a: "SVG permite cambiar el tamaño sin pixelación y es útil para diseños impresos. PNG también sirve si tiene suficientes píxeles para el tamaño final. Prueba la impresión antes de una tirada grande.",
+    },
+  ],
+};
 
 interface QrPrintGuideProps {
   isSpanish?: boolean;
@@ -11,7 +53,6 @@ interface QrPrintGuideProps {
 interface ScenarioPreset {
   label: string;
   distanceMeters: number;
-  icon: string;
   context: string;
 }
 
@@ -22,60 +63,51 @@ export default function QrPrintGuideIsland(
   const unit = useSignal<"metric" | "imperial">("metric");
   const selectedPreset = useSignal<string>("poster");
   const locale = isSpanish ? "es" : "en";
+  const faqs = PRINT_GUIDE_FAQS[locale];
 
   const presets: ScenarioPreset[] = isSpanish
     ? [
       {
         label: "Menú de Mesa / Portavasos",
         distanceMeters: 0.5,
-        icon: "📜",
-        context:
-          "Mesas de restaurante, barras de café, tarjetas de presentación",
+        context: "Mesas de restaurante, cafeterías, tarjetas",
       },
       {
         label: "Póster en Pared / Mostrador",
         distanceMeters: 1.2,
-        icon: "🖼️",
-        context: "Entradas de tiendas, pizarrones, displays de mostrador",
+        context: "Entradas de tiendas, pizarrones, mostradores",
       },
       {
         label: "Calcomanía en Vitrina / Puerta",
         distanceMeters: 2.5,
-        icon: "🏬",
-        context:
-          "Vitrinas exteriores, puertas de vidrio, viniles para peatones",
+        context: "Vitrinas exteriores, puertas de vidrio, viniles",
       },
       {
         label: "Lona Exterior / Espectacular",
         distanceMeters: 8.0,
-        icon: "🏢",
-        context: "Vallas publicitarias, muros exteriores, lonas para autos",
+        context: "Vallas publicitarias, muros y lonas grandes",
       },
     ]
     : [
       {
-        label: "Table Menu / Beer Coaster",
+        label: "Table Menu / Coaster",
         distanceMeters: 0.5,
-        icon: "📜",
-        context: "Restaurant tables, coffee bars, business cards",
+        context: "Restaurant tables, coffee bars, cards",
       },
       {
         label: "Wall Poster / Counter Stand",
         distanceMeters: 1.2,
-        icon: "🖼️",
-        context: "Store entrances, bulletin boards, checkout counter stands",
+        context: "Store entrances, notice boards, checkouts",
       },
       {
         label: "Window Vinyl / Storefront",
         distanceMeters: 2.5,
-        icon: "🏬",
-        context: "Exterior street windows, glass doors, pedestrian signage",
+        context: "Street-facing glass doors and pedestrian signage",
       },
       {
         label: "Outdoor Banner / Billboard",
         distanceMeters: 8.0,
-        icon: "🏢",
-        context: "Event backdrops, highway banners, outdoor murals",
+        context: "Event backdrops, transit signs, highway murals",
       },
     ];
 
@@ -102,74 +134,72 @@ export default function QrPrintGuideIsland(
   };
 
   return (
-    <div class="min-h-[100dvh] w-full overflow-x-hidden flex flex-col items-center justify-start px-5 sm:px-6 pb-8 pt-6 sm:pt-10 bg-gradient-to-br from-qr-cream via-qr-sunsetMid to-qr-sunset1 relative text-black font-sans selection:bg-[#fde68a] selection:text-black">
-      {/* Main Content */}
-      <main id="main-content" class="w-full max-w-2xl space-y-8 sm:space-y-10">
-        {/* Top Breadcrumb Pill Bar */}
-        <div class="flex items-center justify-between gap-1.5 sm:gap-2">
-          <a
-            href={isSpanish ? "/es" : "/"}
-            class="inline-flex items-center gap-1 px-2.5 sm:px-3 min-h-[36px] bg-white border-2 border-black rounded-full text-xs font-black shadow-chunky hover:-translate-y-0.5 transition-transform shrink-0"
-          >
-            <span class="sm:hidden">
-              {isSpanish ? "← Inicio" : "← Home"}
-            </span>
-            <span class="hidden sm:inline">
-              {isSpanish ? "← Volver al inicio" : "← Back to QRBuddy Home"}
-            </span>
-          </a>
-          <span class="inline-flex items-center gap-1 px-2.5 sm:px-3 min-h-[36px] bg-black text-white rounded-full text-[11px] sm:text-xs font-black tracking-wide uppercase truncate">
-            {isSpanish ? "Guía de Impresión QR" : "QR Print Guide"}
-          </span>
-        </div>
+    <div
+      style={getQRThemeStyleVars("matcha")}
+      class="min-h-[100dvh] w-full overflow-x-hidden flex flex-col items-center justify-start px-5 sm:px-6 pb-4 pt-5 sm:pt-10 bg-gradient-to-br from-qr-cream via-qr-sunsetMid to-qr-sunset1 relative text-[#1e1714] font-sans selection:bg-[#fde68a] selection:text-[#1e1714]"
+    >
+      <a
+        href="#main-content"
+        class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-[#1e1714] focus:text-[#fffef7] focus:rounded"
+      >
+        {isSpanish ? "Saltar al contenido principal" : "Skip to main content"}
+      </a>
+
+      <main
+        id="main-content"
+        class="w-full max-w-[600px] space-y-7 sm:space-y-9"
+      >
+        <PageTopBar lang={locale} />
 
         {/* Header Hero */}
-        <header class="text-center space-y-2 px-2 animate-fade-in">
-          <div class="inline-block bg-[#fbf1e4] border-2 border-black px-4 py-1 rounded-full text-xs font-black uppercase tracking-wider shadow-chunky">
-            {isSpanish
-              ? "📐 Guía de Impresión QR 2026"
-              : "📐 QR Print Guide & Field Manual"}
+        <header class="text-center space-y-2.5 px-1 animate-fade-in">
+          <div class="flex justify-center">
+            <span class="qr-section-eyebrow">
+              <span class="qr-section-pip" aria-hidden="true" />
+              <span>
+                {isSpanish
+                  ? "Manual de Campo e Imprenta"
+                  : "Pre-Press & Print Field Manual"}
+              </span>
+            </span>
           </div>
-          <h1 class="text-3xl sm:text-5xl font-black text-black tracking-tight leading-tight">
+          <h1 class="text-3xl sm:text-5xl font-black text-[#1e1714] tracking-tight leading-[1.12] text-balance">
             {isSpanish
-              ? "Cómo Imprimir Códigos QR y Elegir Enlaces que Sigan Funcionando"
-              : "How to Print QR Codes and Keep Their Links Working"}
+              ? "Cómo Imprimir Códigos QR y Mantenerlos Activos"
+              : "How to Print QR Codes That Actually Scan"}
           </h1>
-          <p class="text-base sm:text-lg font-bold text-[#4a3f39] max-w-xl mx-auto leading-relaxed">
+          <p class="text-base sm:text-lg font-bold text-[#343331] max-w-[48ch] mx-auto leading-relaxed text-balance">
             {isSpanish
-              ? "Usa la calculadora de tamaño y revisa el destino, los límites y la caducidad antes de imprimir en vinil, papel o menús."
-              : "Use the size calculator, then check the destination, limits, and expiry before printing on vinyl, paper, or menus."}
+              ? "Calcula el tamaño mínimo según la distancia y revisa el destino antes de mandar a imprenta."
+              : "Size every print by viewing distance and verify contrast, vector format, and link permanence before press."}
           </p>
         </header>
 
         {/* INTERACTIVE CALCULATOR CARD */}
-        <section class="bg-white border-4 border-black rounded-3xl p-6 sm:p-8 shadow-chunky space-y-6">
-          <div class="flex items-center justify-between border-b-2 border-black pb-4 flex-wrap gap-2">
-            <div>
-              <h2 class="text-xl sm:text-2xl font-black flex items-center gap-2">
-                <span>📐</span>
-                <span>
-                  {isSpanish
-                    ? "Calculadora Óptica de Tamaño de Impresión"
-                    : "Interactive Optical QR Print Calculator"}
-                </span>
-              </h2>
-              <p class="text-xs text-[#574c44] font-medium">
+        <section class="bg-[#fffef7] border-3 border-[#1e1714] rounded-3xl p-5 sm:p-6 shadow-chunky space-y-5">
+          <div class="flex items-start justify-between border-b-2 border-[#1e1714] pb-4 flex-wrap gap-3">
+            <div class="space-y-0.5">
+              <h2 class="text-xl sm:text-2xl font-black text-[#1e1714] text-balance">
                 {isSpanish
-                  ? "Calcula el tamaño mínimo y recomendado según la distancia del usuario."
-                  : "Calculate minimum and recommended dimensions based on real scanning distance."}
+                  ? "Calculadora de Tamaño Óptico"
+                  : "Optical Print Size Calculator"}
+              </h2>
+              <p class="text-xs font-medium text-[#57524b]">
+                {isSpanish
+                  ? "Tamaño mínimo y recomendado según la distancia de escaneo."
+                  : "Minimum and safe widths based on real scanning distance."}
               </p>
             </div>
 
             {/* Unit Switcher */}
-            <div class="flex border-2 border-black rounded-xl overflow-hidden shadow-chunky">
+            <div class="flex border-2 border-[#1e1714] rounded-xl overflow-hidden shadow-[0_2px_0_#1e1714] shrink-0">
               <button
                 type="button"
                 onClick={() => (unit.value = "metric")}
-                class={`px-3 py-1 text-xs font-black transition-colors ${
+                class={`px-3 min-h-[36px] text-xs font-black transition-colors ${
                   unit.value === "metric"
-                    ? "bg-black text-white"
-                    : "bg-white text-black hover:bg-[#fbf1e4]"
+                    ? "bg-[#1e1714] text-[#fffef7]"
+                    : "bg-[#fffef7] text-[#1e1714] hover:bg-[#fbf1e4]"
                 }`}
               >
                 {isSpanish ? "Métrico (cm)" : "Metric (cm)"}
@@ -177,10 +207,10 @@ export default function QrPrintGuideIsland(
               <button
                 type="button"
                 onClick={() => (unit.value = "imperial")}
-                class={`px-3 py-1 text-xs font-black transition-colors ${
+                class={`px-3 min-h-[36px] text-xs font-black transition-colors ${
                   unit.value === "imperial"
-                    ? "bg-black text-white"
-                    : "bg-white text-black hover:bg-[#fbf1e4]"
+                    ? "bg-[#1e1714] text-[#fffef7]"
+                    : "bg-[#fffef7] text-[#1e1714] hover:bg-[#fbf1e4]"
                 }`}
               >
                 {isSpanish ? "Pulgadas (in)" : "Inches (in)"}
@@ -190,10 +220,8 @@ export default function QrPrintGuideIsland(
 
           {/* Preset Buttons */}
           <div class="space-y-2">
-            <label class="text-xs font-black uppercase text-[#6e6058] tracking-wider">
-              {isSpanish
-                ? "Elige un Escenario Común:"
-                : "Choose a Common Scenario:"}
+            <label class="text-xs font-black uppercase text-[#57524b] tracking-wider">
+              {isSpanish ? "Escenario común" : "Common scenario"}
             </label>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {presets.map((p, idx) => {
@@ -204,25 +232,22 @@ export default function QrPrintGuideIsland(
                     key={key}
                     type="button"
                     onClick={() => applyPreset(p, key)}
-                    class={`text-left p-3.5 rounded-2xl border-2 border-black transition-all flex items-start gap-3 shadow-chunky ${
+                    class={`text-left p-3.5 rounded-2xl border-2 border-[#1e1714] transition-all space-y-1 shadow-[0_2px_0_#1e1714] ${
                       isSelected
-                        ? "bg-amber-200 ring-2 ring-black transform -translate-y-0.5"
-                        : "bg-white hover:bg-amber-50"
+                        ? "bg-[#f8de7e] -translate-y-px"
+                        : "bg-[#fbf1e4] hover:bg-[#fffef7]"
                     }`}
                   >
-                    <span class="text-2xl shrink-0">{p.icon}</span>
-                    <div>
-                      <div class="font-black text-sm text-black">{p.label}</div>
-                      <div class="text-[11px] text-[#574c44] leading-snug">
-                        {p.context}
-                      </div>
-                      <div class="text-[10px] font-bold text-[#6e6058] mt-1">
-                        {isSpanish
-                          ? `Distancia: ${p.distanceMeters}m`
-                          : `Distance: ${p.distanceMeters}m (${
-                            (p.distanceMeters * 3.28).toFixed(1)
-                          } ft)`}
-                      </div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-black text-sm text-[#1e1714]">
+                        {p.label}
+                      </span>
+                      <span class="font-mono text-[11px] font-black text-[#4a3f39] shrink-0">
+                        {p.distanceMeters}m
+                      </span>
+                    </div>
+                    <div class="text-xs text-[#4a3f39] leading-snug">
+                      {p.context}
                     </div>
                   </button>
                 );
@@ -231,15 +256,13 @@ export default function QrPrintGuideIsland(
           </div>
 
           {/* Custom Distance Slider */}
-          <div class="bg-qr-cream border-2 border-black rounded-2xl p-4 space-y-2">
-            <div class="flex justify-between items-center text-sm font-black">
+          <div class="bg-[#fbf1e4] border-2 border-[#1e1714] rounded-2xl p-4 space-y-2">
+            <div class="flex flex-wrap justify-between items-center gap-2 text-sm font-black">
               <span>
-                {isSpanish
-                  ? "Ajustar Distancia Manual:"
-                  : "Custom Scanning Distance:"}
+                {isSpanish ? "Distancia manual:" : "Scanning distance:"}
               </span>
-              <span class="bg-amber-200 border-2 border-black px-2.5 py-0.5 rounded-lg text-black font-black">
-                {distance.value} {isSpanish ? "metros" : "meters"}{" "}
+              <span class="bg-[#f8de7e] border-2 border-[#1e1714] px-2.5 py-0.5 rounded-lg text-[#1e1714] font-black text-xs sm:text-sm">
+                {distance.value} {isSpanish ? "metros" : "m"}{" "}
                 ({(distance.value * 3.28).toFixed(1)} ft)
               </span>
             </div>
@@ -249,82 +272,82 @@ export default function QrPrintGuideIsland(
               max="15.0"
               step="0.1"
               value={distance.value}
+              aria-label={isSpanish
+                ? "Ajustar distancia de escaneo en metros"
+                : "Adjust scanning distance in meters"}
               onInput={(e) => {
                 selectedPreset.value = "custom";
                 distance.value = parseFloat(
                   (e.target as HTMLInputElement).value,
                 );
               }}
-              class="w-full accent-black cursor-pointer"
+              class="w-full accent-[#1e1714] cursor-pointer"
             />
-            <div class="flex justify-between text-[10px] font-bold text-[#6e6058]">
+            <div class="flex justify-between text-[11px] font-bold text-[#57524b]">
               <span>
-                {isSpanish ? "0.2m (Mano a Mano)" : "0.2m (Close-up)"}
+                {isSpanish ? "0.2m (Cerca)" : "0.2m (Hand-held)"}
               </span>
-              <span>{isSpanish ? "2.5m (Vitrina)" : "2.5m (Storefront)"}</span>
+              <span>{isSpanish ? "2.5m (Vitrina)" : "2.5m (Window)"}</span>
               <span>
-                {isSpanish ? "15.0m (Espectacular)" : "15.0m (Billboard)"}
+                {isSpanish ? "15m (Lona)" : "15m (Billboard)"}
               </span>
             </div>
           </div>
 
           {/* Results Display */}
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-            <div class="bg-emerald-50 border-3 border-black rounded-2xl p-4 shadow-chunky text-center space-y-1">
-              <div class="text-xs font-black uppercase text-[#574c44]">
-                {isSpanish ? "Tamaño Mínimo Absoluto" : "Absolute Minimum Size"}
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            <div class="bg-[#fbf1e4] border-2 border-[#1e1714] rounded-2xl p-3.5 text-center space-y-1">
+              <div class="text-[11px] font-black uppercase text-[#4a3f39]">
+                {isSpanish ? "Mínimo Absoluto" : "Minimum Size"}
               </div>
-              <div class="text-2xl sm:text-3xl font-black text-black">
+              <div class="text-2xl font-black text-[#1e1714]">
                 {unit.value === "metric"
                   ? `${minWidthCm} cm`
                   : `${minWidthInches}″`}
               </div>
-              <div class="text-[11px] text-[#574c44] font-medium">
+              <div class="text-[11px] text-[#57524b] font-medium">
                 {isSpanish
-                  ? "Regla práctica 10:1 (distancia ÷ 10)"
-                  : "Practical 10:1 guide (distance ÷ 10)"}
+                  ? "Regla 10:1 (distancia ÷ 10)"
+                  : "10:1 baseline (dist ÷ 10)"}
               </div>
             </div>
 
-            <div class="bg-[#FFF9E6] border-3 border-black rounded-2xl p-4 shadow-chunky text-center space-y-1 ring-2 ring-black">
-              <div class="text-xs font-black uppercase text-amber-900 flex items-center justify-center gap-1">
-                <span>⭐</span>
-                <span>
-                  {isSpanish ? "Tamaño Recomendado" : "Recommended Safe Size"}
-                </span>
+            <div class="bg-[#fdf3c7] border-2 border-[#1e1714] rounded-2xl p-3.5 shadow-[0_2px_0_#1e1714] text-center space-y-1">
+              <div class="text-[11px] font-black uppercase text-[#1e1714]">
+                {isSpanish ? "Tamaño Seguro" : "Recommended Safe"}
               </div>
-              <div class="text-2xl sm:text-3xl font-black text-black">
+              <div class="text-2xl font-black text-[#1e1714]">
                 {unit.value === "metric"
                   ? `${safeWidthCm} cm`
                   : `${safeWidthInches}″`}
               </div>
-              <div class="text-[11px] text-[#4a3f39] font-medium">
+              <div class="text-[11px] text-[#4a3f39] font-semibold">
                 {isSpanish
-                  ? "Ideal para URLs largas y poca luz"
-                  : "Fastest scan under dim lighting"}
+                  ? "Para URLs largas y poca luz"
+                  : "Dim bars & dense links"}
               </div>
             </div>
 
-            <div class="bg-amber-50 border-3 border-black rounded-2xl p-4 shadow-chunky text-center space-y-1">
-              <div class="text-xs font-black uppercase text-[#1e1714]">
-                {isSpanish ? "Zona Silenciosa (Margen)" : "Quiet Zone Margin"}
+            <div class="bg-[#fbf1e4] border-2 border-[#1e1714] rounded-2xl p-3.5 text-center space-y-1">
+              <div class="text-[11px] font-black uppercase text-[#4a3f39]">
+                {isSpanish ? "Zona Silenciosa" : "Quiet Margin"}
               </div>
-              <div class="text-2xl sm:text-3xl font-black text-black">
+              <div class="text-2xl font-black text-[#1e1714]">
                 {unit.value === "metric"
                   ? `≥ ${quietZoneMm} mm`
                   : `≥ ${(parseFloat(quietZoneMm) / 25.4).toFixed(2)}″`}
               </div>
-              <div class="text-[11px] text-[#574c44] font-medium">
+              <div class="text-[11px] text-[#57524b] font-medium">
                 {isSpanish
-                  ? "Margen blanco indispensable"
-                  : "4-module clean border required"}
+                  ? "Margen limpio de 4 módulos"
+                  : "Clean 4-module border"}
               </div>
             </div>
           </div>
 
           {/* Live Scannable Print Proof Specimen */}
-          <div class="bg-[#fbf1e4] border-3 border-[#1e1714] rounded-2xl p-4 sm:p-5 shadow-chunky flex flex-col sm:flex-row items-center gap-5">
-            <div class="relative shrink-0 bg-[#fffef7] border-2 border-dashed border-[#1e1714]/50 rounded-2xl p-3 flex flex-col items-center">
+          <div class="bg-[#fbf1e4] border-2 border-[#1e1714] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-5">
+            <div class="relative shrink-0 bg-[#fffef7] border-2 border-dashed border-[#1e1714]/45 rounded-2xl p-3 flex flex-col items-center">
               <img
                 src={specimenSvgDataUrl}
                 alt={isSpanish
@@ -332,7 +355,7 @@ export default function QrPrintGuideIsland(
                   : "Print-ready vector QR code specimen"}
                 width={156}
                 height={180}
-                class="w-36 sm:w-40 h-auto rounded-xl shadow-[3px_3px_0_#1e1714]"
+                class="w-36 sm:w-40 h-auto rounded-xl shadow-[2px_2px_0_#1e1714]"
               />
               <span class="mt-2 px-2.5 py-0.5 rounded-full bg-[#9ef0c8] border border-[#1e1714] font-mono text-[11px] font-black text-[#1e1714] whitespace-nowrap">
                 {unit.value === "metric"
@@ -342,325 +365,269 @@ export default function QrPrintGuideIsland(
             </div>
 
             <div class="space-y-2 text-center sm:text-left flex-1">
-              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#fffef7] border border-[#1e1714] text-[11px] font-black uppercase tracking-wider text-[#1e1714]">
-                <span>🔍</span>
-                <span>
-                  {isSpanish
-                    ? "Muestra Real Escaneable (SVG 1.1)"
-                    : "Live Scannable Print Specimen (SVG 1.1)"}
+              <div class="flex justify-center sm:justify-start">
+                <span class="qr-section-eyebrow">
+                  <span class="qr-section-pip" aria-hidden="true" />
+                  <span>
+                    {isSpanish
+                      ? "Muestra Vectorial Escaneable"
+                      : "Live Vector Specimen"}
+                  </span>
                 </span>
               </div>
-              <h3 class="text-base sm:text-lg font-black text-[#1e1714] leading-snug">
+              <h3 class="text-base sm:text-lg font-black text-[#1e1714] leading-snug text-balance">
                 {isSpanish
-                  ? `Para escanear a ${distance.value}m, imprime al menos a ${
+                  ? `A ${distance.value}m, imprime a ${
                     unit.value === "metric"
                       ? `${safeWidthCm} cm`
                       : `${safeWidthInches}″`
-                  } de ancho con ≥ ${quietZoneMm} mm de margen limpio.`
-                  : `At ${distance.value}m viewing distance, print at ${
+                  } con ≥ ${quietZoneMm} mm de margen.`
+                  : `At ${distance.value}m distance, print at ${
                     unit.value === "metric"
                       ? `${safeWidthCm} cm`
                       : `${safeWidthInches}″`
-                  } wide with a ≥ ${quietZoneMm} mm quiet zone.`}
+                  } with ≥ ${quietZoneMm} mm margin.`}
               </h3>
-              <p class="text-xs font-bold text-[#57524b] leading-relaxed">
+              <p class="text-xs font-medium text-[#4a3f39] leading-relaxed">
                 {isSpanish
-                  ? "Escanea este código con la cámara del teléfono o abre la página de ejemplo para ver el menú interactivo y el reverso con estadísticas de escaneo."
-                  : "Point a phone camera at this specimen or open the live example to see the interactive bistro menu and its live Field Report stats."}
+                  ? "Escanea la muestra con la cámara o abre el demo del menú para probar la página real y sus estadísticas."
+                  : "Point a phone camera at this specimen or open the live menu demo to inspect both sides."}
               </p>
               <div class="pt-1 flex flex-wrap items-center justify-center sm:justify-start gap-2">
                 <a
                   href={isSpanish ? "/demo/menu?lang=es" : "/demo/menu"}
-                  class="inline-flex items-center gap-1.5 px-3.5 min-h-[36px] rounded-full border-2 border-[#1e1714] bg-[#f8de7e] text-xs font-black text-[#1e1714] shadow-[2px_2px_0_#1e1714] hover:-translate-y-0.5 transition-transform"
+                  class="inline-flex items-center gap-1.5 px-3.5 min-h-[40px] rounded-full border-2 border-[#1e1714] bg-[#f8de7e] text-xs font-black text-[#1e1714] shadow-[0_2px_0_#1e1714] hover:-translate-y-px transition-transform"
                 >
-                  <span>
-                    {isSpanish
-                      ? "↗ Ver a dónde lleva este QR"
-                      : "↗ See where this QR leads"}
-                  </span>
+                  {isSpanish ? "Ver menú demo ↗" : "Open menu demo ↗"}
                 </a>
                 <a
                   href={isSpanish ? "/es/menus" : "/for/menus"}
-                  class="inline-flex items-center gap-1.5 px-3.5 min-h-[36px] rounded-full border-2 border-[#1e1714] bg-[#fffef7] text-xs font-black text-[#1e1714] hover:bg-[#fbf1e4] transition-colors"
+                  class="inline-flex items-center gap-1.5 px-3.5 min-h-[40px] rounded-full border-2 border-[#1e1714] bg-[#fffef7] text-xs font-black text-[#1e1714] hover:bg-[#fffef7]/80 transition-colors"
                 >
-                  <span>
-                    {isSpanish ? "Crear QR para menú →" : "Create a menu QR →"}
-                  </span>
+                  {isSpanish ? "Crear QR de menú →" : "Create menu QR →"}
                 </a>
               </div>
             </div>
           </div>
         </section>
 
-        {/* SECTION 2: STATIC CODES AND HOSTED REDIRECTS */}
-        <section class="bg-[#FFF4E8] border-4 border-black rounded-3xl p-6 sm:p-8 shadow-chunky space-y-6">
-          <div class="space-y-2">
-            <div class="inline-block bg-amber-100 text-amber-900 border-2 border-black px-3 py-0.5 rounded-full text-xs font-black uppercase">
+        {/* SECTION 2: STATIC VS REDIRECT NOTE */}
+        <section class="bg-[#fbf1e4] border-3 border-[#1e1714] rounded-3xl p-5 sm:p-6 shadow-chunky space-y-4">
+          <div class="space-y-1.5">
+            <span class="qr-section-eyebrow">
+              <span class="qr-section-pip" aria-hidden="true" />
+              <span>
+                {isSpanish
+                  ? "Estáticos vs. Redirecciones"
+                  : "Static vs. Redirects"}
+              </span>
+            </span>
+            <h2 class="text-xl sm:text-2xl font-black text-[#1e1714] tracking-tight text-balance">
               {isSpanish
-                ? "Códigos estáticos y redirecciones alojadas"
-                : "Static codes and hosted redirects"}
-            </div>
-            <h2 class="text-2xl sm:text-3xl font-black text-[#1e1714] tracking-tight">
-              {isSpanish
-                ? "Por Qué un Código QR Impreso Puede Dejar de Funcionar"
-                : "Why a Printed QR Code Can Stop Scanning"}
+                ? "Por Qué un QR Impreso Deja de Funcionar"
+                : "Why a Printed QR Can Stop Working"}
             </h2>
+            <p class="text-xs sm:text-sm font-medium text-[#4a3f39] leading-relaxed">
+              {isSpanish
+                ? "Un QR estático graba el destino directo en los cuadritos y nunca depende de un servidor intermedio. Un QR editable sí pasa por un servicio de redirección."
+                : "A static QR encodes its destination directly into the squares and never relies on a redirect server. An editable QR routes through whoever hosts that short link."}
+            </p>
           </div>
 
-          <div class="prose max-w-none text-sm sm:text-base text-[#4a3f39] leading-relaxed space-y-4">
-            <p>
-              {isSpanish
-                ? "Un QR estático contiene el destino directamente, así que no depende de una redirección de QRBuddy. Aun así, el sitio de destino puede cambiar o dejar de estar disponible. Un QR editable sí depende del servicio de redirección que lo mantiene."
-                : "A static QR contains its destination directly, so it does not depend on a QRBuddy redirect. The destination site can still change or go offline. An editable QR depends on the redirect service that hosts it."}
-            </p>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-              <div class="bg-amber-50 border-2 border-[#1e1714] rounded-2xl p-4 space-y-2">
-                <div class="font-black text-[#1e1714] flex items-center gap-1.5 text-sm">
-                  <span>🔍</span>
-                  <span>
-                    {isSpanish
-                      ? "Revisa el servicio de redirección"
-                      : "Check the Redirect Service"}
-                  </span>
-                </div>
-                <ul class="text-xs text-[#4a3f39] space-y-1.5 list-disc list-inside">
-                  <li>
-                    {isSpanish
-                      ? "El QR contiene una URL del proveedor que redirige al destino."
-                      : "The QR contains a provider URL that redirects to the target destination."}
-                  </li>
-                  <li>
-                    {isSpanish
-                      ? "El proveedor controla si esa redirección sigue activa."
-                      : "The provider controls whether that redirect stays active."}
-                  </li>
-                  <li>
-                    {isSpanish
-                      ? "Revisa los límites, la caducidad y el precio de renovación."
-                      : "Check usage limits, expiry, and renewal pricing."}
-                  </li>
-                  <li>
-                    {isSpanish
-                      ? "Lee qué datos de visitas recopila el servicio."
-                      : "Read what visit data the service collects."}
-                  </li>
-                </ul>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="bg-[#fffef7] border-2 border-[#1e1714] rounded-2xl p-4 space-y-1.5">
+              <div class="font-black text-sm text-[#1e1714]">
+                {isSpanish ? "Antes de imprimir" : "Check Before Printing"}
               </div>
+              <ul class="text-xs text-[#4a3f39] space-y-1 list-disc list-inside">
+                <li>
+                  {isSpanish
+                    ? "Si escanea a un link corto ajeno, revisa vigencia y límites."
+                    : "Scan the proof first to confirm if it goes direct or via a shortener."}
+                </li>
+                <li>
+                  {isSpanish
+                    ? "Para enlaces fijos (Wi-Fi, carta estable), usa siempre estático."
+                    : "Use Static QRs for permanent URLs, Wi-Fi cards, and vCards."}
+                </li>
+              </ul>
+            </div>
 
-              <div class="bg-emerald-50 border-2 border-[#1e1714] rounded-2xl p-4 space-y-2">
-                <div class="font-black text-emerald-950 flex items-center gap-1.5 text-sm">
-                  <span>✅</span>
-                  <span>
-                    {isSpanish ? "Opciones de QRBuddy" : "QRBuddy Options"}
-                  </span>
-                </div>
-                <ul class="text-xs text-[#4a3f39] space-y-1.5 list-disc list-inside">
-                  <li>
-                    {isSpanish
-                      ? "Los QR estáticos se generan en el navegador y codifican el destino; generarlos no requiere un Pasaporte QRBuddy."
-                      : "Static QRs generate directly in the browser and encode the destination; making them does not require a QRBuddy Passport."}
-                  </li>
-                  <li>
-                    {isSpanish
-                      ? "La imagen del QR estático no caduca, pero el sitio enlazado puede cambiar o dejar de funcionar."
-                      : "The static QR image does not expire, but its linked site can change or stop working."}
-                  </li>
-                  <li>
-                    {isSpanish
-                      ? "Los QR editables están disponibles gratis dentro de límites de uso, escaneos y caducidad."
-                      : "Editable QRs are available free within usage, scan, and expiry limits."}
-                  </li>
-                  <li>
-                    {isSpanish
-                      ? "El Pasaporte QRBuddy de ~$32 USD (A$49) dura 365 días y amplía algunos límites; no se renueva automáticamente."
-                      : "The ~$32 USD (A$49) QRBuddy Passport lasts 365 days and raises selected limits; it does not renew automatically."}
-                  </li>
-                </ul>
+            <div class="bg-[#fffef7] border-2 border-[#1e1714] rounded-2xl p-4 space-y-1.5">
+              <div class="font-black text-sm text-[#1e1714]">
+                {isSpanish ? "En QRBuddy" : "How QRBuddy Handles Both"}
               </div>
+              <ul class="text-xs text-[#4a3f39] space-y-1 list-disc list-inside">
+                <li>
+                  {isSpanish
+                    ? "Estáticos locales gratis y sin caducidad; 5 editables incluidos."
+                    : "Unlimited free Static QRs locally + 5 permanent free editable links."}
+                </li>
+                <li>
+                  {isSpanish
+                    ? "Pasaporte (~$32 USD/año): 100 editables, 500 MB y sin cobro automático."
+                    : "Optional ~$32/yr Passport expands to 100 links with zero auto-renew."}
+                </li>
+              </ul>
             </div>
           </div>
         </section>
 
         {/* SECTION 3: 5 GOLDEN RULES OF QR PRINTING */}
-        <section class="bg-[#fffef7] border-4 border-[#1e1714] rounded-3xl p-6 sm:p-8 shadow-chunky space-y-6">
-          <h2 class="text-2xl sm:text-3xl font-black text-[#1e1714] tracking-tight flex items-center gap-2">
-            <span>✨</span>
-            <span>
-              {isSpanish
-                ? "Las 5 Reglas de Oro para Imprimir Códigos QR"
-                : "The 5 Golden Rules of Flawless QR Printing"}
-            </span>
+        <section class="bg-[#fffef7] border-3 border-[#1e1714] rounded-3xl p-5 sm:p-6 shadow-chunky space-y-4">
+          <h2 class="text-xl sm:text-2xl font-black text-[#1e1714] tracking-tight text-balance">
+            {isSpanish
+              ? "Las 5 Reglas de Oro para Imprenta"
+              : "The 5 Rules of Clean QR Printing"}
           </h2>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="border-2 border-[#1e1714] rounded-2xl p-4 bg-amber-50/60 space-y-1.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="border-2 border-[#1e1714] rounded-2xl p-4 bg-[#fbf1e4] space-y-1.5">
               <div class="font-black text-sm text-[#1e1714] flex items-center gap-2">
-                <span class="bg-[#1e1714] text-[#fffef7] w-5 h-5 rounded-full flex items-center justify-center text-xs">
+                <span class="bg-[#1e1714] text-[#fffef7] w-5 h-5 rounded-full flex items-center justify-center text-xs shrink-0">
                   1
                 </span>
                 <span>
                   {isSpanish
-                    ? "Contraste Alto (Fondo Claro)"
-                    : "High Contrast (Dark on Light)"}
+                    ? "Tinta Oscura en Fondo Claro"
+                    : "Dark Ink on Light Paper"}
                 </span>
               </div>
               <p class="text-xs text-[#4a3f39] leading-relaxed">
                 {isSpanish
-                  ? "Las cámaras de smartphone buscan patrones oscuros sobre fondo claro. Evita códigos amarillos sobre papel blanco o códigos negros sobre fondos oscuros."
-                  : "Phone camera sensors look for dark modules on light backgrounds. Avoid pale pastel dots on white paper, or black dots on dark wood."}
+                  ? "Evita códigos claros sobre papel blanco o negros sobre madera oscura."
+                  : "Phone cameras need crisp luminance contrast. Avoid pale ink on white or dark-on-dark wood."}
               </p>
             </div>
 
-            <div class="border-2 border-[#1e1714] rounded-2xl p-4 bg-amber-50/60 space-y-1.5">
+            <div class="border-2 border-[#1e1714] rounded-2xl p-4 bg-[#fbf1e4] space-y-1.5">
               <div class="font-black text-sm text-[#1e1714] flex items-center gap-2">
-                <span class="bg-[#1e1714] text-[#fffef7] w-5 h-5 rounded-full flex items-center justify-center text-xs">
+                <span class="bg-[#1e1714] text-[#fffef7] w-5 h-5 rounded-full flex items-center justify-center text-xs shrink-0">
                   2
                 </span>
                 <span>
                   {isSpanish
                     ? "Respeta la Zona Silenciosa"
-                    : "Respect the Quiet Zone (Margin)"}
+                    : "Keep a 4-Module Quiet Margin"}
                 </span>
               </div>
               <p class="text-xs text-[#4a3f39] leading-relaxed">
                 {isSpanish
-                  ? "Deja un margen vacío de al menos 4 módulos alrededor del código. Si el diseño gráfico corta el margen al ras, los lectores no detectarán las esquinas."
-                  : "Always keep a clean empty margin around the QR code equal to at least 4 module dots. Cropping too tight prevents corner alignment detection."}
+                  ? "Deja un margen limpio de al menos 4 módulos alrededor; sin él fallan las esquinas."
+                  : "Leave a clean empty border equal to 4 dots around every side so corner targets lock fast."}
               </p>
             </div>
 
-            <div class="border-2 border-[#1e1714] rounded-2xl p-4 bg-amber-50/60 space-y-1.5">
+            <div class="border-2 border-[#1e1714] rounded-2xl p-4 bg-[#fbf1e4] space-y-1.5">
               <div class="font-black text-sm text-[#1e1714] flex items-center gap-2">
-                <span class="bg-[#1e1714] text-[#fffef7] w-5 h-5 rounded-full flex items-center justify-center text-xs">
+                <span class="bg-[#1e1714] text-[#fffef7] w-5 h-5 rounded-full flex items-center justify-center text-xs shrink-0">
                   3
                 </span>
                 <span>
                   {isSpanish
-                    ? "Exporta en SVG para imprimir"
-                    : "Export SVG for Print"}
+                    ? "Exporta en SVG para Imprimir"
+                    : "Export Vector SVG for Press"}
                 </span>
               </div>
               <p class="text-xs text-[#4a3f39] leading-relaxed">
                 {isSpanish
-                  ? "El PNG es una imagen rasterizada y puede verse borroso si se amplía mucho. El SVG se escala sin perder nitidez; QRBuddy exporta ambos formatos."
-                  : "PNG is a raster image and can look blurry when enlarged a lot. SVG scales cleanly; QRBuddy exports both formats."}
+                  ? "SVG escala sin pixelación en carteles o folletos; usa PNG de 3000px cuando pidan mapa de bits."
+                  : "SVG scales cleanly from coasters to banners without blur; use 3000px PNG for raster layouts."}
               </p>
             </div>
 
-            <div class="border-2 border-[#1e1714] rounded-2xl p-4 bg-amber-50/60 space-y-1.5">
+            <div class="border-2 border-[#1e1714] rounded-2xl p-4 bg-[#fbf1e4] space-y-1.5">
               <div class="font-black text-sm text-[#1e1714] flex items-center gap-2">
-                <span class="bg-[#1e1714] text-[#fffef7] w-5 h-5 rounded-full flex items-center justify-center text-xs">
+                <span class="bg-[#1e1714] text-[#fffef7] w-5 h-5 rounded-full flex items-center justify-center text-xs shrink-0">
                   4
                 </span>
                 <span>
                   {isSpanish
-                    ? "Corrección de errores del QRBuddy"
-                    : "QRBuddy's Error Correction"}
+                    ? "Cuida el Margen del Logo"
+                    : "Leave Room Around Logos"}
                 </span>
               </div>
               <p class="text-xs text-[#4a3f39] leading-relaxed">
                 {isSpanish
-                  ? "QRBuddy usa nivel Q por defecto y H con un logotipo. La corrección ayuda, pero no garantiza que un QR con poco contraste o muy cubierto se pueda leer; prueba la impresión."
-                  : "QRBuddy uses level Q by default and H with a logo. Error correction helps, but cannot guarantee that a low-contrast or heavily covered QR will scan; test the print."}
+                  ? "QRBuddy usa corrección nivel Q (y H con logotipo), pero un logo gigante reduce el margen."
+                  : "QRBuddy raises Reed-Solomon recovery to Level H with a center logo, so small emblems stay reliable."}
               </p>
             </div>
           </div>
 
           <div class="border-2 border-[#1e1714] rounded-2xl p-4 bg-[#fbf1e4] space-y-1.5">
             <div class="font-black text-sm text-[#1e1714] flex items-center gap-2">
-              <span class="bg-[#1e1714] text-[#fffef7] w-5 h-5 rounded-full flex items-center justify-center text-xs">
+              <span class="bg-[#1e1714] text-[#fffef7] w-5 h-5 rounded-full flex items-center justify-center text-xs shrink-0">
                 5
               </span>
               <span>
                 {isSpanish
-                  ? "Prueba de Impresión Física en Vivo"
-                  : "The Physical Live-Test Rule"}
+                  ? "Prueba Física en Papel Real"
+                  : "Run a Live Paper Proof First"}
               </span>
             </div>
             <p class="text-xs text-[#4a3f39] leading-relaxed">
               {isSpanish
-                ? "Antes de encargar 10,000 folletos, imprime una hoja de prueba en papel normal y escanéala con un iPhone y un Android bajo poca luz a la distancia real prevista."
-                : "Before ordering 10,000 offset copies, print a single proof sheet on standard office paper. Test it with both an iPhone and an Android under dim evening lighting from the actual expected distance."}
+                ? "Antes de encargar 10,000 copias, imprime una prueba en tamaño final y escanéala con iPhone y Android a la distancia prevista."
+                : "Before ordering 10,000 copies, print one proof at 100% scale and test with both iPhone and Android under real room light."}
             </p>
           </div>
         </section>
 
         {/* PRINT FAQ (matches structured FAQPage JSON-LD) */}
-        <section class="bg-[#fffef7] border-4 border-[#1e1714] rounded-3xl p-6 sm:p-8 shadow-chunky space-y-4">
-          <h3 class="text-xl sm:text-2xl font-black text-[#1e1714]">
+        <section class="bg-[#fffef7] border-3 border-[#1e1714] rounded-2xl p-5 sm:p-6 shadow-chunky space-y-3.5">
+          <h2 class="text-lg sm:text-xl font-black text-[#1e1714] text-balance">
             {isSpanish ? "Preguntas Frecuentes de Impresión" : "Printing FAQ"}
-          </h3>
-          <div class="space-y-2.5">
-            {(isSpanish
-              ? [
-                {
-                  q: "¿Cuál es la fórmula para calcular el tamaño de impresión de un código QR?",
-                  a: "Dividir la distancia entre 10 da una estimación inicial, no un mínimo garantizado. A 0.5 metros sugiere 5 cm. Usa un código mayor para contenido denso o poca luz y prueba una muestra impresa con los teléfonos previstos.",
-                },
-                {
-                  q: "¿Por qué los códigos QR 'gratuitos' dejan de funcionar después de imprimirlos?",
-                  a: "La imagen de un QR estático no vence por sí sola, pero su destino puede desaparecer. Los QR editables dependen del servicio de redirección y de sus límites o vencimiento. Revisa las condiciones antes de imprimir.",
-                },
-                {
-                  q: "¿Debo imprimir en archivo vectorial SVG o en PNG?",
-                  a: "SVG permite cambiar el tamaño sin pixelación y es útil para diseños impresos. PNG también sirve si tiene suficientes píxeles para el tamaño final. Prueba la impresión antes de una tirada grande.",
-                },
-              ]
-              : [
-                {
-                  q: "What is the formula for calculating minimum QR code print size?",
-                  a: "Distance divided by 10 is a starting estimate, not a guaranteed minimum. At 0.5 meters it suggests 5 cm. Use a larger code for dense content or dim light, then test a printed sample with the intended phones.",
-                },
-                {
-                  q: "Why do 'free' QR codes stop working after printing?",
-                  a: "A static QR image has no expiry of its own, but its destination can disappear. Editable QRs depend on a redirect service and its limits or expiry. Check the provider's terms before printing.",
-                },
-                {
-                  q: "Should I print QR codes from SVG vector files or PNG?",
-                  a: "SVG scales without pixelation and is useful for print layouts. PNG also works when it has enough pixels for the final print size. Test the actual printed output before a large run.",
-                },
-              ]).map((item) => (
-                <details
-                  key={item.q}
-                  open
-                  class="group bg-[#fbf1e4] border-2 border-[#1e1714] rounded-2xl overflow-hidden"
-                >
-                  <summary class="px-4 py-3 text-sm font-black text-[#1e1714] cursor-pointer list-none flex items-center justify-between gap-2 select-none">
-                    <span>{item.q}</span>
-                    <span class="text-xs font-black transition-transform group-open:rotate-180">
-                      ▾
-                    </span>
-                  </summary>
-                  <p class="px-4 pb-3.5 text-xs text-[#4a3f39] leading-relaxed">
-                    {item.a}
-                  </p>
-                </details>
-              ))}
+          </h2>
+          <div class="space-y-2.5 text-xs sm:text-sm">
+            {faqs.map((item) => (
+              <details
+                key={item.q}
+                class="group border-2 border-[#1e1714]/20 rounded-xl p-3.5 bg-[#fbf1e4]/60 open:bg-[#fffef7] open:border-[#1e1714] transition-colors"
+              >
+                <summary class="font-bold cursor-pointer text-[#1e1714] flex items-center justify-between gap-3 list-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1e1714] rounded-md">
+                  <span>{item.q}</span>
+                  <span
+                    aria-hidden="true"
+                    class="text-[#6f6158] group-open:rotate-180 transition-transform text-xs shrink-0"
+                  >
+                    ▾
+                  </span>
+                </summary>
+                <p class="mt-2 text-[#4a3f39] leading-relaxed pl-0.5">
+                  {item.a}
+                </p>
+              </details>
+            ))}
           </div>
         </section>
 
         {/* BOTTOM CTA */}
-        <section class="bg-[#fbf1e4] border-4 border-[#1e1714] rounded-3xl p-6 sm:p-8 shadow-chunky text-center space-y-4">
-          <h3 class="text-2xl sm:text-3xl font-black text-[#1e1714]">
+        <section class="bg-[#fbf1e4] border-3 border-[#1e1714] rounded-3xl p-5 sm:p-6 shadow-chunky text-center space-y-3">
+          <h2 class="text-xl sm:text-2xl font-black text-[#1e1714] text-balance">
             {isSpanish
               ? "Genera Códigos QR Listos para Imprenta"
-              : "Generate Print-Ready Vector & Static QR Codes"}
-          </h3>
-          <p class="text-sm font-bold text-[#1e1714]/80 max-w-xl mx-auto">
+              : "Make Print-Ready Vector & Static QR Codes"}
+          </h2>
+          <p class="text-xs sm:text-sm font-medium text-[#4a3f39] max-w-[44ch] mx-auto text-balance">
             {isSpanish
-              ? "Genera un QR estático que contiene directamente el destino o un QR editable disponible gratis dentro de sus límites. El Pasaporte QRBuddy cuesta ~$32 USD (A$49) por 365 días y amplía algunos límites, sin renovación automática."
-              : "Generate a static QR that contains its destination directly, or an editable QR available free within its limits. The ~$32 USD (A$49) QRBuddy Passport lasts 365 days and raises selected limits, with no automatic renewal."}
+              ? "Exporta SVG vectorial gratis o crea 5 enlaces editables sin suscripciones mensuales."
+              : "Export Vector SVG free forever or start with 5 editable redirects without monthly fees."}
           </p>
-          <div class="pt-2">
+          <div class="pt-1">
             <a
               href={isSpanish ? "/es" : "/"}
-              class="qr-pitch-cta !w-auto px-8"
+              class="qr-pitch-cta !w-auto px-6"
             >
-              {isSpanish ? "Abrir el Estudio QR →" : "Open the QR Studio →"}
+              {isSpanish ? "Abrir Estudio QR →" : "Open QR Studio →"}
             </a>
           </div>
         </section>
+
+        <ExploreDirectory
+          lang={locale}
+          currentPath={isSpanish ? "/es/guia/impresion" : "/guide/printing"}
+        />
       </main>
 
       <FooterDock lang={locale} />

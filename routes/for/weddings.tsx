@@ -19,29 +19,21 @@ export const handler: Handlers<PageData> = {
 
 const VALUE_CARDS: ValueCard[] = [
   {
-    icon: "💌",
-    tag: "Editable Plans",
-    title: "RSVP, Maps & Schedule Links",
+    title: "RSVP, Maps & Schedules",
     desc:
       "Encode wedding websites, venue directions, or registry links into a permanent code or an editable link that updates as plans evolve.",
   },
   {
-    icon: "📸",
-    tag: "10-Photo Gallery",
-    title: "Curated Photo Slideshow Drops",
+    title: "10-Photo Slideshow Drops",
     desc:
       "Drop up to 10 photos onto the studio to mint a hosted 30-day slideshow page that guests view and save on any phone browser.",
   },
   {
-    icon: "🎶",
-    tag: "Audio Mixtape",
     title: "Reception Playlist in One Scan",
     desc:
       "Share a 10-track audio mixtape (up to 5 MB per track) with auto-advance playback — zero apps or logins needed.",
   },
   {
-    icon: "📐",
-    tag: "Print & Foil",
     title: "Stationery-Grade Vector SVG",
     desc:
       "Export true Vector SVGs and 3000px PNGs with contrast-verified palettes ready for letterpress invitations, foil, and table cards.",
@@ -50,29 +42,29 @@ const VALUE_CARDS: ValueCard[] = [
 
 const COMPARISON_ITEMS: ComparisonItem[] = [
   {
-    feature: "Direct Invitation & RSVP QR Codes",
-    free: "Unlimited · Works forever ($0)",
+    feature: "Direct Invitation & RSVP QRs",
+    free: "Unlimited · $0 forever",
     supporter: "Included",
   },
   {
     feature: "Editable Event & Schedule Links",
-    free: "5 free editable links included",
-    supporter: "100 editable links + Cover Pages",
+    free: "5 free editable links",
+    supporter: "100 links + Cover Pages",
   },
   {
-    feature: "Photo Slideshow or Audio Mixtape",
-    free: "Up to 10 photos or tracks (5 MB/track)",
-    supporter: "Included + 500 MB single-file drops",
+    feature: "Photo Slideshow or Mixtape",
+    free: "Up to 10 photos or tracks",
+    supporter: "Included + 500 MB drops",
   },
   {
     feature: "White-Label Share Pages",
-    free: "Subtle 'Made with QRBuddy' footer",
-    supporter: "1-click white-label removes footer",
+    free: "Subtle studio footer",
+    supporter: "1-click white-label mode",
   },
   {
     feature: "QRBuddy Passport",
-    free: "$0 · No account needed",
-    supporter: "~$32 USD (A$49) / yr · Never auto-renews",
+    free: "$0 · No account",
+    supporter: "~$32/yr · No renewal",
   },
 ];
 
@@ -124,22 +116,22 @@ export default function WeddingsPage({ data }: PageProps<PageData>) {
       />
 
       <VerticalStudio
+        currentPath="/for/weddings"
         badge="Weddings & Celebrations"
         title="Wedding QR Codes."
         titleHighlight="Made for Fine Stationery."
         tagline="Link invitations to RSVP pages, venue maps, curated 10-photo slideshows, or reception playlists in one scan."
-        subtagline="Paste the wedding website URL or drop up to 10 photos/tracks below — export 3000px PNG or print-shop Vector SVG."
         defaultStyle="blush"
         defaultUrl="https://qrbuddy.app/demo/wedding"
         defaultCaption="OUR DAY"
-        featuresTitle="Designed for Invitations, Save-the-Dates & Table Cards"
+        featuresTitle="For Invitations, RSVPs & Table Cards"
         faqTitle="Wedding & Stationery QR Questions"
         valueCards={VALUE_CARDS}
-        comparisonTitle="Free Wedding Studio and the QRBuddy Passport"
-        comparisonSubtitle="Static RSVP codes and 5 editable links are free; the Passport adds white-label share pages and 500 MB drops"
+        comparisonTitle="Free Wedding Studio vs. QRBuddy Passport"
+        comparisonSubtitle="Static RSVP codes and 5 editable links are free; Passport adds white-label shares"
         comparisonItems={COMPARISON_ITEMS}
         faqItems={FAQ_ITEMS}
-        ctaLabel="Get QRBuddy Passport 🛂✨"
+        ctaLabel="QRBuddy Passport →"
       />
     </>
   );
