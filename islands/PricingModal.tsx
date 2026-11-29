@@ -632,7 +632,7 @@ export function PricingModal({ lang }: { lang?: "en" | "es" } = {}) {
                 placeholder={isSpanish
                   ? "Clave de Pasaporte…"
                   : "Passport key…"}
-                class="w-full min-h-[48px] px-4 py-2.5 border-2 border-[#1e1714] rounded-2xl text-sm font-mono bg-[#fffef7] focus:border-[#db2777] focus:outline-none"
+                class="w-full min-h-[48px] px-4 py-2.5 border-2 border-[#1e1714] rounded-2xl text-base sm:text-sm font-mono bg-[#fffef7] focus:border-[#1e1714] focus:shadow-[0_2px_0_#1e1714,0_0_0_3px_rgba(255,190,11,0.35)] focus:outline-none"
               />
               <CardPrimaryButton
                 onClick={handlePastePass}
@@ -956,25 +956,19 @@ export function PricingModal({ lang }: { lang?: "en" | "es" } = {}) {
                 </div>
               )}
 
-            {/* Quiet footer links — TalkType's "I have a passkey" row */}
-            <p class="text-xs font-semibold text-[#6f6158] flex items-center justify-center gap-x-1.5 gap-y-1 flex-wrap">
-              {hasPass
-                ? (
-                  <CardQuietLink onClick={openLibrary}>
-                    {isSpanish ? "Biblioteca" : "Library"}
-                  </CardQuietLink>
-                )
-                : (
-                  <CardQuietLink
-                    onClick={() => {
-                      setView("redeem");
-                      sounds.click?.();
-                    }}
-                  >
-                    {isSpanish ? "Tengo clave" : "I have a passkey"}
-                  </CardQuietLink>
-                )}
-            </p>
+            {/* Quiet footer link when unsubscribed */}
+            {!hasPass && (
+              <p class="text-xs font-semibold text-[#6f6158] flex items-center justify-center gap-x-1.5 gap-y-1 flex-wrap">
+                <CardQuietLink
+                  onClick={() => {
+                    setView("redeem");
+                    sounds.click?.();
+                  }}
+                >
+                  {isSpanish ? "Tengo clave" : "I have a passkey"}
+                </CardQuietLink>
+              </p>
+            )}
 
             {!hasPass && (
               <p class="text-[11px] font-bold text-[#6f6158] text-center">

@@ -7,7 +7,7 @@ export const DEFAULT_BG_COLOR = "#FFFEF7";
 /** Eight bright, joyful inks for 1-tap custom picks — never clamped into dark brown mud. */
 export const QUICK_PICK_COLORS = [
   { name: "Ink", es: "Tinta", color: "#1E1714" },
-  { name: "Rose", es: "Rosa", color: "#E11D48" },
+  { name: "Berry", es: "Fresa", color: "#FF2E93" },
   { name: "Pink", es: "Fucsia", color: "#EC4899" },
   { name: "Coral", es: "Coral", color: "#F97316" },
   { name: "Violet", es: "Violeta", color: "#7C3AED" },
@@ -48,7 +48,7 @@ export function normalizeHexInput(raw: string): string | null {
 }
 
 export function hexToHsv(hex: string): HsvColor {
-  const norm = normalizeHexInput(hex) ?? "#E11D48";
+  const norm = normalizeHexInput(hex) ?? "#F97316";
   const r = parseInt(norm.slice(1, 3), 16) / 255;
   const g = parseInt(norm.slice(3, 5), 16) / 255;
   const b = parseInt(norm.slice(5, 7), 16) / 255;
@@ -201,7 +201,7 @@ export function autoFixPaletteContrast(
   const normBg = normalizeHexInput(bg) ?? DEFAULT_BG_COLOR;
   const nextBg = relativeLuminance(normBg) < 0.65 ? DEFAULT_BG_COLOR : normBg;
   const fixedStops = stops.map((stop) => {
-    const c = normalizeHexInput(stop.color) ?? "#E11D48";
+    const c = normalizeHexInput(stop.color) ?? "#F97316";
     if (contrastRatio(c, nextBg) >= 2.2 && relativeLuminance(c) <= 0.40) {
       return { ...stop, color: c };
     }

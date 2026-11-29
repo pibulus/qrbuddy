@@ -30,7 +30,7 @@ interface RoutingConfigFormProps {
 }
 
 const INPUT_RECIPE =
-  "w-full min-h-[44px] px-3.5 py-2.5 text-sm border-2 border-black/15 bg-white rounded-2xl text-black focus:border-qr-pop focus:outline-none transition-colors";
+  "w-full min-h-[44px] px-3.5 py-2.5 text-sm border-2 border-black/15 bg-white rounded-2xl text-black focus:border-[#1e1714] focus:shadow-[0_2px_0_#1e1714,0_0_0_3px_rgba(255,190,11,0.35)] focus:outline-none transition-colors";
 
 export default function RoutingConfigForm({
   lang,
@@ -78,7 +78,7 @@ export default function RoutingConfigForm({
             value={destinationUrl}
             onInput={(e) =>
               setDestinationUrl((e.target as HTMLInputElement).value)}
-            class="w-full min-h-[48px] px-4 py-3 border-2 border-black/15 bg-white rounded-2xl text-base font-bold text-black focus:border-qr-pop focus:outline-none transition-colors"
+            class="w-full min-h-[48px] px-4 py-3 border-2 border-black/15 bg-white rounded-2xl text-base font-bold text-black focus:border-[#1e1714] focus:shadow-[0_2px_0_#1e1714,0_0_0_3px_rgba(255,190,11,0.35)] focus:outline-none transition-colors"
             placeholder="https://example.com"
           />
         </div>

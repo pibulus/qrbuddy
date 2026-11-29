@@ -160,24 +160,6 @@ export default function QRStatusCard({ qrData, lang }: QRStatusCardProps) {
     ? "bg-amber-200 text-black border-black"
     : "bg-amber-200 text-black border-black";
 
-  const handleDownloadSticker = () => {
-    triggerDownload.value = true;
-    haptics.medium();
-    addToast(
-      isSpanish
-        ? "Sticker en camino: imprímelo y pégalo"
-        : "Sticker on the way: print it, stick it",
-      3000,
-    );
-  };
-
-  const handleDownloadSvg = () => {
-    globalThis.dispatchEvent(
-      new CustomEvent("qr-export", { detail: { format: "svg" } }),
-    );
-    haptics.medium();
-  };
-
   return (
     <section
       class="bg-qr-cream border-4 border-black rounded-3xl p-4 sm:p-6 space-y-4 shadow-chunky"
@@ -292,51 +274,35 @@ export default function QRStatusCard({ qrData, lang }: QRStatusCardProps) {
             type="text"
             value={redirectUrl}
             readOnly
-            class="flex-1 min-w-0 min-h-[44px] px-3 py-2 border-2 border-black/15 bg-white rounded-2xl text-xs font-mono text-black focus:border-qr-pop focus:outline-none"
+            class="flex-1 min-w-0 min-h-[44px] px-3 py-2 border-2 border-black/15 bg-white rounded-2xl text-base sm:text-xs font-mono text-black focus:border-[#1e1714] focus:shadow-[0_2px_0_#1e1714,0_0_0_3px_rgba(255,190,11,0.35)] focus:outline-none"
           />
-          <div class="flex gap-2">
-            <button
-              type="button"
-              onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(redirectUrl);
-                  haptics.success();
-                  addToast(isSpanish ? "Copiado" : "Copied", 2000);
-                } catch {
-                  haptics.error();
-                  addToast(
-                    isSpanish
-                      ? "No se pudo acceder al portapapeles"
-                      : "Couldn't reach the clipboard",
-                    3000,
-                  );
-                }
-              }}
-              class="flex-1 sm:flex-initial min-h-[44px] px-4 py-2 bg-white hover:bg-amber-200 text-black rounded-full border-2 border-black font-black text-xs shadow-chunky transition-all active:scale-95"
-            >
-              {isSpanish ? "📋 Copiar link" : "📋 Copy Link"}
-            </button>
-            <button
-              type="button"
-              onClick={handleDownloadSticker}
-              class="flex-1 sm:flex-initial min-h-[44px] px-4 py-2 bg-[#ffbe0b] hover:bg-[#ffd04a] text-[#1e1714] rounded-full border-2 border-[#1e1714] font-black text-xs shadow-chunky transition-all active:scale-95"
-            >
-              {isSpanish ? "Descargar PNG" : "Download PNG"}
-            </button>
-            <button
-              type="button"
-              onClick={handleDownloadSvg}
-              class="flex-1 sm:flex-initial min-h-[44px] px-4 py-2 bg-white hover:bg-amber-200 text-black rounded-full border-2 border-black font-black text-xs shadow-chunky transition-all active:scale-95"
-            >
-              {isSpanish ? "Descargar SVG" : "Download SVG"}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(redirectUrl);
+                haptics.success();
+                addToast(isSpanish ? "Copiado" : "Copied", 2000);
+              } catch {
+                haptics.error();
+                addToast(
+                  isSpanish
+                    ? "No se pudo acceder al portapapeles"
+                    : "Couldn't reach the clipboard",
+                  3000,
+                );
+              }
+            }}
+            class="min-h-[44px] px-4 py-2 bg-white hover:bg-amber-200 text-black rounded-2xl border-2 border-black font-black text-xs shadow-chunky transition-all active:scale-95 shrink-0"
+          >
+            {isSpanish ? "Copiar link" : "Copy link"}
+          </button>
         </div>
       </div>
 
       {/* Mini QR Sticker Preview */}
-      <div class="pt-2 flex flex-col items-center gap-2">
-        <div class="w-full max-w-[190px]">
+      <div class="pt-2 pb-3 flex flex-col items-center gap-2">
+        <div class="w-full max-w-[220px]">
           <QRCanvas
             url={qrUrl}
             style={qrStyle}
@@ -345,7 +311,6 @@ export default function QRStatusCard({ qrData, lang }: QRStatusCardProps) {
             triggerDownload={triggerDownload}
             frameConfig={frameConfig}
             listenForExportEvents
-            hideExportPill
           />
         </div>
       </div>

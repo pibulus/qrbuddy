@@ -104,7 +104,7 @@ export default function NotePage({ data }: PageProps<NotePageData>) {
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       </Head>
 
-      <main class="min-h-screen bg-gradient-to-br from-qr-cream via-qr-sunsetMid to-qr-sunset1 text-black flex items-center justify-center p-4 sm:p-6">
+      <main class="min-h-[100dvh] w-full overflow-x-hidden bg-gradient-to-br from-qr-cream via-qr-sunsetMid to-qr-sunset1 text-black flex items-center justify-center px-5 py-8 sm:p-8">
         <NoteCard
           code={data.code}
           content={data.content}

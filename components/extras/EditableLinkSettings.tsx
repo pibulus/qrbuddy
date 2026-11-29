@@ -143,7 +143,7 @@ export default function EditableLinkSettings({
                 ? "https://sitio-destino.com"
                 : "https://destination-url.com"}
               aria-label={isSpanish ? "Link de destino" : "Destination URL"}
-              class="w-full min-h-[42px] px-3 py-1.5 text-sm font-bold text-[#1e1714] bg-[#fffef7] border-2 border-[#1e1714] rounded-xl focus:border-[var(--qr-theme-accent,#ec4899)] focus:outline-none transition-colors"
+              class="w-full min-h-[42px] px-3 py-1.5 text-base sm:text-sm font-bold text-[#1e1714] bg-[#fffef7] border-2 border-[#1e1714] rounded-xl focus:border-[#1e1714] focus:shadow-[0_2px_0_#1e1714,0_0_0_3px_rgba(255,190,11,0.35)] focus:outline-none transition-[border-color,box-shadow]"
             />
           )}
 
@@ -176,7 +176,7 @@ export default function EditableLinkSettings({
                     : `Keep this safe — it's the only way to edit your QR later.\n\n${editUrl.value}`,
                 )
               }`}
-              class="text-[11px] font-bold text-[#be185d] underline underline-offset-2 hover:text-[#1e1714]"
+              class="text-[11px] font-bold text-[#1e1714] underline decoration-[#1e1714]/45 underline-offset-2 hover:decoration-[#1e1714]"
               onClick={() => haptics.light()}
             >
               {isSpanish ? "📧 Enviar por correo" : "📧 Email key"}

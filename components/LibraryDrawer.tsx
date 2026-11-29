@@ -1790,7 +1790,7 @@ export default function LibraryDrawer(
                                 tags,
                                 c.destination_url,
                               )}
-                            class={`${STAGE_PRESS} min-h-[34px] min-w-[34px] px-2 py-1 rounded-xl border-2 border-[#1e1714] text-xs font-black text-[#1e1714] shadow-[0_1.5px_0_#1e1714] ${
+                            class={`${STAGE_PRESS} min-h-[38px] min-w-[38px] px-2 py-1 rounded-xl border-2 border-[#1e1714] text-xs font-black text-[#1e1714] shadow-[0_1.5px_0_#1e1714] ${
                               isRowExpanded
                                 ? "bg-[var(--qr-theme-tint-strong,#fbcfe8)]"
                                 : "bg-[#fffef7] hover:bg-[#f7ecdc]"
@@ -1798,19 +1798,10 @@ export default function LibraryDrawer(
                           >
                             ✎
                           </button>
-                          {onSelect && (
-                            <button
-                              type="button"
-                              onClick={triggerServerLoad}
-                              class={`${STAGE_PRESS} min-h-[34px] px-2.5 py-1 rounded-xl border-2 border-[#1e1714] bg-[#fffef7] hover:bg-[#f7ecdc] text-xs font-black text-[#1e1714] shadow-[0_1.5px_0_#1e1714]`}
-                            >
-                              {isSpanish ? "Cargar" : "Load"}
-                            </button>
-                          )}
                           {editHref && (
                             <a
                               href={editHref}
-                              class={`${STAGE_PRESS} min-h-[34px] inline-flex items-center px-2.5 py-1 rounded-xl border-2 border-[#1e1714] bg-[#ffbe0b] hover:bg-[#ffd04a] text-xs font-black text-[#1e1714] shadow-[0_1.5px_0_#1e1714]`}
+                              class={`${STAGE_PRESS} min-h-[38px] inline-flex items-center px-2.5 py-1 rounded-xl border-2 border-[#1e1714] bg-[#ffbe0b] hover:bg-[#ffd04a] text-xs font-black text-[#1e1714] shadow-[0_1.5px_0_#1e1714]`}
                             >
                               {isSpanish ? "Stats ↗" : "Edit & Stats ↗"}
                             </a>
@@ -2008,7 +1999,7 @@ export default function LibraryDrawer(
                                 tags,
                                 destUrl,
                               )}
-                            class={`${STAGE_PRESS} min-h-[34px] min-w-[34px] px-2 py-1 rounded-xl border-2 border-[#1e1714] text-xs font-black text-[#1e1714] shadow-[0_1.5px_0_#1e1714] ${
+                            class={`${STAGE_PRESS} min-h-[38px] min-w-[38px] px-2 py-1 rounded-xl border-2 border-[#1e1714] text-xs font-black text-[#1e1714] shadow-[0_1.5px_0_#1e1714] ${
                               isRowExpanded
                                 ? "bg-[var(--qr-theme-tint-strong,#fbcfe8)]"
                                 : "bg-[#fffef7] hover:bg-[#f7ecdc]"
@@ -2016,19 +2007,10 @@ export default function LibraryDrawer(
                           >
                             ✎
                           </button>
-                          {onSelect && (
-                            <button
-                              type="button"
-                              onClick={triggerLoad}
-                              class={`${STAGE_PRESS} min-h-[34px] px-2.5 py-1 rounded-xl border-2 border-[#1e1714] bg-[#fffef7] hover:bg-[#f7ecdc] text-xs font-black text-[#1e1714] shadow-[0_1.5px_0_#1e1714]`}
-                            >
-                              {isSpanish ? "Cargar" : "Load"}
-                            </button>
-                          )}
                           {editHref && (
                             <a
                               href={editHref}
-                              class={`${STAGE_PRESS} min-h-[34px] inline-flex items-center px-2.5 py-1 rounded-xl border-2 border-[#1e1714] bg-[#ffbe0b] hover:bg-[#ffd04a] text-xs font-black text-[#1e1714] shadow-[0_1.5px_0_#1e1714]`}
+                              class={`${STAGE_PRESS} min-h-[38px] inline-flex items-center px-2.5 py-1 rounded-xl border-2 border-[#1e1714] bg-[#ffbe0b] hover:bg-[#ffd04a] text-xs font-black text-[#1e1714] shadow-[0_1.5px_0_#1e1714]`}
                             >
                               {isSpanish ? "Editar ↗" : "Edit & Stats ↗"}
                             </a>
@@ -2036,7 +2018,7 @@ export default function LibraryDrawer(
                           {shareHref && (
                             <a
                               href={shareHref}
-                              class={`${STAGE_PRESS} min-h-[34px] inline-flex items-center px-2.5 py-1 rounded-xl border-2 border-[#1e1714] bg-[#ffbe0b] hover:bg-[#ffd04a] text-xs font-black text-[#1e1714] shadow-[0_1.5px_0_#1e1714]`}
+                              class={`${STAGE_PRESS} min-h-[38px] inline-flex items-center px-2.5 py-1 rounded-xl border-2 border-[#1e1714] bg-[#ffbe0b] hover:bg-[#ffd04a] text-xs font-black text-[#1e1714] shadow-[0_1.5px_0_#1e1714]`}
                             >
                               {isSpanish ? "Abrir ↗" : "Open ↗"}
                             </a>

@@ -100,10 +100,10 @@ body {
   --charm-modal-open-ms: 240ms;
   --charm-modal-close-ms: 180ms;
   --charm-modal-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --qr-theme-accent: #be185d;
-  --qr-theme-accent-deep: #9d174d;
-  --qr-theme-tint: #fce7f3;
-  --qr-theme-tint-strong: #fbcfe8;
+  --qr-theme-accent: #f97316;
+  --qr-theme-accent-deep: #ea580c;
+  --qr-theme-tint: #fff1e6;
+  --qr-theme-tint-strong: #ffd8b8;
   --qr-theme-cta-bg: #ffbe0b;
   --qr-theme-cta-hover: #ffd04a;
   --qr-theme-cta-active: #f2ac00;
@@ -257,8 +257,8 @@ body {
 .qr-marker {
   background-image: linear-gradient(
     to top,
-    rgba(249, 168, 212, 0.65) 0%,
-    rgba(249, 168, 212, 0.65) 38%,
+    rgba(255, 190, 11, 0.45) 0%,
+    rgba(255, 190, 11, 0.45) 38%,
     transparent 38%
   );
   border-radius: 2px;
@@ -311,7 +311,7 @@ body {
   flex-shrink: 0;
   margin-top: 0.125rem;
   font-weight: 900;
-  color: #be185d;
+  color: #9a3412;
 }
 
 /* Intro poster lines: plain, centred, the words carry it — no chips, no
@@ -388,8 +388,8 @@ body {
 }
 
 .qr-modal-close-btn {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 9999px;
   background: #fffef7;
   border: 2px solid #1e1714;
@@ -509,6 +509,7 @@ body {
   border: 2px solid rgba(30, 23, 20, 0.24);
   border-radius: 0.875rem;
   padding: 0.625rem 0.875rem;
+  font-size: 1rem;
   font-weight: 700;
   transition:
     border-color 0.15s ease,
@@ -524,5 +525,5 @@ body {
 .qr-input:focus {
   outline: none;
   border-color: #1e1714;
-  box-shadow: 0 2px 0 #1e1714;
+  box-shadow: 0 2px 0 #1e1714, 0 0 0 3px rgba(255, 190, 11, 0.35);
 }

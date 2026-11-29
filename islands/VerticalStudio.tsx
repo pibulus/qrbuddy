@@ -107,7 +107,7 @@ const EXPLORE_LINKS = {
 } as const;
 
 const INPUT_CLASS =
-  "w-full px-3.5 py-2.5 text-sm font-bold text-[#1e1714] bg-[#fffef7] border-2 border-[#1e1714]/25 rounded-xl focus:outline-none focus:border-[#ec4899] transition-colors placeholder:text-[#878580] placeholder:font-medium";
+  "w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm font-bold text-[#1e1714] bg-[#fffef7] border-2 border-[#1e1714]/25 rounded-xl focus:outline-none focus:border-[#1e1714] focus:shadow-[0_2px_0_#1e1714,0_0_0_3px_rgba(255,190,11,0.35)] transition-[border-color,box-shadow] placeholder:text-[#878580] placeholder:font-medium";
 
 const BENTO_CARD_TONES = [
   "bg-[#f8de7e]", // Butter gold
@@ -285,7 +285,7 @@ export default function VerticalStudio({
     : null;
 
   return (
-    <div class="min-h-screen flex flex-col items-center justify-start px-4 pb-12 pt-8 sm:pt-12 bg-gradient-to-br from-qr-cream via-qr-sunsetMid to-qr-sunset1 relative selection:bg-pink-300 selection:text-[#1e1714]">
+    <div class="min-h-[100dvh] w-full overflow-x-hidden flex flex-col items-center justify-start px-5 sm:px-6 pt-5 sm:pt-10 pb-2 bg-gradient-to-br from-qr-cream via-qr-sunsetMid to-qr-sunset1 relative selection:bg-[#fde68a] selection:text-[#1e1714]">
       {/* Skip to main content link for accessibility */}
       <a
         href="#main-content"
@@ -471,9 +471,9 @@ export default function VerticalStudio({
         })()}
 
         {/* Interactive QR Generator Canvas */}
-        <div class="max-w-md mx-auto w-full space-y-5 sm:space-y-6">
+        <div class="max-w-md mx-auto w-full space-y-6">
           <div class="flex justify-center animate-slide-up">
-            <div class="w-full max-w-[300px] sm:max-w-[340px] transition-all duration-300">
+            <div class="w-full max-w-[336px] sm:max-w-[360px] transition-all duration-300">
               <ErrorBoundary>
                 <QRCanvas
                   url={url}
@@ -767,23 +767,25 @@ export default function VerticalStudio({
             </div>
           )}
 
-          <SmartInput
-            url={url}
-            isDestructible={isDestructible}
-            isDynamic={isDynamic}
-            editUrl={editUrl}
-            maxDownloads={maxDownloads}
-            isBucket={isBucket}
-            bucketUrl={bucketUrl}
-            logoUrl={logoUrl}
-            qrStyle={style}
-            customStyle={customStyle}
-            pngSize={pngSize}
-            frameConfig={frameConfig}
-            onModalStateChange={(isOpen) => (isModalOpen.value = isOpen)}
-            hidePrimaryInput={Boolean(toolPreset)}
-            lang={locale}
-          />
+          <div class="mx-auto w-full max-w-[336px] sm:max-w-[360px]">
+            <SmartInput
+              url={url}
+              isDestructible={isDestructible}
+              isDynamic={isDynamic}
+              editUrl={editUrl}
+              maxDownloads={maxDownloads}
+              isBucket={isBucket}
+              bucketUrl={bucketUrl}
+              logoUrl={logoUrl}
+              qrStyle={style}
+              customStyle={customStyle}
+              pngSize={pngSize}
+              frameConfig={frameConfig}
+              onModalStateChange={(isOpen) => (isModalOpen.value = isOpen)}
+              hidePrimaryInput={Boolean(toolPreset)}
+              lang={locale}
+            />
+          </div>
         </div>
 
         {/* Pastel Bento Feature Grid (02-social-square & 03-story vibe) */}

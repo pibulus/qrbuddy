@@ -24,7 +24,7 @@ export default function TermsPage({ data }: PageProps<PageData>) {
       lang={data.lang}
       class="min-h-[100dvh] flex flex-col justify-between bg-gradient-to-br from-qr-cream via-qr-sunsetMid to-qr-sunset1 text-[#1e1714]"
     >
-      <main class="px-4 pt-8 pb-10 sm:pt-12">
+      <main class="px-5 sm:px-6 pt-8 pb-4 sm:pt-12">
         <Head>
           <title>
             {es ? "Condiciones de uso | QRBuddy" : "Terms of use | QRBuddy"}

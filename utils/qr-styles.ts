@@ -519,13 +519,13 @@ export interface QRThemeTokens {
 
 const PALETTE_THEME_TOKENS: Record<keyof typeof QR_STYLES, QRThemeTokens> = {
   sunset: {
-    accent: "#BE185D",
-    accentDeep: "#9D174D",
-    tint: "#FCE7F3",
-    tintStrong: "#FBCFE8",
-    ctaBg: "#F9A8D4",
-    ctaHover: "#F472B6",
-    ctaActive: "#BE185D",
+    accent: "#F97316",
+    accentDeep: "#EA580C",
+    tint: "#FFF1E6",
+    tintStrong: "#FFD8B8",
+    ctaBg: "#FED7AA",
+    ctaHover: "#FDBA74",
+    ctaActive: "#EA580C",
   },
   pool: {
     accent: "#0369A1",
@@ -546,13 +546,13 @@ const PALETTE_THEME_TOKENS: Record<keyof typeof QR_STYLES, QRThemeTokens> = {
     ctaActive: "#047857",
   },
   blush: {
-    accent: "#BE123C",
-    accentDeep: "#9F1239",
-    tint: "#FFE4E6",
-    tintStrong: "#FECDD3",
-    ctaBg: "#FDA4AF",
-    ctaHover: "#FB7185",
-    ctaActive: "#BE123C",
+    accent: "#FF4D8D",
+    accentDeep: "#EC4899",
+    tint: "#FCE7F3",
+    tintStrong: "#FBCFE8",
+    ctaBg: "#FBCFE8",
+    ctaHover: "#F9A8D4",
+    ctaActive: "#EC4899",
   },
   vapor: {
     accent: "#7E22CE",
@@ -573,13 +573,13 @@ const PALETTE_THEME_TOKENS: Record<keyof typeof QR_STYLES, QRThemeTokens> = {
     ctaActive: "#6D28D9",
   },
   candy: {
-    accent: "#BE185D",
-    accentDeep: "#9D174D",
+    accent: "#FF2E93",
+    accentDeep: "#EC4899",
     tint: "#FCE7F3",
     tintStrong: "#FBCFE8",
     ctaBg: "#F9A8D4",
     ctaHover: "#F472B6",
-    ctaActive: "#BE185D",
+    ctaActive: "#FF2E93",
   },
   terminal: {
     accent: "#047857",

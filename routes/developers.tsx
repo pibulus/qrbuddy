@@ -84,7 +84,7 @@ export function ApiPageBody({ lang }: { lang: Locale }) {
       lang={lang}
       class="min-h-[100dvh] flex flex-col justify-between bg-gradient-to-br from-qr-cream via-qr-sunsetMid to-qr-sunset1"
     >
-      <main class="mx-auto w-full max-w-3xl px-4 pt-8 pb-12 text-[#1e1714]">
+      <main class="mx-auto w-full max-w-3xl px-5 sm:px-6 pt-8 pb-4 text-[#1e1714]">
         <PageTopBar class="mb-6" lang={lang} />
         <header>
           <p class="text-xs font-black uppercase tracking-[0.2em] text-[#574c44]">

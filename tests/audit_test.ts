@@ -17,12 +17,12 @@ async function walk(dir: string): Promise<string[]> {
 }
 
 Deno.test("Audit: no red/maroon families in the UI", async () => {
-  const files = [
+  const uiFiles = [
     ...await walk("routes"),
     ...await walk("islands"),
     ...await walk("components"),
   ];
-  for (const file of files) {
+  for (const file of uiFiles) {
     const src = await read(file);
     assert(
       !/(?:text|bg|border|from|to|ring|fill|stroke)-(?:red|rose|maroon|crimson)-?\d*/
@@ -30,6 +30,14 @@ Deno.test("Audit: no red/maroon families in the UI", async () => {
           src,
         ),
       `${file} uses a red/rose family class`,
+    );
+  }
+  const colorFiles = [...uiFiles, ...await walk("utils"), "static/styles.css"];
+  for (const file of colorFiles) {
+    const src = await read(file);
+    assert(
+      !/#(?:be185d|9d174d|be123c|9f1239|881337|831843|e11d48)\b/i.test(src),
+      `${file} uses a banned maroon/crimson hex`,
     );
   }
 });

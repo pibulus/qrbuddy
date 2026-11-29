@@ -282,7 +282,7 @@ export default function FileUploadOptions(
           onInput={(e) => setTitle((e.target as HTMLInputElement).value)}
           placeholder={isSpanish ? meta.placeholderEs : meta.placeholder}
           aria-label={isSpanish ? "Título para compartir" : "Share title"}
-          class="w-full min-h-[42px] px-3.5 py-2 border-2 border-[#1e1714] bg-[#fffef7] rounded-2xl text-sm font-bold focus:border-[#ec4899] focus:outline-none transition-colors"
+          class="w-full min-h-[42px] px-3.5 py-2 border-2 border-[#1e1714] bg-[#fffef7] rounded-2xl text-base sm:text-sm font-bold focus:border-[#1e1714] focus:shadow-[0_2px_0_#1e1714,0_0_0_3px_rgba(255,190,11,0.35)] focus:outline-none transition-[border-color,box-shadow]"
         />
       )}
 

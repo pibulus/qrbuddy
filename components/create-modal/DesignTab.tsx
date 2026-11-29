@@ -196,7 +196,7 @@ export default function DesignTab(
   const isGradientCustom = Boolean(currentStops && currentStops.length >= 2);
   const ink1 =
     normalizeHexInput(currentStops?.[0]?.color ?? current.dots.color ?? "") ??
-      "#E11D48";
+      "#F97316";
   const ink2 = normalizeHexInput(
     currentStops?.[currentStops.length - 1]?.color ?? "",
   ) ?? (ink1 === "#EC4899" ? "#7C3AED" : "#EC4899");
@@ -463,7 +463,7 @@ export default function DesignTab(
   };
 
   return (
-    <div class="space-y-3 text-[#1e1714]">
+    <div class="space-y-3 pb-3 text-[#1e1714]">
       {/* Pod 1: Colors & Finish */}
       <section
         class="qr-menu-pod p-3.5 space-y-3"

@@ -2,9 +2,8 @@ import { type Signal } from "@preact/signals";
 import ModalCloseButton from "./modal/ModalCloseButton.tsx";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { haptics } from "../utils/haptics.ts";
-import { sounds } from "../utils/sounds.ts";
 import { addToast } from "../islands/ToastManager.tsx";
-import { StageGlyph } from "./smart-input/SmartInputToolbar.tsx";
+import { STAGE_PRESS, StageGlyph } from "./smart-input/SmartInputToolbar.tsx";
 import {
   decodeQRFromFile,
   decodeQRFromImageData,
@@ -143,7 +142,7 @@ function parseVCard(
 }
 
 export default function QRReader(
-  { isOpen, onClose, url, initialResult, lang }: QRReaderProps,
+  { isOpen, onClose, url: _url, initialResult, lang }: QRReaderProps,
 ) {
   const isSpanish = getClientLocale(lang) === "es";
   const [result, setResult] = useState<DecodedResult | null>(null);
@@ -584,33 +583,86 @@ export default function QRReader(
       >
         <div class="flex items-center justify-between gap-3 p-4 sm:px-6 sm:pt-5 pb-2">
           <div class="flex items-center gap-3 min-w-0">
-            <div
-              class="w-11 h-11 rounded-2xl border-2 border-[#1e1714] bg-[#fffef7] shadow-[0_2px_0_#1e1714] flex items-center justify-center text-[#1e1714] shrink-0 select-none"
-              aria-hidden="true"
-            >
-              <StageGlyph kind="magnifier" size={22} />
-            </div>
+            {result
+              ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setResult(null);
+                    setPeekData(null);
+                    setDecodeError(null);
+                    haptics.light();
+                  }}
+                  aria-label={isSpanish
+                    ? "Escanear otro código QR"
+                    : "Scan another QR code"}
+                  title={isSpanish ? "Escanear otro" : "Scan another"}
+                  class={`${STAGE_PRESS} w-11 h-11 rounded-2xl border-2 border-[#1e1714] bg-[#fffef7] hover:bg-amber-100 shadow-[0_2px_0_#1e1714] flex items-center justify-center text-[#1e1714] shrink-0`}
+                >
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    width="20"
+                    height="20"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M19 12H5M12 19l-7-7 7-7" />
+                  </svg>
+                </button>
+              )
+              : (
+                <div
+                  class="w-11 h-11 rounded-2xl border-2 border-[#1e1714] bg-[#fffef7] shadow-[0_2px_0_#1e1714] flex items-center justify-center text-[#1e1714] shrink-0 select-none"
+                  aria-hidden="true"
+                >
+                  <StageGlyph kind="magnifier" size={22} />
+                </div>
+              )}
             <div class="min-w-0">
               <h2
                 id="qr-reader-title"
                 class="text-xl sm:text-2xl font-black text-[#1e1714] tracking-tight leading-tight truncate"
               >
-                {isSpanish
-                  ? (
-                    <>
-                      Escanear <span class="qr-marker">código QR.</span>
-                    </>
-                  )
-                  : (
-                    <>
-                      Scan a <span class="qr-marker">QR code.</span>
-                    </>
-                  )}
+                {result
+                  ? (isSpanish
+                    ? (
+                      <>
+                        QR <span class="qr-marker">escaneado.</span>
+                      </>
+                    )
+                    : (
+                      <>
+                        QR <span class="qr-marker">preview.</span>
+                      </>
+                    ))
+                  : (isSpanish
+                    ? (
+                      <>
+                        Escanear <span class="qr-marker">código QR.</span>
+                      </>
+                    )
+                    : (
+                      <>
+                        Scan a <span class="qr-marker">QR code.</span>
+                      </>
+                    ))}
               </h2>
               <p class="text-xs sm:text-sm font-bold text-[#574c44] truncate">
-                {isSpanish
-                  ? "Mira a dónde lleva antes de abrirlo."
-                  : "Preview where it leads before opening."}
+                {result
+                  ? (openableUrl
+                    ? (isSpanish
+                      ? "Revisa la página antes de abrirla."
+                      : "Check the destination before opening.")
+                    : (isSpanish
+                      ? TYPE_META[result.type].labelEs
+                      : TYPE_META[result.type].label))
+                  : (isSpanish
+                    ? "Mira a dónde lleva antes de abrirlo."
+                    : "Preview where it leads before opening.")}
               </p>
             </div>
           </div>
@@ -729,10 +781,10 @@ export default function QRReader(
                 aria-label={isSpanish
                   ? "Elegir, soltar o pegar una imagen QR"
                   : "Choose, drop, or paste a QR image"}
-                class={`border-2 rounded-2xl p-6 text-center cursor-pointer transition-all bg-white ${
+                class={`border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition-all bg-[#fffef7] ${
                   isDragging
-                    ? "border-black bg-amber-200 shadow-chunky scale-[1.01]"
-                    : "border-black/15 hover:border-black/60"
+                    ? "border-[#1e1714] bg-amber-100 shadow-chunky scale-[1.01]"
+                    : "border-[#1e1714]/35 hover:border-[#1e1714] hover:bg-[#fff8f0]"
                 }`}
                 onClick={() => fileInputRef.current?.click()}
                 onKeyDown={(e) => {
@@ -823,441 +875,362 @@ export default function QRReader(
           )}
 
           {result && (
-            <div class="space-y-4 animate-slide-down">
-              <section class="rounded-2xl border-3 border-black bg-qr-cream p-4 sm:p-5 shadow-chunky space-y-3.5">
-                {/* Header row with Type & Domain */}
-                <div class="flex items-center justify-between gap-3">
-                  <div class="flex items-center gap-2.5 min-w-0">
-                    {openableUrl
-                      ? (
-                        <img
-                          src={`https://www.google.com/s2/favicons?domain=${
-                            peekData?.domain || new URL(openableUrl).hostname
-                          }&sz=64`}
-                          alt="Site icon"
-                          referrerpolicy="no-referrer"
-                          class="w-10 h-10 rounded-xl border-2 border-black bg-white object-contain p-1 shrink-0 shadow-xs"
-                          onError={(e) => {
-                            (e.target as HTMLElement).style.display = "none";
-                          }}
-                        />
-                      )
-                      : (
-                        <span class="w-10 h-10 rounded-xl border-2 border-black bg-white flex items-center justify-center text-xl shrink-0 shadow-xs">
-                          {TYPE_META[result.type].icon}
-                        </span>
-                      )}
-                    <div class="min-w-0">
-                      <p class="text-[11px] uppercase tracking-wider text-[#574c44] font-black">
-                        {isSpanish
-                          ? TYPE_META[result.type].labelEs
-                          : TYPE_META[result.type].label}
-                      </p>
-                      {openableUrl && (
-                        <p class="text-sm font-black text-[#1e1714] truncate">
-                          {peekData?.domain || new URL(openableUrl).hostname}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  {openableUrl && !isPeeking && peekData?.ok && (
-                    <div class="shrink-0">
-                      {peekData.isRedirected
-                        ? (
-                          <span class="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-amber-800 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-full shadow-xs">
-                            <span>🔄</span>
-                            <span>
-                              {isSpanish ? "Redirección detectada" : "Unmasked"}
-                            </span>
-                          </span>
-                        )
-                        : (
-                          <span class="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-emerald-800 bg-emerald-100 border border-emerald-300 px-2 py-0.5 rounded-full shadow-xs">
-                            <span>🛡️</span>
-                            <span>
-                              {isSpanish ? "Enlace directo" : "Direct Link"}
-                            </span>
-                          </span>
-                        )}
-                    </div>
-                  )}
+            <div class="space-y-3.5 animate-slide-down">
+              {/* Compact header only for non-URL payloads (Wi-Fi / vCard / Text) */}
+              {!openableUrl && (
+                <div class="flex items-center gap-2.5">
+                  <span class="w-10 h-10 rounded-xl border-2 border-[#1e1714] bg-[#fffef7] flex items-center justify-center text-xl shrink-0 shadow-[0_2px_0_#1e1714]">
+                    {TYPE_META[result.type].icon}
+                  </span>
+                  <p class="text-xs uppercase tracking-wider text-[#574c44] font-black">
+                    {isSpanish
+                      ? TYPE_META[result.type].labelEs
+                      : TYPE_META[result.type].label}
+                  </p>
                 </div>
+              )}
 
-                {/* Mini-Browser Webpage Inspection Preview Card */}
-                {openableUrl && (
-                  <div class="space-y-2.5">
-                    {isPeeking
-                      ? (
-                        <div
-                          class="rounded-2xl border-2 border-black bg-white overflow-hidden shadow-chunky"
-                          role="status"
-                          aria-live="polite"
-                        >
-                          <div class="flex items-center justify-between gap-2 px-3 py-2 bg-amber-50 border-b-2 border-black">
-                            <div class="flex items-center gap-1.5 shrink-0">
-                              <span class="w-2.5 h-2.5 rounded-full bg-amber-400 border border-black" />
-                              <span class="w-2.5 h-2.5 rounded-full bg-amber-300 border border-black" />
-                              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 border border-black" />
-                            </div>
-                            <span class="text-[11px] font-mono font-bold text-[#574c44] truncate">
-                              {new URL(openableUrl).hostname}
-                            </span>
-                            <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-200 border border-black text-black">
-                              {isSpanish ? "Revisando…" : "Peeking…"}
-                            </span>
+              {/* Mini-Browser Webpage Inspection Preview Card */}
+              {openableUrl && (
+                <div class="space-y-2.5">
+                  {isPeeking
+                    ? (
+                      <div
+                        class="rounded-2xl border-2 border-[#1e1714] bg-[#fffef7] overflow-hidden shadow-chunky"
+                        role="status"
+                        aria-live="polite"
+                      >
+                        <div class="flex items-center justify-between gap-2 px-3 py-2 bg-amber-50 border-b-2 border-[#1e1714]">
+                          <div class="flex items-center gap-1.5 shrink-0">
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 border border-[#1e1714]" />
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-300 border border-[#1e1714]" />
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 border border-[#1e1714]" />
                           </div>
-                          <div class="w-full aspect-video px-4 bg-[#fbf1e4] text-center animate-pulse flex flex-col items-center justify-center gap-1.5">
-                            <span class="text-2xl animate-spin">🔍</span>
-                            <span class="text-xs font-black text-[#1e1714]">
-                              {isSpanish
-                                ? "Revisando el destino de forma segura..."
-                                : "Inspecting destination safely..."}
-                            </span>
-                            <span class="text-[10px] text-[#6e6058] font-medium">
-                              {isSpanish
-                                ? "Desarmando redirecciones y obteniendo vista previa sin cookies"
-                                : "Unrolling redirects & fetching visual preview without cookies"}
-                            </span>
-                          </div>
-                          <div
-                            class="p-3 space-y-2 border-t-2 border-black bg-white"
-                            aria-hidden="true"
-                          >
-                            <div class="h-4 w-2/3 rounded bg-black/10 animate-pulse" />
-                            <div class="h-3 w-full rounded bg-black/5 animate-pulse" />
-                          </div>
+                          <span class="text-[11px] font-mono font-bold text-[#574c44] truncate">
+                            {new URL(openableUrl).hostname}
+                          </span>
+                          <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-200 border border-[#1e1714] text-[#1e1714]">
+                            {isSpanish ? "Revisando…" : "Peeking…"}
+                          </span>
                         </div>
-                      )
-                      : peekData
-                      ? (() => {
-                        const finalUrlStr = peekData.finalUrl || openableUrl;
-                        const isHttps = peekData.isHttps ??
-                          finalUrlStr.startsWith("https://");
-                        const hopChain = peekData.redirectChain &&
-                            peekData.redirectChain.length > 1
-                          ? peekData.redirectChain
-                          : peekData.isRedirected
-                          ? [openableUrl, finalUrlStr]
-                          : [finalUrlStr];
-                        const activePreviewSrc = previewStage === "og"
-                          ? peekData.image
-                          : previewStage === "screenshot" &&
-                              peekData.screenshotUrl
-                          ? `${peekData.screenshotUrl}${
-                            screenshotRetry > 0 ? `&r=${screenshotRetry}` : ""
-                          }`
-                          : null;
-                        const previewLabel = previewStage === "og"
-                          ? (isSpanish
-                            ? "Vista previa de tarjeta"
-                            : "Site Card Preview")
-                          : (isSpanish
-                            ? "Vista previa en vivo"
-                            : "Live Page Preview");
+                        <div class="w-full aspect-video px-4 bg-[#fbf1e4] text-center animate-pulse flex flex-col items-center justify-center gap-1.5">
+                          <span class="text-2xl animate-spin">🔍</span>
+                          <span class="text-xs font-black text-[#1e1714]">
+                            {isSpanish
+                              ? "Revisando el destino de forma segura..."
+                              : "Inspecting destination safely..."}
+                          </span>
+                          <span class="text-[10px] text-[#6e6058] font-medium">
+                            {isSpanish
+                              ? "Desarmando redirecciones y obteniendo vista previa sin cookies"
+                              : "Unrolling redirects & fetching visual preview without cookies"}
+                          </span>
+                        </div>
+                        <div
+                          class="p-3 space-y-2 border-t-2 border-[#1e1714] bg-[#fffef7]"
+                          aria-hidden="true"
+                        >
+                          <div class="h-4 w-2/3 rounded bg-[#1e1714]/10 animate-pulse" />
+                          <div class="h-3 w-full rounded bg-[#1e1714]/5 animate-pulse" />
+                        </div>
+                      </div>
+                    )
+                    : peekData
+                    ? (() => {
+                      const finalUrlStr = peekData.finalUrl || openableUrl;
+                      const isHttps = peekData.isHttps ??
+                        finalUrlStr.startsWith("https://");
+                      const hopChain = peekData.redirectChain &&
+                          peekData.redirectChain.length > 1
+                        ? peekData.redirectChain
+                        : peekData.isRedirected
+                        ? [openableUrl, finalUrlStr]
+                        : [finalUrlStr];
+                      const activePreviewSrc = previewStage === "og"
+                        ? peekData.image
+                        : previewStage === "screenshot" &&
+                            peekData.screenshotUrl
+                        ? `${peekData.screenshotUrl}${
+                          screenshotRetry > 0 ? `&r=${screenshotRetry}` : ""
+                        }`
+                        : null;
+                      const previewLabel = previewStage === "og"
+                        ? (isSpanish
+                          ? "Vista previa de tarjeta"
+                          : "Site Card Preview")
+                        : (isSpanish
+                          ? "Vista previa en vivo"
+                          : "Live Page Preview");
+                      const domainLabel = peekData.domain ||
+                        new URL(finalUrlStr).hostname;
 
-                        return (
-                          <div class="rounded-2xl border-2 border-black bg-white overflow-hidden shadow-chunky">
-                            {/* Mini Browser Top Bar */}
-                            <div class="flex items-center justify-between gap-2 px-3 py-2 bg-amber-50 border-b-2 border-black">
-                              <div
-                                class="flex items-center gap-1.5 shrink-0"
-                                aria-hidden="true"
-                              >
-                                <span class="w-2.5 h-2.5 rounded-full bg-amber-400 border border-black" />
-                                <span class="w-2.5 h-2.5 rounded-full bg-amber-300 border border-black" />
-                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 border border-black" />
-                              </div>
+                      return (
+                        <div class="rounded-2xl border-2 border-[#1e1714] bg-[#fffef7] overflow-hidden shadow-chunky">
+                          {/* Single unified Mini Browser Bar (favicon + domain + security badge) */}
+                          <div class="flex items-center justify-between gap-2 px-3 py-2 bg-amber-50 border-b-2 border-[#1e1714]">
+                            <img
+                              src={`https://www.google.com/s2/favicons?domain=${domainLabel}&sz=64`}
+                              alt=""
+                              referrerpolicy="no-referrer"
+                              class="w-5 h-5 rounded object-contain shrink-0"
+                              onError={(e) => {
+                                (e.target as HTMLElement).style.display =
+                                  "none";
+                              }}
+                            />
 
-                              <div class="flex-1 min-w-0 px-2 py-0.5 rounded-full bg-white border border-black/30 flex items-center justify-center gap-1.5">
-                                <span class="font-mono text-[11px] font-bold text-black truncate">
-                                  {peekData.domain ||
-                                    new URL(finalUrlStr).hostname}
-                                </span>
-                              </div>
-
-                              {isHttps
-                                ? (
-                                  <span class="shrink-0 inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wide text-emerald-900 bg-emerald-100 border border-emerald-400 px-2 py-0.5 rounded-full">
-                                    <span>🔒</span>
-                                    <span>HTTPS</span>
-                                  </span>
-                                )
-                                : (
-                                  <span class="shrink-0 inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wide text-amber-900 bg-amber-100 border border-amber-400 px-2 py-0.5 rounded-full">
-                                    <span></span>
-                                    <span>
-                                      {isSpanish
-                                        ? "No seguro (HTTP)"
-                                        : "Not Secure (HTTP)"}
-                                    </span>
-                                  </span>
-                                )}
+                            <div class="flex-1 min-w-0 px-2.5 py-0.5 rounded-full bg-[#fffef7] border border-[#1e1714]/30 flex items-center justify-center">
+                              <span class="font-mono text-[11px] font-bold text-[#1e1714] truncate">
+                                {domainLabel}
+                              </span>
                             </div>
 
-                            {/* Visual Viewport Area (aspect-video) */}
-                            <div class="relative w-full aspect-video border-b-2 border-black bg-gradient-to-br from-[#FFF8F0] via-[#FFF0F7] to-[#F0F9FF] overflow-hidden">
-                              {activePreviewSrc
-                                ? (
-                                  <>
-                                    {!previewLoaded && (
-                                      <div class="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#fbf1e4] animate-pulse p-4 text-center">
-                                        <span class="text-2xl">🖼️</span>
-                                        <span class="text-xs font-black text-black/75">
-                                          {isSpanish
-                                            ? `Cargando ${previewLabel.toLowerCase()}…`
-                                            : `Loading ${previewLabel.toLowerCase()}…`}
-                                        </span>
-                                      </div>
-                                    )}
+                            {peekData.isRedirected
+                              ? (
+                                <span class="shrink-0 inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wide text-amber-900 bg-amber-100 border border-amber-400 px-2 py-0.5 rounded-full">
+                                  <span>🔄</span>
+                                  <span>
+                                    {isSpanish ? "Redirección" : "Unmasked"}
+                                  </span>
+                                </span>
+                              )
+                              : isHttps
+                              ? (
+                                <span class="shrink-0 inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wide text-emerald-900 bg-emerald-100 border border-emerald-400 px-2 py-0.5 rounded-full">
+                                  <span>🔒</span>
+                                  <span>HTTPS</span>
+                                </span>
+                              )
+                              : (
+                                <span class="shrink-0 inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wide text-amber-900 bg-amber-100 border border-amber-400 px-2 py-0.5 rounded-full">
+                                  <span>HTTP</span>
+                                </span>
+                              )}
+                          </div>
+
+                          {/* Visual Viewport Area (aspect-video, zero overlay sticker) */}
+                          <div class="relative w-full aspect-video border-b-2 border-[#1e1714] bg-gradient-to-br from-[#FFF8F0] via-[#FFF0F7] to-[#F0F9FF] overflow-hidden">
+                            {activePreviewSrc
+                              ? (
+                                <>
+                                  {!previewLoaded && (
+                                    <div class="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#fbf1e4] animate-pulse p-4 text-center">
+                                      <span class="text-xs font-black text-[#1e1714]/75">
+                                        {isSpanish
+                                          ? `Cargando ${previewLabel.toLowerCase()}…`
+                                          : `Loading ${previewLabel.toLowerCase()}…`}
+                                      </span>
+                                    </div>
+                                  )}
+                                  <img
+                                    key={activePreviewSrc}
+                                    src={activePreviewSrc}
+                                    alt={peekData.title || peekData.domain}
+                                    referrerpolicy="no-referrer"
+                                    class={`w-full h-full object-cover object-top transition-opacity duration-300 ${
+                                      previewLoaded
+                                        ? "opacity-100"
+                                        : "opacity-0"
+                                    }`}
+                                    loading="lazy"
+                                    onLoad={() => setPreviewLoaded(true)}
+                                    onError={() => {
+                                      setPreviewLoaded(false);
+                                      if (
+                                        previewStage === "og" &&
+                                        peekData.screenshotUrl
+                                      ) {
+                                        setPreviewStage("screenshot");
+                                      } else if (
+                                        previewStage === "screenshot" &&
+                                        screenshotRetry < 1
+                                      ) {
+                                        setScreenshotRetry((r) => r + 1);
+                                      } else {
+                                        setPreviewStage("fallback");
+                                      }
+                                    }}
+                                  />
+                                </>
+                              )
+                              : (
+                                /* Clean Visual Domain Card Fallback */
+                                <div class="w-full h-full p-4 flex flex-col items-center justify-center text-center gap-2">
+                                  <div class="w-12 h-12 rounded-2xl border-2 border-[#1e1714] bg-[#fffef7] shadow-chunky flex items-center justify-center p-2">
                                     <img
-                                      key={activePreviewSrc}
-                                      src={activePreviewSrc}
-                                      alt={peekData.title || peekData.domain}
+                                      src={`https://www.google.com/s2/favicons?domain=${peekData.domain}&sz=64`}
+                                      alt=""
                                       referrerpolicy="no-referrer"
-                                      class={`w-full h-full object-cover object-top transition-opacity duration-300 ${
-                                        previewLoaded
-                                          ? "opacity-100"
-                                          : "opacity-0"
-                                      }`}
-                                      loading="lazy"
-                                      onLoad={() => setPreviewLoaded(true)}
-                                      onError={() => {
-                                        setPreviewLoaded(false);
-                                        if (
-                                          previewStage === "og" &&
-                                          peekData.screenshotUrl
-                                        ) {
-                                          setPreviewStage("screenshot");
-                                        } else if (
-                                          previewStage === "screenshot" &&
-                                          screenshotRetry < 1
-                                        ) {
-                                          setScreenshotRetry((r) => r + 1);
-                                        } else {
-                                          setPreviewStage("fallback");
-                                        }
+                                      class="w-7 h-7 object-contain"
+                                      onError={(e) => {
+                                        (e.target as HTMLElement).style
+                                          .display = "none";
                                       }}
                                     />
-                                    <span class="absolute bottom-2 right-2 z-10 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 border-2 border-black text-[10px] font-black text-black shadow-chunky">
-                                      <span>
-                                        {previewStage === "og" ? "🪪" : "🖥️"}
-                                      </span>
-                                      <span>{previewLabel}</span>
-                                    </span>
-                                  </>
-                                )
-                                : (
-                                  /* Clean Visual Domain Card Fallback */
-                                  <div class="w-full h-full p-4 flex flex-col items-center justify-center text-center gap-2">
-                                    <div class="w-12 h-12 rounded-2xl border-2 border-black bg-white shadow-chunky flex items-center justify-center p-2">
-                                      <img
-                                        src={`https://www.google.com/s2/favicons?domain=${peekData.domain}&sz=64`}
-                                        alt=""
-                                        referrerpolicy="no-referrer"
-                                        class="w-7 h-7 object-contain"
-                                        onError={(e) => {
-                                          (e.target as HTMLElement).style
-                                            .display = "none";
-                                        }}
-                                      />
-                                    </div>
-                                    <div class="space-y-0.5 max-w-[90%]">
-                                      <p class="font-mono text-sm font-black text-black truncate">
-                                        {peekData.domain}
-                                      </p>
-                                      <p class="text-[11px] font-bold text-[#574c44] line-clamp-1">
-                                        {peekData.title &&
-                                            peekData.title !== peekData.domain
-                                          ? peekData.title
-                                          : (isSpanish
-                                            ? "Destino web verificado"
-                                            : "Verified web destination")}
-                                      </p>
-                                    </div>
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white border-2 border-black text-[10px] font-black text-black">
-                                      <span>🪪</span>
-                                      <span>
-                                        {isSpanish
-                                          ? "Vista previa de tarjeta"
-                                          : "Site Card Preview"}
-                                      </span>
-                                    </span>
                                   </div>
-                                )}
-                            </div>
-
-                            {/* Metadata & Unrolled Redirect Chain */}
-                            <div class="p-3 space-y-2">
-                              <div>
-                                <h4 class="text-sm font-black text-[#1e1714] leading-snug">
-                                  {peekData.title || peekData.domain}
-                                </h4>
-                                {peekData.description && (
-                                  <p class="text-xs text-[#574c44] line-clamp-2 leading-relaxed font-medium mt-0.5">
-                                    {peekData.description}
-                                  </p>
-                                )}
-                              </div>
-
-                              {(hopChain.length > 1 ||
-                                peekData.isRedirected) && (
-                                <div class="rounded-xl border-2 border-amber-400 bg-amber-50 p-2.5 space-y-1">
-                                  <div class="flex items-center justify-between gap-2">
-                                    <span class="text-[10px] font-black uppercase tracking-wider text-amber-900">
-                                      {isSpanish
-                                        ? `🔄 Ruta de redirección (${hopChain.length} saltos)`
-                                        : `🔄 Redirect Path (${hopChain.length} hops)`}
-                                    </span>
-                                    <span class="font-mono text-[10px] font-bold text-amber-800 truncate max-w-[160px]">
-                                      → {peekData.domain}
-                                    </span>
-                                  </div>
-                                  <div
-                                    class="flex flex-wrap items-center gap-1 text-[11px] font-mono font-bold text-black"
-                                    aria-label="Redirect hop chain"
-                                  >
-                                    {hopChain.map((hop, idx) => (
-                                      <span
-                                        key={`${hop}-${idx}`}
-                                        class="inline-flex items-center gap-1 max-w-full"
-                                      >
-                                        {idx > 0 && (
-                                          <span
-                                            class="text-amber-700 font-black"
-                                            aria-hidden="true"
-                                          >
-                                            →
-                                          </span>
-                                        )}
-                                        <span
-                                          title={hop}
-                                          class={`px-1.5 py-0.5 rounded border truncate max-w-[200px] ${
-                                            idx === hopChain.length - 1
-                                              ? "bg-white border-black text-black font-black"
-                                              : "bg-amber-100/80 border-amber-300 text-[#4a3f39]"
-                                          }`}
-                                        >
-                                          {formatHopLabel(hop)}
-                                        </span>
-                                      </span>
-                                    ))}
+                                  <div class="space-y-0.5 max-w-[90%]">
+                                    <p class="font-mono text-sm font-black text-[#1e1714] truncate">
+                                      {peekData.domain}
+                                    </p>
+                                    <p class="text-[11px] font-bold text-[#574c44] line-clamp-1">
+                                      {peekData.title &&
+                                          peekData.title !== peekData.domain
+                                        ? peekData.title
+                                        : (isSpanish
+                                          ? "Destino web verificado"
+                                          : "Verified web destination")}
+                                    </p>
                                   </div>
                                 </div>
                               )}
-                            </div>
                           </div>
-                        );
-                      })()
-                      : null}
+
+                          {/* Metadata & Unrolled Redirect Chain */}
+                          <div class="p-3.5 space-y-2">
+                            <div>
+                              <h4 class="text-sm font-black text-[#1e1714] leading-snug">
+                                {peekData.title || peekData.domain}
+                              </h4>
+                              {peekData.description && (
+                                <p class="text-xs text-[#574c44] line-clamp-2 leading-relaxed font-medium mt-0.5">
+                                  {peekData.description}
+                                </p>
+                              )}
+                            </div>
+
+                            {(hopChain.length > 1 ||
+                              peekData.isRedirected) && (
+                              <div class="rounded-xl border-2 border-amber-400 bg-amber-50 p-2.5 space-y-1">
+                                <div class="flex items-center justify-between gap-2">
+                                  <span class="text-[10px] font-black uppercase tracking-wider text-amber-900">
+                                    {isSpanish
+                                      ? `🔄 Ruta de redirección (${hopChain.length} saltos)`
+                                      : `🔄 Redirect Path (${hopChain.length} hops)`}
+                                  </span>
+                                  <span class="font-mono text-[10px] font-bold text-amber-800 truncate max-w-[160px]">
+                                    → {peekData.domain}
+                                  </span>
+                                </div>
+                                <div
+                                  class="flex flex-wrap items-center gap-1 text-[11px] font-mono font-bold text-[#1e1714]"
+                                  aria-label="Redirect hop chain"
+                                >
+                                  {hopChain.map((hop, idx) => (
+                                    <span
+                                      key={`${hop}-${idx}`}
+                                      class="inline-flex items-center gap-1 max-w-full"
+                                    >
+                                      {idx > 0 && (
+                                        <span
+                                          class="text-amber-700 font-black"
+                                          aria-hidden="true"
+                                        >
+                                          →
+                                        </span>
+                                      )}
+                                      <span
+                                        title={hop}
+                                        class={`px-1.5 py-0.5 rounded border truncate max-w-[200px] ${
+                                          idx === hopChain.length - 1
+                                            ? "bg-[#fffef7] border-[#1e1714] text-[#1e1714] font-black"
+                                            : "bg-amber-100/80 border-amber-300 text-[#4a3f39]"
+                                        }`}
+                                      >
+                                        {formatHopLabel(hop)}
+                                      </span>
+                                    </span>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })()
+                    : (
+                      <div class="rounded-2xl border-2 border-[#1e1714] bg-[#fffef7] p-3.5 shadow-chunky space-y-1">
+                        <p class="font-mono text-xs font-black text-[#1e1714] truncate">
+                          {new URL(openableUrl).hostname}
+                        </p>
+                        <p class="font-mono text-xs text-[#574c44] break-all">
+                          {openableUrl}
+                        </p>
+                      </div>
+                    )}
+                </div>
+              )}
+
+              {/* Parsed structured data (Wifi / vCard) or raw payload */}
+              {parsedRows.length > 0
+                ? (
+                  <div class="rounded-xl border-2 border-[#1e1714] bg-[#fffef7] divide-y divide-[#1e1714]/15">
+                    {parsedRows.map((row) => (
+                      <div
+                        key={row.label}
+                        class="flex items-baseline justify-between gap-3 px-3 py-2"
+                      >
+                        <span class="text-[11px] font-black uppercase tracking-wide text-[#6e6058]">
+                          {row.label}
+                        </span>
+                        <span class="text-sm font-bold text-[#1e1714] break-all text-right">
+                          {row.value}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )
+                : openableUrl
+                ? (
+                  <details class="group rounded-xl border-2 border-[#1e1714]/20 bg-[#fffef7]/80 text-xs transition-all">
+                    <summary class="cursor-pointer min-h-[44px] px-3 py-2 font-bold text-[#574c44] hover:text-[#1e1714] list-none flex items-center justify-between text-[11px] select-none">
+                      <span class="flex items-center gap-1.5">
+                        <span>🔍</span>
+                        <span>
+                          {isSpanish
+                            ? "Revisar URL completa y parámetros"
+                            : "Inspect Raw URL & Parameters"}
+                        </span>
+                      </span>
+                      <span class="group-open:rotate-180 transition-transform text-[10px]">
+                        ▼
+                      </span>
+                    </summary>
+                    <div class="px-3 pb-2.5 pt-2 border-t border-[#1e1714]/20 font-mono text-[11px] text-[#4a3f39] break-all select-all max-h-24 overflow-y-auto">
+                      {result.data}
+                    </div>
+                  </details>
+                )
+                : (
+                  <div class="rounded-xl border-2 border-[#1e1714] bg-[#fffef7] p-3 font-mono text-xs font-bold text-[#1e1714] break-all whitespace-pre-wrap max-h-28 overflow-y-auto">
+                    {result.data}
                   </div>
                 )}
 
-                {/* Parsed structured data (Wifi / vCard) or raw payload */}
-                {parsedRows.length > 0
-                  ? (
-                    <div class="rounded-xl border-2 border-black bg-white divide-y divide-[#1e1714]/15">
-                      {parsedRows.map((row) => (
-                        <div
-                          key={row.label}
-                          class="flex items-baseline justify-between gap-3 px-3 py-2"
-                        >
-                          <span class="text-[11px] font-black uppercase tracking-wide text-[#6e6058]">
-                            {row.label}
-                          </span>
-                          <span class="text-sm font-bold text-[#1e1714] break-all text-right">
-                            {row.value}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  )
-                  : openableUrl
-                  ? (
-                    <details class="group rounded-xl border-2 border-black/20 bg-white/70 text-xs transition-all">
-                      <summary class="cursor-pointer min-h-[44px] px-3 py-2 font-bold text-[#574c44] hover:text-black list-none flex items-center justify-between text-[11px] select-none">
-                        <span class="flex items-center gap-1.5">
-                          <span>🔍</span>
-                          <span>
-                            {isSpanish
-                              ? "Revisar URL completa y parámetros"
-                              : "Inspect Raw URL & Parameters"}
-                          </span>
-                        </span>
-                        <span class="group-open:rotate-180 transition-transform text-[10px]">
-                          ▼
-                        </span>
-                      </summary>
-                      <div class="px-3 pb-2.5 pt-2 border-t border-[#1e1714]/20 font-mono text-[11px] text-[#4a3f39] break-all select-all max-h-24 overflow-y-auto">
-                        {result.data}
-                      </div>
-                    </details>
-                  )
-                  : (
-                    <div class="rounded-xl border-2 border-black bg-white p-3 font-mono text-xs font-bold text-[#1e1714] break-all whitespace-pre-wrap max-h-28 overflow-y-auto">
-                      {result.data}
-                    </div>
-                  )}
-              </section>
-
-              {/* Action Buttons */}
-              <div class="space-y-2">
-                <div
-                  class={`grid gap-2.5 ${
-                    openableUrl ? "grid-cols-2" : "grid-cols-1"
-                  }`}
+              {/* Action Buttons — ONE crisp row */}
+              <div
+                class={`grid gap-2.5 ${
+                  openableUrl ? "grid-cols-[1.35fr_1fr]" : "grid-cols-1"
+                }`}
+              >
+                {openableUrl && (
+                  <a
+                    href={resolvedUrl || openableUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class={`${STAGE_PRESS} min-h-[48px] rounded-2xl border-2 border-[#1e1714] bg-[#ffbe0b] hover:bg-[#ffd04a] active:bg-[#f2ac00] px-4 py-2.5 font-black text-sm text-[#1e1714] shadow-[0_2px_0_#1e1714] flex items-center justify-center gap-1.5 whitespace-nowrap`}
+                  >
+                    <span>
+                      {isSpanish ? "Abrir página ↗" : "Open page ↗"}
+                    </span>
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  class={`${STAGE_PRESS} min-h-[48px] rounded-2xl border-2 border-[#1e1714] bg-[#fffef7] hover:bg-amber-50 px-4 py-2.5 font-black text-sm text-[#1e1714] shadow-[0_2px_0_#1e1714] flex items-center justify-center gap-1.5 whitespace-nowrap`}
                 >
-                  {openableUrl && (
-                    <a
-                      href={resolvedUrl || openableUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="min-h-[48px] rounded-xl border-2 border-[#1e1714] bg-[#1e1714] px-4 py-2.5 font-black text-sm text-[#fffef7] shadow-[0_2px_0_#1e1714] hover:-translate-y-0.5 active:translate-y-[1px] transition-all flex items-center justify-center gap-1.5 whitespace-nowrap"
-                    >
-                      <span>
-                        {isSpanish ? "Abrir página ↗" : "Open page ↗"}
-                      </span>
-                    </a>
-                  )}
-                  <button
-                    type="button"
-                    onClick={handleCopy}
-                    class="min-h-[48px] rounded-xl border-2 border-[#1e1714] bg-[#fffef7] px-4 py-2.5 font-black text-sm text-[#1e1714] shadow-[0_2px_0_#1e1714] hover:bg-amber-50 hover:-translate-y-0.5 active:translate-y-[1px] transition-all flex items-center justify-center gap-1.5 whitespace-nowrap"
-                  >
-                    <span>{isSpanish ? "Copiar" : "Copy"}</span>
-                  </button>
-                </div>
-
-                <div class="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      url.value = resolvedUrl || result.data;
-                      haptics.success();
-                      sounds.click();
-                      addToast(
-                        isSpanish
-                          ? "Cargado en el generador"
-                          : "Loaded into studio",
-                      );
-                      shell.requestClose();
-                    }}
-                    class="min-h-[44px] rounded-xl border-2 border-[#1e1714] bg-[#fbf1e4] hover:bg-amber-100 px-3 py-2 text-xs sm:text-sm font-black text-[#1e1714] shadow-[0_1.5px_0_#1e1714] active:translate-y-[1px] transition-all whitespace-nowrap"
-                  >
-                    {isSpanish ? "Usar en QRBuddy" : "Use in QRBuddy"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setResult(null);
-                      setPeekData(null);
-                      setDecodeError(null);
-                    }}
-                    class="min-h-[44px] rounded-xl border-2 border-[#1e1714]/25 bg-[#fffef7] px-3 py-2 text-xs sm:text-sm font-bold text-[#4a3f39] hover:border-[#1e1714] hover:text-[#1e1714] transition-all whitespace-nowrap"
-                  >
-                    {isSpanish ? "Escanear otro" : "Scan another"}
-                  </button>
-                </div>
+                  <span>{isSpanish ? "Copiar" : "Copy"}</span>
+                </button>
               </div>
             </div>
           )}

@@ -55,7 +55,7 @@ export default function HomeStage(
         {isEs ? "Saltar al contenido principal" : "Skip to main content"}
       </a>
 
-      <div class="min-h-[100dvh] flex flex-col items-center justify-start px-6 pt-6 sm:pt-12 bg-gradient-to-br from-qr-cream via-qr-sunsetMid to-qr-sunset1 relative sm:bg-[length:200%_200%] sm:animate-gradient-flow sm:[animation-duration:16s]">
+      <div class="min-h-[100dvh] w-full overflow-x-hidden flex flex-col items-center px-5 sm:px-6 pt-5 sm:pt-8 bg-gradient-to-br from-qr-cream via-qr-sunsetMid to-qr-sunset1 relative sm:bg-[length:200%_200%] sm:animate-gradient-flow sm:[animation-duration:16s]">
         <ToastManager />
 
         <EasterEggs url={url} style={style} />
@@ -71,7 +71,7 @@ export default function HomeStage(
         {/* Saved Codes - top-left counterweight opposite StyleSelector */}
         <div
           role="region"
-          class="absolute top-5 left-4 sm:top-12 sm:left-6 z-50 animate-fade-in"
+          class="absolute top-4 left-4 sm:top-7 sm:left-7 z-50 animate-fade-in"
           aria-label={isEs ? "Códigos guardados" : "Saved codes"}
         >
           <ErrorBoundary>
@@ -86,7 +86,7 @@ export default function HomeStage(
         {/* Style Selector - top-right 1-tap themes */}
         <div
           role="region"
-          class="absolute top-5 right-4 sm:top-12 sm:right-6 z-50 animate-fade-in"
+          class="absolute top-4 right-4 sm:top-7 sm:right-7 z-50 animate-fade-in"
           aria-label={isEs ? "Selector de estilos" : "Style selector"}
         >
           <ErrorBoundary>
@@ -101,11 +101,11 @@ export default function HomeStage(
 
         <main
           id="main-content"
-          class="w-full max-w-md space-y-4 sm:space-y-7 sm:my-auto"
+          class="w-full max-w-md flex-1 flex flex-col justify-center pt-12 pb-3 sm:py-6 space-y-4 sm:space-y-6"
         >
           {/* Hero Text */}
           <header class="text-center space-y-1 px-4 mb-1 sm:mb-2 animate-fade-in">
-            <h1 class="text-4xl sm:text-5xl font-black text-black tracking-tight">
+            <h1 class="text-3xl min-[360px]:text-4xl sm:text-5xl font-black text-black tracking-tight">
               QRBuddy
             </h1>
             <p class="text-sm sm:text-base text-[#574c44] font-bold leading-snug">
@@ -139,7 +139,7 @@ export default function HomeStage(
           </div>
 
           {/* Smart Input - BELOW QR */}
-          <div class="mx-auto w-full max-w-[336px] sm:max-w-[360px] !mt-4 sm:!mt-6">
+          <div class="mx-auto w-full max-w-[336px] sm:max-w-[360px] !mt-6 sm:!mt-7">
             <SmartInput
               url={url}
               isDestructible={isDestructible}

@@ -129,17 +129,17 @@ Deno.test("Design: a card label is a banner inside one pass, not a second box", 
 });
 
 Deno.test("Design: three banner looks, auto-contrast, persisted", () => {
-  assertEquals(bannerColors("ink", "#BE185D"), {
+  assertEquals(bannerColors("ink", "#6D28D9"), {
     bg: "#1e1714",
     ink: "#fffef7",
   });
-  assertEquals(bannerColors("paper", "#BE185D"), {
+  assertEquals(bannerColors("paper", "#6D28D9"), {
     bg: "#fffef7",
     ink: "#1e1714",
   });
-  assertEquals(bannerColors("accent", "#BE185D").bg, "#BE185D");
-  assertEquals(bannerColors("accent", "#BE185D").ink, "#fffef7");
-  assertEquals(bannerColors("accent", "#ec4899").ink, "#1e1714"); // light pink flips to dark ink (>= 4.5:1)
+  assertEquals(bannerColors("accent", "#6D28D9").bg, "#6D28D9");
+  assertEquals(bannerColors("accent", "#6D28D9").ink, "#fffef7");
+  assertEquals(bannerColors("accent", "#F97316").ink, "#1e1714"); // Sunset flips to dark ink (>= 4.5:1)
   assertEquals(bannerColors("accent", "#ffbe0b").ink, "#1e1714"); // bright gold
   const saved = validateDesignPreferences({
     version: 1,

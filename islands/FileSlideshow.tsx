@@ -639,7 +639,7 @@ export default function FileSlideshow({
   return (
     <div
       style={getQRThemeStyleVars(theme)}
-      class={`min-h-screen flex flex-col items-center justify-center p-4 md:p-6 overflow-hidden transition-colors duration-500 ${getThemeStyles()}`}
+      class={`min-h-[100dvh] flex flex-col items-center justify-center px-5 py-6 sm:p-8 overflow-x-hidden transition-colors duration-500 ${getThemeStyles()}`}
     >
       {isExploding && (
         <div class="fixed inset-0 z-[100] bg-qr-scrim/95 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center animate-fade-in">
@@ -756,7 +756,9 @@ export default function FileSlideshow({
         {/* Main Content Card */}
         <div
           class={`relative w-full ${
-            isAudio && showPreview ? "" : "aspect-[4/3] md:aspect-video"
+            showPreview && (isImage || isVideo)
+              ? "aspect-[4/3] md:aspect-video"
+              : "max-w-md mx-auto py-4"
           } rounded-3xl overflow-hidden group transition-transform ${
             isSpinning ? "scale-[0.985]" : rouletteLanded ? "animate-pop" : ""
           } ${getCardStyles()}`}
@@ -1192,11 +1194,6 @@ export default function FileSlideshow({
                     ? `${remainingDownloads}/${maxDownloads} usos`
                     : `${remainingDownloads}/${maxDownloads} uses left`)}
               </span>
-              {!unbranded && (
-                <span class="shrink-0">
-                  {isSpanish ? "Con QRBuddy" : "QRBuddy"}
-                </span>
-              )}
             </div>
           </div>
 

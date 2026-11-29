@@ -101,7 +101,7 @@ export function syncDynamicQRHistory(
 }
 
 const INPUT_RECIPE =
-  "w-full min-h-[44px] px-3.5 py-2.5 border-2 border-black/15 bg-white rounded-2xl text-sm text-black focus:border-qr-pop focus:outline-none transition-colors";
+  "w-full min-h-[44px] px-3.5 py-2.5 border-2 border-black/15 bg-white rounded-2xl text-base sm:text-sm text-black focus:border-[#1e1714] focus:shadow-[0_2px_0_#1e1714,0_0_0_3px_rgba(255,190,11,0.35)] focus:outline-none transition-[border-color,box-shadow]";
 
 export default function EditQRForm({ lang }: { lang?: Locale } = {}) {
   const isSpanish = getClientLocale(lang) === "es";

@@ -985,26 +985,24 @@ export default function SmartInput(
     : (isSpanish ? "Subiendo..." : "Uploading...");
 
   const getInputClass = () => {
-    const hasValidBadge = !isDestructible.value && touched &&
-      validationState === "valid" &&
-      !isUploading;
-    const rightPadding = hasValidBadge ? "pr-20" : "pr-14";
+    const hasRightAction = !isUploading && !isDestructible.value &&
+      !(editUrl.value && url.value.trim() !== "");
+    const rightPadding = hasRightAction ? "pr-12" : "pr-4";
     const baseClass = `
-      w-full pl-4 sm:pl-5 ${rightPadding} py-3.5 sm:py-4 text-base sm:text-lg font-bold text-[#1e1714]
+      w-full pl-4 sm:pl-5 ${rightPadding} py-3.5 sm:py-4 text-base sm:text-lg font-bold text-[#1e1714] text-ellipsis
       bg-[#fffef7] border-3 border-[#1e1714]
       rounded-2xl shadow-[0_3px_0_#1e1714]
-      focus:outline-none focus:border-[var(--qr-theme-accent,#ec4899)]
-      focus:shadow-[0_3px_0_var(--qr-theme-accent,#ec4899)]
+      focus:outline-none focus:border-[#1e1714] focus:-translate-y-px
+      focus:shadow-[0_4px_0_#1e1714,0_0_0_4px_rgba(255,190,11,0.42)]
       transition-[border-color,box-shadow,transform,background-color] duration-150 ease-out
       placeholder:text-[#7c7267] placeholder:font-semibold
     `;
 
     if (isDragging) {
-      return `${baseClass} border-[var(--qr-theme-accent,#ec4899)] bg-[var(--qr-theme-tint,#fdf2f8)] scale-[1.02]`;
+      return `${baseClass} border-[#1e1714] bg-[#fef3c7] shadow-[0_4px_0_#1e1714,0_0_0_4px_rgba(255,190,11,0.5)] scale-[1.01]`;
     }
 
-    // Valid stays sepia: the ✓ badge already says so. Invalid is amber + a
-    // shake, never red (fleet law).
+    // Valid stays sepia; invalid is amber + shake, never red (fleet law).
     if (touched && validationState === "invalid") {
       return `${baseClass} border-amber-500 animate-shake`;
     }
@@ -1341,7 +1339,7 @@ export default function SmartInput(
                   data-structured-stage-chip={structuredSummary.template}
                   class={`w-full min-h-[56px] sm:min-h-[60px] flex items-center justify-between gap-2 pl-3.5 sm:pl-4 pr-2.5 py-2 ${STAGE_INPUT} ${
                     isDragging
-                      ? "border-[var(--qr-theme-accent,#ec4899)] bg-[var(--qr-theme-tint,#fdf2f8)] scale-[1.02]"
+                      ? "border-[#1e1714] bg-[#fef3c7] shadow-[0_4px_0_#1e1714,0_0_0_4px_rgba(255,190,11,0.5)] scale-[1.01]"
                       : ""
                   } transition-[border-color,box-shadow,transform,background-color] duration-150 ease-out`}
                 >
@@ -1447,7 +1445,8 @@ export default function SmartInput(
                       setIsInputFocused(true);
                       handleFocus();
                     }}
-                    onBlur={() => {
+                    onBlur={(e: FocusEvent) => {
+                      (e.target as HTMLInputElement).scrollLeft = 0;
                       setIsInputFocused(false);
                       setTouched(true);
                     }}
@@ -1471,14 +1470,15 @@ export default function SmartInput(
                     disabled={isUploading}
                   />
 
-                  {/* File upload button */}
-                  {!isUploading && !isDestructible.value && (
+                  {/* Context-aware right action: Upload file when empty, Clear ✕ when text is present */}
+                  {!isUploading && !isDestructible.value &&
+                    url.value.trim() === "" && (
                     <button
                       type="button"
                       onClick={handleFileInputClick}
-                      class="absolute right-3 top-1/2 transform -translate-y-1/2
-                           w-11 h-11 flex items-center justify-center rounded-lg
-                           text-[#1e1714] hover:bg-[#1e1714]/[0.06] hover:scale-110 transition-all"
+                      class="absolute right-1.5 top-1/2 transform -translate-y-1/2
+                           w-11 h-11 flex items-center justify-center rounded-xl
+                           text-[#1e1714] hover:bg-[#1e1714]/[0.06] hover:scale-105 transition-all"
                       aria-label={isSpanish ? "Subir archivo" : "Upload file"}
                       title={isSpanish ? "Subir archivo" : "Upload file"}
                     >
@@ -1498,13 +1498,32 @@ export default function SmartInput(
                     </button>
                   )}
 
-                  {/* Validation indicator */}
-                  {!isDestructible.value && touched &&
-                    validationState === "valid" && !isUploading && (
-                    <div class="absolute right-14 top-1/2 transform -translate-y-1/2
-                              text-xl animate-pop">
-                      ✓
-                    </div>
+                  {!isUploading && !isDestructible.value && !editUrl.value &&
+                    url.value.trim() !== "" && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        url.value = "";
+                        isDynamic.value = false;
+                        setValidationState("idle");
+                        setTouched(false);
+                        haptics.light();
+                        requestAnimationFrame(() =>
+                          textInputRef.current?.focus()
+                        );
+                      }}
+                      class="absolute right-1.5 top-1/2 transform -translate-y-1/2
+                           w-11 h-11 flex items-center justify-center rounded-xl
+                           text-[#1e1714] group/clear"
+                      aria-label={isSpanish
+                        ? "Borrar enlace o texto"
+                        : "Clear link or text"}
+                      title={isSpanish ? "Borrar" : "Clear"}
+                    >
+                      <span class="w-7 h-7 rounded-full border-2 border-[#1e1714] bg-[#f7ecdc] group-hover/clear:bg-[#ffbe0b] group-active/clear:scale-90 transition-all flex items-center justify-center text-xs font-black text-[#1e1714]">
+                        ✕
+                      </span>
+                    </button>
                   )}
 
                   {/* Upload progress */}

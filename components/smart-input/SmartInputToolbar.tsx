@@ -201,7 +201,7 @@ export default function SmartInputToolbar({
           ▾
         </span>
         {createHasUpdates && (
-          <span class="absolute -top-1.5 -right-1.5 w-3 h-3 rounded-full bg-[var(--qr-theme-accent,#be185d)] border-2 border-[#1e1714] animate-pulse" />
+          <span class="absolute -top-1.5 -right-1.5 w-3 h-3 rounded-full bg-[#ffbe0b] border-2 border-[#1e1714] animate-pulse" />
         )}
       </button>
 

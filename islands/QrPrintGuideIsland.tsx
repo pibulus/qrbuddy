@@ -102,7 +102,7 @@ export default function QrPrintGuideIsland(
   };
 
   return (
-    <div class="min-h-screen flex flex-col items-center justify-start px-4 pb-12 pt-8 sm:pt-12 bg-gradient-to-br from-qr-cream via-qr-sunsetMid to-qr-sunset1 relative text-black font-sans selection:bg-pink-300 selection:text-black">
+    <div class="min-h-[100dvh] w-full overflow-x-hidden flex flex-col items-center justify-start px-5 sm:px-6 pb-8 pt-6 sm:pt-10 bg-gradient-to-br from-qr-cream via-qr-sunsetMid to-qr-sunset1 relative text-black font-sans selection:bg-[#fde68a] selection:text-black">
       {/* Main Content */}
       <main id="main-content" class="w-full max-w-2xl space-y-8 sm:space-y-10">
         {/* Top Breadcrumb Pill Bar */}

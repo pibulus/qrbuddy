@@ -81,8 +81,8 @@ export default function FooterDock({ lang }: { lang?: Lang }) {
   }, []);
 
   return (
-    <footer class="w-full mt-auto pt-7 sm:pt-14 pb-[max(1rem,env(safe-area-inset-bottom))]">
-      <div class="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-5">
+    <footer class="w-full mt-auto pt-4 sm:pt-6 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div class="flex flex-col items-center justify-center gap-2">
         <nav
           class="inline-flex items-center gap-1 p-1 rounded-full border-2 border-[#1e1714] bg-[#fffef7] shadow-chunky"
           aria-label="Site"
@@ -132,33 +132,33 @@ export default function FooterDock({ lang }: { lang?: Lang }) {
           </button>
         </nav>
 
-        <div class="order-2 sm:order-first flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-[11px] sm:text-xs font-bold text-[#574c44]">
+        <div class="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-[11px] sm:text-xs font-bold text-[#574c44]">
           <a
             href={MAKER_URL}
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center py-1.5 sm:min-h-[44px] whitespace-nowrap underline decoration-1 decoration-[#1e1714]/30 underline-offset-2 transition-colors hover:text-[#1e1714] hover:decoration-[#1e1714]"
+            class="inline-flex items-center py-1 px-0.5 min-h-[32px] whitespace-nowrap underline decoration-1 decoration-[#1e1714]/30 underline-offset-2 transition-colors hover:text-[#1e1714] hover:decoration-[#1e1714]"
           >
             {t.made} 💖
           </a>
           <span aria-hidden="true" class="opacity-40">·</span>
           <a
             href={locale === "es" ? "/privacy?lang=es" : "/privacy"}
-            class="inline-flex py-1.5 px-1 sm:min-h-[44px] sm:min-w-[44px] items-center justify-center whitespace-nowrap underline decoration-1 decoration-[#1e1714]/30 underline-offset-2 transition-colors hover:text-[#1e1714] hover:decoration-[#1e1714]"
+            class="inline-flex py-1 px-1.5 min-h-[32px] items-center justify-center whitespace-nowrap underline decoration-1 decoration-[#1e1714]/30 underline-offset-2 transition-colors hover:text-[#1e1714] hover:decoration-[#1e1714]"
           >
             {t.privacy}
           </a>
           <span aria-hidden="true" class="opacity-40">·</span>
           <a
             href={locale === "es" ? "/es/developers" : "/developers"}
-            class="inline-flex py-1.5 px-1 sm:min-h-[44px] sm:min-w-[44px] items-center justify-center whitespace-nowrap underline decoration-1 decoration-[#1e1714]/30 underline-offset-2 transition-colors hover:text-[#1e1714] hover:decoration-[#1e1714]"
+            class="inline-flex py-1 px-1.5 min-h-[32px] items-center justify-center whitespace-nowrap underline decoration-1 decoration-[#1e1714]/30 underline-offset-2 transition-colors hover:text-[#1e1714] hover:decoration-[#1e1714]"
           >
             {t.developers}
           </a>
           <span aria-hidden="true" class="opacity-40">·</span>
           <a
             href={locale === "es" ? "/terms?lang=es" : "/terms"}
-            class="inline-flex py-1.5 px-1 sm:min-h-[44px] sm:min-w-[44px] items-center justify-center whitespace-nowrap underline decoration-1 decoration-[#1e1714]/30 underline-offset-2 transition-colors hover:text-[#1e1714] hover:decoration-[#1e1714]"
+            class="inline-flex py-1 px-1.5 min-h-[32px] items-center justify-center whitespace-nowrap underline decoration-1 decoration-[#1e1714]/30 underline-offset-2 transition-colors hover:text-[#1e1714] hover:decoration-[#1e1714]"
           >
             {t.terms}
           </a>

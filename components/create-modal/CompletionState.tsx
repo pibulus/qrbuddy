@@ -30,7 +30,7 @@ export default function CompletionState({
   completionDownload,
   onCopy,
   onShare,
-  onEditDesign,
+  onEditDesign: _onEditDesign,
   lang,
 }: CompletionStateProps) {
   const isSpanish = getClientLocale(lang) === "es";
@@ -101,38 +101,35 @@ export default function CompletionState({
           </p>
         </div>
 
-        <div class="grid gap-3 sm:grid-cols-2">
-          <button
-            type="button"
-            onClick={onCopy}
-            class="min-h-[52px] rounded-xl border-3 border-black bg-white px-4 py-3 font-black text-[#1e1714] shadow-chunky hover:shadow-chunky-hover hover:-translate-y-0.5 active:translate-y-0 transition-all"
-          >
-            {isSpanish ? "📋 Copiar link" : "📋 Copy link"}
-          </button>
-          <button
-            type="button"
-            onClick={onShare}
-            class="min-h-[52px] rounded-xl border-3 border-black bg-gradient-to-r from-qr-sunset1 to-qr-sunset2 px-4 py-3 font-black text-black shadow-chunky hover:shadow-chunky-hover hover:-translate-y-0.5 active:translate-y-0 transition-all"
-          >
-            {canNativeShare
-              ? (isSpanish ? "📲 Compartir" : "📲 Share")
-              : (isSpanish ? "📋 Copiar link" : "📋 Copy share link")}
-          </button>
+        <div
+          class={`grid gap-2.5 ${
+            canNativeShare ? "grid-cols-3" : "grid-cols-2"
+          }`}
+        >
           <a
             href={bucketUrl}
             target="_blank"
             rel="noopener noreferrer"
-            class="min-h-[52px] rounded-xl border-3 border-black bg-black px-4 py-3 font-black text-white shadow-chunky hover:shadow-chunky-hover hover:-translate-y-0.5 active:translate-y-0 transition-all flex items-center justify-center"
+            class="min-h-[48px] rounded-xl border-2 border-[#1e1714] bg-[#ffbe0b] hover:bg-[#ffd04a] px-3 py-2.5 font-black text-sm text-[#1e1714] shadow-[0_2px_0_#1e1714] flex items-center justify-center whitespace-nowrap transition-all"
           >
-            {isSpanish ? "↗ Abrir página" : "↗ Open page"}
+            {isSpanish ? "Abrir ↗" : "Open ↗"}
           </a>
           <button
             type="button"
-            onClick={onEditDesign}
-            class="min-h-[52px] rounded-xl border-3 border-black bg-white px-4 py-3 font-black text-[#1e1714] shadow-chunky hover:shadow-chunky-hover hover:-translate-y-0.5 active:translate-y-0 transition-all"
+            onClick={onCopy}
+            class="min-h-[48px] rounded-xl border-2 border-[#1e1714] bg-[#fffef7] hover:bg-amber-50 px-3 py-2.5 font-black text-sm text-[#1e1714] shadow-[0_2px_0_#1e1714] flex items-center justify-center whitespace-nowrap transition-all"
           >
-            {isSpanish ? "🎨 Editar diseño" : "🎨 Edit design"}
+            {isSpanish ? "Copiar link" : "Copy link"}
           </button>
+          {canNativeShare && (
+            <button
+              type="button"
+              onClick={onShare}
+              class="min-h-[48px] rounded-xl border-2 border-[#1e1714] bg-[#f7ecdc] hover:bg-amber-100 px-3 py-2.5 font-black text-sm text-[#1e1714] shadow-[0_2px_0_#1e1714] flex items-center justify-center whitespace-nowrap transition-all"
+            >
+              {isSpanish ? "Compartir" : "Share"}
+            </button>
+          )}
         </div>
       </section>
     </div>

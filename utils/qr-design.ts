@@ -124,7 +124,7 @@ export function stampUrl(path: string): string {
 /** Three curated banner looks, resolved from the active palette accent. */
 export function bannerColors(
   theme: BannerTheme = "accent",
-  accent = "#BE185D",
+  accent = "#F97316",
 ): { bg: string; ink: string } {
   if (theme === "ink") return { bg: "#1e1714", ink: "#fffef7" };
   if (theme === "paper") return { bg: "#fffef7", ink: "#1e1714" };

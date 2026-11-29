@@ -88,7 +88,7 @@ export default function SplashSettings(
                 updateConfig({
                   brandName: (e.target as HTMLInputElement).value,
                 })}
-              class="w-full px-3 py-2 border-2 border-[#1e1714] rounded-xl focus:border-[var(--qr-theme-accent,#ec4899)] focus:outline-none text-xs font-black bg-[#fffef7] text-[#1e1714]"
+              class="w-full px-3 py-2 border-2 border-[#1e1714] rounded-xl focus:border-[#1e1714] focus:shadow-[0_2px_0_#1e1714,0_0_0_3px_rgba(255,190,11,0.35)] focus:outline-none text-base sm:xs font-black bg-[#fffef7] text-[#1e1714]"
               placeholder={isSpanish
                 ? "ej. Café Brunswick"
                 : "e.g. Brunswick Roasters"}
@@ -108,7 +108,7 @@ export default function SplashSettings(
               value={localConfig.title}
               onInput={(e) =>
                 updateConfig({ title: (e.target as HTMLInputElement).value })}
-              class="w-full px-3 py-2 border-2 border-[#1e1714] rounded-xl focus:border-[var(--qr-theme-accent,#ec4899)] focus:outline-none text-sm font-bold bg-[#fffef7] text-[#1e1714]"
+              class="w-full px-3 py-2 border-2 border-[#1e1714] rounded-xl focus:border-[#1e1714] focus:shadow-[0_2px_0_#1e1714,0_0_0_3px_rgba(255,190,11,0.35)] focus:outline-none text-base sm:sm font-bold bg-[#fffef7] text-[#1e1714]"
               placeholder={isSpanish
                 ? "ej. Ruleta diaria"
                 : "e.g. Mystery draw"}
@@ -126,7 +126,7 @@ export default function SplashSettings(
               onInput={(e) => updateConfig({
                 buttonText: (e.target as HTMLInputElement).value,
               })}
-              class="w-full px-3 py-2 border-2 border-[#1e1714] rounded-xl focus:border-[var(--qr-theme-accent,#ec4899)] focus:outline-none text-sm font-bold bg-[#fffef7] text-[#1e1714]"
+              class="w-full px-3 py-2 border-2 border-[#1e1714] rounded-xl focus:border-[#1e1714] focus:shadow-[0_2px_0_#1e1714,0_0_0_3px_rgba(255,190,11,0.35)] focus:outline-none text-base sm:sm font-bold bg-[#fffef7] text-[#1e1714]"
               placeholder={isSpanish ? "ej. Abrir premio" : "e.g. Open reward"}
             />
           </div>
@@ -144,7 +144,7 @@ export default function SplashSettings(
               updateConfig({
                 description: (e.target as HTMLTextAreaElement).value,
               })}
-            class="w-full px-3 py-2 border-2 border-[#1e1714] rounded-xl focus:border-[var(--qr-theme-accent,#ec4899)] focus:outline-none text-sm font-medium resize-none bg-[#fffef7] text-[#1e1714]"
+            class="w-full px-3 py-2 border-2 border-[#1e1714] rounded-xl focus:border-[#1e1714] focus:shadow-[0_2px_0_#1e1714,0_0_0_3px_rgba(255,190,11,0.35)] focus:outline-none text-base sm:sm font-medium resize-none bg-[#fffef7] text-[#1e1714]"
             rows={2}
             placeholder={isSpanish
               ? "Detalles del sorteo, menú o instrucciones..."
@@ -180,7 +180,7 @@ export default function SplashSettings(
               updateConfig({
                 imageUrl: (e.target as HTMLInputElement).value,
               })}
-            class="w-full px-3 py-2 border-2 border-[#1e1714] rounded-xl focus:border-[var(--qr-theme-accent,#ec4899)] focus:outline-none text-xs font-mono bg-[#fffef7] text-[#1e1714]"
+            class="w-full px-3 py-2 border-2 border-[#1e1714] rounded-xl focus:border-[#1e1714] focus:shadow-[0_2px_0_#1e1714,0_0_0_3px_rgba(255,190,11,0.35)] focus:outline-none text-base sm:xs font-mono bg-[#fffef7] text-[#1e1714]"
             placeholder="https://example.com/logo-or-banner.jpg"
           />
         </div>
