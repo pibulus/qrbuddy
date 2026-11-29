@@ -764,7 +764,7 @@ export default function CreateModal({
       return isSpanish ? "Crear en Lote" : "Bulk create";
     }
     if (typeIntent === "share-file") {
-      return isSpanish ? "Compartir Archivo" : "Share a file";
+      return isSpanish ? "Archivos y Media" : "Files & Media";
     }
     if (typeIntent === "collect-files") {
       return isSpanish ? "Buzón de Archivos" : "Collect files";
@@ -914,22 +914,20 @@ export default function CreateModal({
                     )}
                 />
 
-                {/* 4. Single File Card (distinct from multi-file Slideshow/Mixtape on main stage) */}
+                {/* 5. Files & Media */}
                 <ChoiceRow
                   icon="📦"
                   iconBg="linear-gradient(135deg, #E0F2FE, #BAE6FD)"
                   shimmer
-                  title={isSpanish
-                    ? "Tarjeta de archivo (PIN opc.)"
-                    : "File Card (PIN optional)"}
+                  title={isSpanish ? "Archivos y Media" : "Files & Media"}
                   description={isSpanish
-                    ? "Un PDF, pista o archivo con PIN opcional."
-                    : "Single PDF, track, or PIN-locked file."}
+                    ? "PDF, galería, mixtape o archivo con PIN."
+                    : "PDF, gallery, mixtape, or PIN file."}
                   active={typeIntent === "share-file"}
                   onClick={handleShareFileSelect}
                 />
 
-                {/* 5. File Locker */}
+                {/* 6. File Locker */}
                 <ChoiceRow
                   icon="📥"
                   iconBg="linear-gradient(135deg, #D1FAE5, #A7F3D0)"
@@ -945,20 +943,22 @@ export default function CreateModal({
                   onClick={handleCollectFilesSelect}
                 />
 
-                {/* 6. Bulk ZIP */}
-                <ChoiceRow
-                  icon="🗂️"
-                  iconBg="linear-gradient(135deg, #EDE9FE, #DDD6FE)"
-                  title={isSpanish ? "Lote en ZIP" : "Bulk ZIP"}
-                  description={isSpanish
-                    ? "Pega varios links y descarga un ZIP de QRs."
-                    : "Paste links, download a ZIP of QRs."}
-                  active={isBatchMode}
-                  badge={isBatchMode && batchCount > 0
-                    ? `${batchCount} ${batchCount === 1 ? "QR" : "QRs"}`
-                    : undefined}
-                  onClick={handleBulkCreateSelect}
-                />
+                {/* 7. Bulk ZIP */}
+                <div class="sm:col-span-2">
+                  <ChoiceRow
+                    icon="🗂️"
+                    iconBg="linear-gradient(135deg, #EDE9FE, #DDD6FE)"
+                    title={isSpanish ? "Lote en ZIP" : "Bulk ZIP"}
+                    description={isSpanish
+                      ? "Pega varios links y descarga un ZIP de QRs."
+                      : "Paste links, download a ZIP of QRs."}
+                    active={isBatchMode}
+                    badge={isBatchMode && batchCount > 0
+                      ? `${batchCount} ${batchCount === 1 ? "QR" : "QRs"}`
+                      : undefined}
+                    onClick={handleBulkCreateSelect}
+                  />
+                </div>
               </div>
             </div>
           )

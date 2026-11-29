@@ -23,10 +23,10 @@ import PasswordUnlock from "../components/bucket-qr/PasswordUnlock.tsx";
 import { addToast } from "./ToastManager.tsx";
 
 // Repeated chunky-CTA button idioms — used 3x, 3x, and 2x below.
-const BTN_PRIMARY_UPLOAD = "qr-pitch-cta !min-h-[64px] !text-xl";
-const BTN_PRIMARY_DOWNLOAD = "qr-pitch-cta !min-h-[64px] !text-xl";
+const BTN_PRIMARY_UPLOAD = "qr-pitch-cta";
+const BTN_PRIMARY_DOWNLOAD = "qr-pitch-cta";
 const BTN_SECONDARY =
-  "w-full min-h-[52px] py-3 bg-white text-[#1e1714] font-black rounded-xl border-3 border-black shadow-chunky hover:-translate-y-0.5 transition disabled:opacity-50";
+  "w-full min-h-[48px] py-2.5 bg-[#fffef7] text-[#1e1714] font-black rounded-2xl border-2 border-[#1e1714] shadow-chunky hover:bg-amber-50 transition disabled:opacity-50";
 
 interface BucketQRProps {
   bucketUrl: string;
@@ -100,6 +100,7 @@ export default function BucketQR({
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewMime, setPreviewMime] = useState("");
   const [isPreviewLoading, setIsPreviewLoading] = useState(false);
+  const [showShareQr, setShowShareQr] = useState(false);
 
   // Revoke the preview object URL when it's replaced or on unmount.
   useEffect(() => {
@@ -584,28 +585,38 @@ export default function BucketQR({
     }
   };
 
+  const modeLabel = !isReusable
+    ? (isSpanish ? "1 uso" : "1-time")
+    : deleteOnDownload
+    ? (isSpanish ? "Relevo" : "Relay")
+    : (isSpanish ? "Conservar" : "Keep files");
+  const retentionLine = !isReusable
+    ? (isSpanish
+      ? "Se autodestruye tras 1 descarga."
+      : "Self-destructs after 1 download.")
+    : deleteOnDownload
+    ? (isSpanish
+      ? "Se vacía tras descargar y espera el siguiente archivo."
+      : "Clears after download, ready for the next drop.")
+    : (isSpanish
+      ? "Conserva los archivos hasta reemplazarlos."
+      : "Files stay until replaced.");
+
   return (
-    <div class="space-y-6">
+    <div class="space-y-4">
       {/* Status Badge */}
       <div class="text-center">
         <span
-          class={`inline-block px-6 py-3 rounded-full border-3 border-black text-lg font-black shadow-chunky ${
+          class={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border-2 border-[#1e1714] text-xs font-black uppercase tracking-wide shadow-chunky ${
             isEmpty
               ? "bg-emerald-200 text-[#1e1714]"
-              : "bg-amber-200 text-[#1e1714] animate-pulse"
+              : "bg-amber-200 text-[#1e1714]"
           }`}
         >
           {isEmpty
             ? (isSpanish ? "🪣 Listo para subir" : "🪣 Ready for upload")
-            : (isSpanish ? "💥 Archivo listo" : "💥 File ready")}
+            : (isSpanish ? "💥 Archivo listo" : "💥 File ready")} · {modeLabel}
         </span>
-        <p class="text-sm text-[#574c44] mt-3 leading-relaxed">
-          {isEmpty
-            ? (isSpanish ? "Esperando contenido." : "Waiting for content.")
-            : (isSpanish
-              ? "Contenido actual del casillero."
-              : "Current locker contents.")}
-        </p>
       </div>
 
       {!isEmpty && (
@@ -627,7 +638,12 @@ export default function BucketQR({
       {/* Action Button */}
       {isEmpty
         ? (
-          <div class="space-y-3">
+          <div class="bg-[#fbf1e4] border-3 border-[#1e1714] rounded-3xl p-5 shadow-chunky space-y-3.5 text-center">
+            <p class="text-sm font-bold text-[#4a3f39]">
+              {isSpanish
+                ? "Sube cualquier archivo para compartirlo aquí."
+                : "Drop any file here to share through this link."}
+            </p>
             {isPasswordProtected && !showPasswordInput && (
               <button
                 type="button"
@@ -685,7 +701,7 @@ export default function BucketQR({
             />
 
             {isUploading && (
-              <div class="bg-white border-3 border-black rounded-xl p-3 shadow-chunky">
+              <div class="bg-[#fffef7] border-2 border-[#1e1714] rounded-2xl p-3 shadow-[0_2px_0_#1e1714]">
                 <div class="h-3 bg-[#efe9dc] rounded-full overflow-hidden">
                   <div
                     class="h-full bg-[#ffbe0b] transition-all duration-200"
@@ -700,7 +716,7 @@ export default function BucketQR({
           </div>
         )
         : (
-          <div class="space-y-3">
+          <div class="space-y-2.5">
             {isPasswordProtected && !showPasswordInput && (
               <button
                 type="button"
@@ -708,13 +724,13 @@ export default function BucketQR({
                 class={BTN_PRIMARY_DOWNLOAD}
               >
                 {isSpanish
-                  ? "🔒 Desbloquear para ver y descargar"
-                  : "🔒 Unlock to View & Download"}
+                  ? "🔒 Desbloquear para descargar"
+                  : "🔒 Unlock to Download"}
               </button>
             )}
 
             {isPasswordProtected && showPasswordInput && (
-              <div class="space-y-4">
+              <div class="space-y-3.5">
                 <PasswordUnlock
                   pinDigits={pinDigits}
                   onKeypadPress={handleKeypadPress}
@@ -776,7 +792,7 @@ export default function BucketQR({
                   aria-describedby={(!isReusable || deleteOnDownload)
                     ? "download-empty-warning"
                     : undefined}
-                  class={`${BTN_PRIMARY_DOWNLOAD} animate-pulse-glow`}
+                  class={BTN_PRIMARY_DOWNLOAD}
                 >
                   {isDownloading
                     ? (isSpanish ? "Descargando..." : "Downloading...")
@@ -803,68 +819,65 @@ export default function BucketQR({
                 )}
               </>
             )}
-
-            {contentMetadata && contentType === "file" && (
-              <p class="text-center text-sm text-[#574c44]">
-                📄{" "}
-                {contentMetadata.filename ?? (isSpanish ? "Archivo" : "File")}
-                {bucketFileSizeLabel ? ` ${bucketFileSizeLabel}` : ""}
-              </p>
-            )}
-
-            {(!isReusable || deleteOnDownload) && (
-              <p
-                id="download-empty-warning"
-                class="text-center text-xs text-amber-900 leading-relaxed"
-              >
-                {isSpanish
-                  ? "Al iniciar esta descarga el casillero se vacía, aunque el navegador cancele la entrega después."
-                  : "Starting this download empties the locker, even if the browser later cancels the handoff."}
-              </p>
-            )}
           </div>
         )}
 
-      <section class="bg-white border-3 border-black rounded-2xl p-4 shadow-chunky space-y-3">
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <h2 class="text-sm font-black uppercase tracking-wide text-[#6e6058]">
-              {isSpanish ? "Compartir este casillero" : "Share this locker"}
-            </h2>
-            <p class="text-sm text-[#574c44]">
-              {isSpanish ? "Enlace y QR listos." : "Link and QR ready."}
-            </p>
-          </div>
+      <p
+        id={(!isEmpty && (!isReusable || deleteOnDownload))
+          ? "download-empty-warning"
+          : undefined}
+        class="text-center text-xs font-semibold text-[#5c4f47]"
+      >
+        {retentionLine}
+      </p>
+
+      <section class="bg-[#fbf1e4] border-2 border-[#1e1714] rounded-2xl p-3 shadow-chunky space-y-3">
+        <div class="flex items-center gap-2">
           <button
             type="button"
             onClick={handleCopyUrl}
-            class="min-h-[44px] px-3 py-2 rounded-xl border-2 border-black bg-black text-white text-sm font-black shadow-chunky hover:-translate-y-0.5 transition"
+            class="flex-1 min-h-[42px] px-3 py-2 rounded-xl border-2 border-[#1e1714] bg-[#fffef7] hover:bg-amber-100 text-[#1e1714] text-xs font-black transition whitespace-nowrap"
           >
-            {isSpanish ? "Copiar" : "Copy"}
+            {isSpanish ? "Copiar enlace del buzón" : "Copy locker link"}
+          </button>
+          <button
+            type="button"
+            aria-expanded={showShareQr}
+            onClick={() => {
+              setShowShareQr((prev) => !prev);
+              haptics.light();
+            }}
+            class="min-h-[42px] px-3.5 py-2 rounded-xl border-2 border-[#1e1714] bg-[#fffef7] hover:bg-amber-100 text-[#1e1714] text-xs font-black transition whitespace-nowrap shrink-0"
+          >
+            {showShareQr ? "QR ▴" : "QR ▾"}
           </button>
         </div>
-        <div
-          class="bg-[#fffef7] rounded-2xl border-4 border-[#1e1714] shadow-chunky-hover cursor-pointer hover:scale-[1.02] transition-all duration-300 mx-auto w-full max-w-[220px] overflow-hidden"
-          role="button"
-          tabIndex={0}
-          aria-label={isSpanish
-            ? "Copiar enlace del casillero al portapapeles"
-            : "Copy bucket URL to clipboard"}
-          onClick={handleCopyUrl}
-          onKeyDown={(e: KeyboardEvent) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              handleCopyUrl();
-            }
-          }}
-          title={isSpanish ? "Clic para copiar el enlace" : "Click to copy URL"}
-        >
-          <img
-            src={lockerQrSvg}
-            alt={isSpanish ? "Código QR del casillero" : "Locker QR code"}
-            class="block w-full h-auto"
-          />
-        </div>
+        {showShareQr && (
+          <div
+            class="bg-[#fffef7] rounded-2xl border-2 border-[#1e1714] shadow-chunky cursor-pointer hover:scale-[1.02] transition-all duration-300 mx-auto w-full max-w-[180px] overflow-hidden animate-slide-down"
+            role="button"
+            tabIndex={0}
+            aria-label={isSpanish
+              ? "Copiar enlace del casillero al portapapeles"
+              : "Copy bucket URL to clipboard"}
+            onClick={handleCopyUrl}
+            onKeyDown={(e: KeyboardEvent) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                handleCopyUrl();
+              }
+            }}
+            title={isSpanish
+              ? "Clic para copiar el enlace"
+              : "Click to copy URL"}
+          >
+            <img
+              src={lockerQrSvg}
+              alt={isSpanish ? "Código QR del casillero" : "Locker QR code"}
+              class="block w-full h-auto"
+            />
+          </div>
+        )}
       </section>
 
       {/* Error Message */}

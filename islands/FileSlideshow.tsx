@@ -40,6 +40,7 @@ interface FileSlideshowProps {
     type: string;
   }>;
   fileId: string;
+  shareUrl?: string;
   fileName: string;
   fileSize: number;
   mimeType?: string;
@@ -75,7 +76,7 @@ export function getThemeStylesFor(theme = "sunset"): string {
       return "bg-gradient-to-br from-[#FFFDFB] via-[#FBF1E4] to-[#EDE9FE] text-black";
     case "sunset":
     default:
-      return "bg-gradient-to-br from-[#FFF8F0] via-[#FFE5B4] to-[#FFD6E7] text-black";
+      return "bg-gradient-to-br from-[#FFFCF5] via-[#FFF8EC] to-[#FFEFD2] text-black";
   }
 }
 
@@ -99,16 +100,24 @@ export function getCardStylesFor(theme = "sunset"): string {
   }
 }
 
-function formatExpiry(value?: string | null): string | null {
+function formatShortExpiry(
+  value?: string | null,
+  isSpanish = false,
+): string | null {
   if (!value) return null;
   const date = new Date(value);
   if (!Number.isFinite(date.getTime())) return null;
-  return `${date.toISOString().slice(0, 16).replace("T", " ")} UTC`;
+  return new Intl.DateTimeFormat(isSpanish ? "es-MX" : "en-US", {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  }).format(date);
 }
 
 export default function FileSlideshow({
   files: initialFiles,
   fileId,
+  shareUrl: initialShareUrl,
   fileName: initialFileName,
   fileSize,
   mimeType,
@@ -120,8 +129,12 @@ export default function FileSlideshow({
   lang,
 }: FileSlideshowProps) {
   const isUnlimited = maxDownloads >= 999999;
-  const formattedExpiry = formatExpiry(expiresAt);
   const isSpanish = getClientLocale(lang) === "es";
+  const shortExpiry = formatShortExpiry(expiresAt, isSpanish);
+  const resolvedShareUrl = initialShareUrl ||
+    (typeof globalThis.location !== "undefined"
+      ? globalThis.location.href
+      : "");
 
   // The owner can rename, re-theme and add/remove from the strip below —
   // the page updates in place, no reload.
@@ -270,17 +283,6 @@ export default function FileSlideshow({
       : isPdf
       ? "PDF"
       : "File");
-  const fileReadyLabel = isSpanish
-    ? (isImage
-      ? "Imagen lista"
-      : isVideo
-      ? "Video listo"
-      : isAudio
-      ? "Audio listo"
-      : isPdf
-      ? "PDF listo"
-      : "Archivo listo")
-    : `${fileKindLabel} ready`;
   const fileGlyph = isImage
     ? "🖼️"
     : isVideo
@@ -661,10 +663,10 @@ export default function FileSlideshow({
       )}
 
       {/* Slideshow Container */}
-      <div class="w-full max-w-4xl flex flex-col items-center gap-6 animate-fade-in">
+      <div class="w-full max-w-2xl flex flex-col items-center gap-4 sm:gap-5 animate-fade-in">
         <header class="w-full max-w-md text-center space-y-2">
           <div
-            class={`inline-flex items-center gap-2 text-xs font-black uppercase tracking-wide px-3.5 py-2 rounded-full ${
+            class={`inline-flex items-center gap-2 text-xs font-black uppercase tracking-wide px-3.5 py-1.5 rounded-full ${
               isTerminal
                 ? "bg-black border-2 border-[#00FF41] text-[#00FF41] shadow-[2px_2px_0px_rgba(0,255,65,0.4)]"
                 : isDarkTheme
@@ -673,43 +675,34 @@ export default function FileSlideshow({
             }`}
           >
             <span>
-              {isSpanish
-                ? (isAllAudio
-                  ? "Playlist Mixtape 🎵"
-                  : isAllImages
-                  ? "Presentación de imágenes 🖼️"
-                  : hasMultipleFiles
-                  ? "Paquete de archivos 📦"
-                  : isUnlimited
-                  ? "Archivo compartido"
-                  : "Enlace limitado")
-                : (isAllAudio
-                  ? "Mixtape Playlist 🎵"
-                  : isAllImages
-                  ? "Image Slideshow 🖼️"
-                  : hasMultipleFiles
-                  ? "Multi-File Pack 📦"
-                  : isUnlimited
-                  ? "Shared file"
-                  : "Limited share")}
+              {isAllAudio
+                ? `🎵 Mixtape · ${files!.length} ${
+                  isSpanish ? "pistas" : "tracks"
+                }`
+                : isAllImages
+                ? `🖼️ ${isSpanish ? "Galería" : "Slideshow"} · ${
+                  currentIndex + 1
+                } / ${files!.length}`
+                : hasMultipleFiles
+                ? `📦 ${isSpanish ? "Paquete" : "File pack"} · ${
+                  currentIndex + 1
+                } / ${files!.length}`
+                : isUnlimited
+                ? `${fileGlyph} ${fileKindLabel} · ${fileSizeLabel}`
+                : `💣 ${remainingDownloads}/${maxDownloads} ${
+                  isSpanish ? "disp." : "left"
+                }`}
             </span>
-            {hasMultipleFiles && (
-              <>
-                <span class="opacity-50">•</span>
-                <span>{currentIndex + 1} / {files!.length}</span>
-              </>
-            )}
           </div>
-          <h1 class="text-2xl sm:text-3xl font-black leading-tight break-words">
+          <h1 class="text-2xl sm:text-3xl font-black leading-tight text-balance break-words">
             {shareTitle}
           </h1>
-          <p class="text-sm font-bold opacity-80">
-            {hasMultipleFiles
-              ? (isAudio
-                ? `${files!.length} ${isSpanish ? "canciones" : "tracks"}`
-                : prettyName(displayFileName))
-              : `${fileKindLabel} • ${fileSizeLabel}`}
-          </p>
+          {hasMultipleFiles && !isAudio && showPreview &&
+            prettyName(displayFileName) !== shareTitle && (
+            <p class="text-sm font-bold opacity-80 truncate">
+              {prettyName(displayFileName)}
+            </p>
+          )}
           {hasMultipleFiles && showPreview &&
             (rouletteMode || isDailySpinLocked) && (
             <div class="pt-1 flex flex-wrap items-center justify-center gap-2">
@@ -753,58 +746,177 @@ export default function FileSlideshow({
           )}
         </header>
 
-        {/* Main Content Card */}
-        <div
-          class={`relative w-full ${
-            showPreview && (isImage || isVideo)
-              ? "aspect-[4/3] md:aspect-video"
-              : "max-w-md mx-auto py-4"
-          } rounded-3xl overflow-hidden group transition-transform ${
-            isSpinning ? "scale-[0.985]" : rouletteLanded ? "animate-pop" : ""
-          } ${getCardStyles()}`}
-          onTouchStart={onTouchStart}
-          onTouchMove={onTouchMove}
-          onTouchEnd={onTouchEnd}
-        >
-          {/* Audio has a tracklist; overlay arrows would cover native controls. */}
-          {hasMultipleFiles && !isAudio && (
-            <>
-              <button
-                type="button"
-                onClick={goPrev}
-                class={`absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 z-10 min-h-[44px] min-w-[44px] rounded-full font-black text-base sm:opacity-0 group-hover:opacity-100 transition-all shadow-chunky ${
-                  isTerminal
-                    ? "bg-black text-[#00FF41] border-2 border-[#00FF41] hover:bg-[#00FF41] hover:text-black"
-                    : "bg-white text-black border-2 border-black hover:bg-amber-200"
-                }`}
-                aria-label={isSpanish
-                  ? "Pista o imagen anterior"
-                  : "Previous track or image"}
-              >
-                ←
-              </button>
-              <button
-                type="button"
-                onClick={goNext}
-                class={`absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 z-10 min-h-[44px] min-w-[44px] rounded-full font-black text-base sm:opacity-0 group-hover:opacity-100 transition-all shadow-chunky ${
-                  isTerminal
-                    ? "bg-black text-[#00FF41] border-2 border-[#00FF41] hover:bg-[#00FF41] hover:text-black"
-                    : "bg-white text-black border-2 border-black hover:bg-amber-200"
-                }`}
-                aria-label={isSpanish
-                  ? "Pista o imagen siguiente"
-                  : "Next track or image"}
-              >
-                →
-              </button>
-            </>
-          )}
+        {/* Main Content Card (rendered only when preview is enabled) */}
+        {showPreview && (
+          <div
+            class={`relative w-full ${
+              isImage || isVideo
+                ? "aspect-[4/3] md:aspect-video"
+                : "max-w-md mx-auto p-4 sm:p-5"
+            } rounded-3xl overflow-hidden group transition-transform ${
+              isSpinning ? "scale-[0.985]" : rouletteLanded ? "animate-pop" : ""
+            } ${getCardStyles()}`}
+            onTouchStart={onTouchStart}
+            onTouchMove={onTouchMove}
+            onTouchEnd={onTouchEnd}
+          >
+            {/* Audio has a tracklist; overlay arrows would cover native controls. */}
+            {hasMultipleFiles && !isAudio && (
+              <>
+                <button
+                  type="button"
+                  onClick={goPrev}
+                  class={`absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 z-10 min-h-[44px] min-w-[44px] rounded-full font-black text-base sm:opacity-85 hover:opacity-100 transition-all shadow-chunky ${
+                    isTerminal
+                      ? "bg-black text-[#00FF41] border-2 border-[#00FF41] hover:bg-[#00FF41] hover:text-black"
+                      : "bg-white text-black border-2 border-black hover:bg-amber-200"
+                  }`}
+                  aria-label={isSpanish
+                    ? "Pista o imagen anterior"
+                    : "Previous track or image"}
+                >
+                  ←
+                </button>
+                <button
+                  type="button"
+                  onClick={goNext}
+                  class={`absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 z-10 min-h-[44px] min-w-[44px] rounded-full font-black text-base sm:opacity-85 hover:opacity-100 transition-all shadow-chunky ${
+                    isTerminal
+                      ? "bg-black text-[#00FF41] border-2 border-[#00FF41] hover:bg-[#00FF41] hover:text-black"
+                      : "bg-white text-black border-2 border-black hover:bg-amber-200"
+                  }`}
+                  aria-label={isSpanish
+                    ? "Pista o imagen siguiente"
+                    : "Next track or image"}
+                >
+                  →
+                </button>
+              </>
+            )}
 
-          {/* Media Content */}
-          <div class="w-full h-full flex items-center justify-center p-4">
-            {showPreview
+            {/* Media Content */}
+            {isAudio
               ? (
-                <>
+                <div class="w-full space-y-3.5 text-left">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span
+                      class={`w-11 h-11 rounded-2xl border-2 flex items-center justify-center text-xl shrink-0 ${
+                        isTerminal
+                          ? "bg-black border-[#00FF41] text-[#00FF41]"
+                          : isDarkTheme
+                          ? "bg-[#1e1714] border-white/60 text-white"
+                          : "bg-amber-200 border-black text-black shadow-[2px_2px_0_#1e1714]"
+                      }`}
+                      aria-hidden="true"
+                    >
+                      🎵
+                    </span>
+                    <div class="min-w-0 flex-1">
+                      <p class="font-black text-base leading-snug truncate">
+                        {prettyName(displayFileName)}
+                      </p>
+                      {hasMultipleFiles && (
+                        <p class="text-xs font-bold opacity-75">
+                          {isSpanish
+                            ? `Pista ${currentIndex + 1} de ${files!.length}`
+                            : `Track ${currentIndex + 1} of ${files!.length}`}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  <audio
+                    ref={audioRef}
+                    key={currentDownloadUrl}
+                    controls
+                    autoPlay={currentIndex > 0 || trackSelected}
+                    onError={() => setMediaErrorKey(currentDownloadUrl)}
+                    onPlay={() => {
+                      if (currentFile) {
+                        engagement.current.items[currentFile.id] =
+                          (engagement.current.items[currentFile.id] ?? 0) + 1;
+                      }
+                    }}
+                    onEnded={handleTrackEnded}
+                    class="w-full"
+                  >
+                    <source
+                      src={currentDownloadUrl}
+                      type={displayMimeType}
+                    />
+                    {isSpanish
+                      ? "Este navegador no admite el elemento de audio."
+                      : "Your browser does not support the audio element."}
+                  </audio>
+                  {mediaErrorKey === currentDownloadUrl && (
+                    <div class="p-2.5 rounded-xl border-2 border-amber-500 bg-amber-100 text-xs font-bold text-amber-900 flex items-center justify-between gap-2 animate-slide-down">
+                      <span>
+                        {isSpanish
+                          ? "No se pudo cargar el audio."
+                          : "Audio failed to load."}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMediaErrorKey(null);
+                          audioRef.current?.load();
+                          haptics.light();
+                        }}
+                        class="min-h-[36px] px-3 py-1 rounded-lg border-2 border-black bg-white text-black font-black text-xs hover:bg-amber-100"
+                      >
+                        {isSpanish ? "Reintentar" : "Retry"}
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Tracklist */}
+                  {hasMultipleFiles && (
+                    <ol
+                      class={`text-left space-y-1 pt-2.5 border-t-2 max-h-64 pb-0.5 overflow-y-auto scrollbar-none ${
+                        isTerminal
+                          ? "border-[#00FF41]/30"
+                          : isDarkTheme
+                          ? "border-white/20"
+                          : "border-black/15"
+                      }`}
+                    >
+                      {files!.map((file, idx) => {
+                        const active = currentIndex === idx;
+                        return (
+                          <li key={file.id}>
+                            <button
+                              type="button"
+                              onClick={() => goTo(idx)}
+                              aria-current={active ? "true" : undefined}
+                              class={`w-full min-h-[44px] px-3 rounded-xl flex items-center gap-3 text-sm font-bold transition-all border-2 ${
+                                isTerminal
+                                  ? active
+                                    ? "bg-[#00FF41] text-black border-[#00FF41]"
+                                    : "border-transparent text-[#00FF41] hover:bg-[#00FF41]/15"
+                                  : isDarkTheme
+                                  ? active
+                                    ? "bg-white text-black border-white"
+                                    : "border-transparent text-white/90 hover:bg-white/10"
+                                  : active
+                                  ? "bg-amber-200 text-black border-black shadow-chunky"
+                                  : "border-transparent text-black/85 hover:bg-amber-50 hover:border-black/20"
+                              }`}
+                            >
+                              <span class="w-5 text-xs font-black opacity-75 text-right shrink-0">
+                                {active ? "▶" : idx + 1}
+                              </span>
+                              <span class="truncate">
+                                {prettyName(file.name)}
+                              </span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  )}
+                </div>
+              )
+              : (
+                <div class="w-full h-full flex items-center justify-center p-4">
                   {isImage && (
                     mediaErrorKey === currentDownloadUrl
                       ? (
@@ -873,113 +985,6 @@ export default function FileSlideshow({
                         </div>
                       )
                   )}
-                  {isAudio && (
-                    <div
-                      class={`w-full max-w-md p-6 sm:p-8 rounded-2xl border-2 text-center space-y-4 ${
-                        isTerminal
-                          ? "bg-black border-[#00FF41] text-[#00FF41]"
-                          : isDarkTheme
-                          ? "bg-[#1e1714] border-white/40 text-white"
-                          : "bg-white border-black text-black"
-                      }`}
-                    >
-                      <div class="text-5xl sm:text-6xl animate-float">🎵</div>
-                      <div>
-                        <p class="font-black text-lg truncate mb-1">
-                          {prettyName(displayFileName)}
-                        </p>
-                        {hasMultipleFiles && (
-                          <p class="text-xs font-bold opacity-75">
-                            {isSpanish
-                              ? `Pista ${currentIndex + 1} de ${files!.length}`
-                              : `Track ${currentIndex + 1} of ${files!.length}`}
-                          </p>
-                        )}
-                      </div>
-                      <audio
-                        ref={audioRef}
-                        key={currentDownloadUrl}
-                        controls
-                        autoPlay={currentIndex > 0 || trackSelected}
-                        onError={() => setMediaErrorKey(currentDownloadUrl)}
-                        onPlay={() => {
-                          if (currentFile) {
-                            engagement.current.items[currentFile.id] =
-                              (engagement.current.items[currentFile.id] ?? 0) +
-                              1;
-                          }
-                        }}
-                        onEnded={handleTrackEnded}
-                        class="w-full"
-                      >
-                        <source
-                          src={currentDownloadUrl}
-                          type={displayMimeType}
-                        />
-                        {isSpanish
-                          ? "Este navegador no admite el elemento de audio."
-                          : "Your browser does not support the audio element."}
-                      </audio>
-                      {mediaErrorKey === currentDownloadUrl && (
-                        <div class="p-2.5 rounded-xl border-2 border-amber-500 bg-amber-100 text-xs font-bold text-amber-900 flex items-center justify-between gap-2 animate-slide-down">
-                          <span>
-                            {isSpanish
-                              ? "No se pudo cargar el audio."
-                              : "Audio failed to load."}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setMediaErrorKey(null);
-                              audioRef.current?.load();
-                              haptics.light();
-                            }}
-                            class="min-h-[36px] px-3 py-1 rounded-lg border-2 border-black bg-white text-black font-black text-xs hover:bg-amber-100"
-                          >
-                            {isSpanish ? "Reintentar" : "Retry"}
-                          </button>
-                        </div>
-                      )}
-
-                      {/* Tracklist — names, not numbers */}
-                      {hasMultipleFiles && (
-                        <ol class="text-left space-y-1 pt-2 max-h-72 pb-1 overflow-y-auto scrollbar-none">
-                          {files!.map((file, idx) => {
-                            const active = currentIndex === idx;
-                            return (
-                              <li key={file.id}>
-                                <button
-                                  type="button"
-                                  onClick={() => goTo(idx)}
-                                  aria-current={active ? "true" : undefined}
-                                  class={`w-full min-h-[44px] px-3 rounded-xl flex items-center gap-3 text-sm font-bold transition-all border-2 ${
-                                    isTerminal
-                                      ? active
-                                        ? "bg-[#00FF41] text-black border-[#00FF41]"
-                                        : "border-transparent text-[#00FF41] hover:bg-[#00FF41]/15"
-                                      : isDarkTheme
-                                      ? active
-                                        ? "bg-white text-black border-white"
-                                        : "border-transparent text-white/90 hover:bg-white/10"
-                                      : active
-                                      ? "bg-amber-200 text-black border-black shadow-chunky"
-                                      : "border-transparent text-black/85 hover:bg-amber-50 hover:border-black/20"
-                                  }`}
-                                >
-                                  <span class="w-5 text-xs font-black opacity-75 text-right">
-                                    {active ? "▶" : idx + 1}
-                                  </span>
-                                  <span class="truncate">
-                                    {prettyName(file.name)}
-                                  </span>
-                                </button>
-                              </li>
-                            );
-                          })}
-                        </ol>
-                      )}
-                    </div>
-                  )}
                   {isVideo && (
                     <video
                       key={currentDownloadUrl}
@@ -992,33 +997,10 @@ export default function FileSlideshow({
                         : "Your browser does not support the video element."}
                     </video>
                   )}
-                </>
-              )
-              : (
-                <div class="text-center p-6 sm:p-8 max-w-md">
-                  <div class="text-7xl sm:text-8xl mb-5">
-                    {isUnlimited ? fileGlyph : "💣"}
-                  </div>
-                  <h2 class="text-2xl font-black mb-2">
-                    {isUnlimited
-                      ? fileReadyLabel
-                      : (isSpanish
-                        ? "Vista previa bloqueada"
-                        : "Preview locked")}
-                  </h2>
-                  <p class="opacity-80 font-medium leading-relaxed">
-                    {isUnlimited
-                      ? (isSpanish
-                        ? "Descargar o previsualizar este archivo compartido."
-                        : "Download or preview this shared file.")
-                      : (isSpanish
-                        ? "Este enlace es limitado, así que la vista previa queda cerrada hasta que inicie la descarga."
-                        : "This share is limited, so preview stays closed until download starts.")}
-                  </p>
                 </div>
               )}
           </div>
-        </div>
+        )}
 
         {/* Slideshow transport: dots + play/pause */}
         {isAllImages && showPreview && (
@@ -1075,6 +1057,60 @@ export default function FileSlideshow({
           <div
             class={`rounded-3xl p-3.5 sm:p-4 space-y-2.5 ${getCardStyles()}`}
           >
+            {!showPreview && !isUnlimited && (
+              <p
+                class={`text-xs text-center font-bold leading-snug rounded-2xl px-3 py-2 border-2 ${
+                  isDarkTheme
+                    ? "text-amber-200 bg-amber-950/60 border-amber-400/50"
+                    : "text-[#1e1714] bg-amber-100 border-[#1e1714]/25"
+                }`}
+              >
+                💣 {isSpanish
+                  ? `Vista previa oculta · descargar usa 1 de ${maxDownloads} ${
+                    maxDownloads === 1 ? "uso" : "usos"
+                  }`
+                  : `Preview hidden · downloading uses 1 of ${maxDownloads} ${
+                    maxDownloads === 1 ? "open" : "opens"
+                  }`}
+              </p>
+            )}
+
+            {hasMultipleFiles && !showPreview && isUnlimited && (
+              <div class="flex items-center gap-2 pb-1">
+                <button
+                  type="button"
+                  onClick={goPrev}
+                  aria-label={isSpanish ? "Archivo anterior" : "Previous file"}
+                  class={`min-h-[38px] min-w-[38px] rounded-xl border-2 font-black text-sm transition-colors shrink-0 ${
+                    isTerminal
+                      ? "border-[#00FF41] text-[#00FF41] hover:bg-[#00FF41]/15"
+                      : isDarkTheme
+                      ? "border-white/50 text-white hover:bg-white/10"
+                      : "border-[#1e1714] bg-[#fffef7] text-[#1e1714] hover:bg-amber-100"
+                  }`}
+                >
+                  ←
+                </button>
+                <p class="flex-1 min-w-0 text-center text-xs font-black truncate">
+                  {fileGlyph} {prettyName(displayFileName)}
+                </p>
+                <button
+                  type="button"
+                  onClick={goNext}
+                  aria-label={isSpanish ? "Archivo siguiente" : "Next file"}
+                  class={`min-h-[38px] min-w-[38px] rounded-xl border-2 font-black text-sm transition-colors shrink-0 ${
+                    isTerminal
+                      ? "border-[#00FF41] text-[#00FF41] hover:bg-[#00FF41]/15"
+                      : isDarkTheme
+                      ? "border-white/50 text-white hover:bg-white/10"
+                      : "border-[#1e1714] bg-[#fffef7] text-[#1e1714] hover:bg-amber-100"
+                  }`}
+                >
+                  →
+                </button>
+              </div>
+            )}
+
             {/* Primary Download + Compact Zip Row */}
             {lastDownloadStarted
               ? (
@@ -1097,14 +1133,12 @@ export default function FileSlideshow({
                     href={primaryDownloadUrl}
                     download={primaryDownloadName}
                     onClick={handleDownloadClick}
-                    class={`min-h-[46px] flex-1 min-w-0 flex items-center justify-center px-4 py-2 rounded-2xl font-black text-center text-sm sm:text-base transition-all transform hover:-translate-y-0.5 active:translate-y-0 shadow-chunky ${
-                      isUnlimited
-                        ? isTerminal
-                          ? "bg-[#00FF41] text-black border-2 border-[#00FF41]"
-                          : isDarkTheme
-                          ? "bg-white text-black border-2 border-white hover:bg-[#efe9dc]"
-                          : "bg-[#ffbe0b] text-[#1e1714] border-2 border-[#1e1714] hover:bg-[#ffd04a]"
-                        : "bg-gradient-to-r from-[#c4607a] to-[#ffbe0b] text-white border-2 border-black shadow-[0_0_20px_rgba(196,96,122,0.45)] animate-pulse-glow"
+                    class={`min-h-[46px] flex-1 min-w-0 flex items-center justify-center px-4 py-2 rounded-2xl font-black text-center text-sm sm:text-base transition-all transform hover:-translate-y-0.5 active:translate-y-0 shadow-chunky whitespace-nowrap ${
+                      isTerminal
+                        ? "bg-[#00FF41] text-black border-2 border-[#00FF41]"
+                        : isDarkTheme
+                        ? "bg-white text-black border-2 border-white hover:bg-[#efe9dc]"
+                        : "bg-[#ffbe0b] text-[#1e1714] border-2 border-[#1e1714] hover:bg-[#ffd04a]"
                     }`}
                   >
                     {isSpanish
@@ -1150,27 +1184,9 @@ export default function FileSlideshow({
               </p>
             )}
 
-            {!isUnlimited && (
-              <p
-                class={`text-xs text-center font-bold leading-snug rounded-xl p-2 border-2 ${
-                  isDarkTheme
-                    ? "text-amber-200 bg-amber-950/60 border-amber-400/50"
-                    : "text-amber-950 bg-amber-100 border-black"
-                }`}
-              >
-                {isSpanish
-                  ? (hasMultipleFiles
-                    ? "Enlace limitado: se descarga en un solo zip y consume 1 uso."
-                    : "Iniciar esta descarga consume 1 uso.")
-                  : (hasMultipleFiles
-                    ? "Limited share: downloads as one zip and consumes 1 use."
-                    : "Starting this download consumes 1 use.")}
-              </p>
-            )}
-
             <ShareActions
               compact
-              shareUrl={globalThis.location?.href ?? ""}
+              shareUrl={resolvedShareUrl}
               lang={lang}
               shareText={isSpanish
                 ? `Mira ${shareTitle} en QRBuddy.`
@@ -1180,19 +1196,30 @@ export default function FileSlideshow({
 
             {/* Single compact metadata footer */}
             <div
-              class={`flex items-center justify-between gap-2 text-[11px] font-bold opacity-75 pt-2 border-t-2 ${
+              class={`flex items-center justify-center text-center text-[11px] font-bold opacity-75 pt-2 border-t-2 ${
                 isDarkTheme ? "border-white/20" : "border-black/15"
               }`}
             >
               <span class="truncate">
-                {fileSizeLabel}
-                {formattedExpiry ? ` · ${formattedExpiry.slice(0, 10)}` : ""}
-                {" · "}
-                {isUnlimited
-                  ? (isSpanish ? "∞ libre" : "∞ unlimited")
-                  : (isSpanish
-                    ? `${remainingDownloads}/${maxDownloads} usos`
-                    : `${remainingDownloads}/${maxDownloads} uses left`)}
+                {[
+                  !hasMultipleFiles && !isUnlimited
+                    ? `${fileKindLabel} · ${fileSizeLabel}`
+                    : hasMultipleFiles
+                    ? fileSizeLabel
+                    : null,
+                  shortExpiry
+                    ? `${isSpanish ? "Vence" : "Expires"} ${shortExpiry}`
+                    : null,
+                  isUnlimited
+                    ? (isSpanish ? "∞ libre" : "∞ unlimited")
+                    : (isSpanish
+                      ? `${remainingDownloads}/${maxDownloads} ${
+                        remainingDownloads === 1 ? "uso" : "usos"
+                      }`
+                      : `${remainingDownloads}/${maxDownloads} left`),
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
               </span>
             </div>
           </div>
@@ -1201,7 +1228,7 @@ export default function FileSlideshow({
           {files && (
             <OwnerStrip
               fileId={fileId}
-              shareUrl={globalThis.location?.href ?? ""}
+              shareUrl={resolvedShareUrl}
               title={shareTitle}
               files={files}
               theme={theme}

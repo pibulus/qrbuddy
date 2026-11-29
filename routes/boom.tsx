@@ -42,16 +42,11 @@ export default function Boom({ data }: PageProps<PageData>) {
             <h1 class="text-5xl sm:text-6xl font-black text-[#1e1714] tracking-tight">
               {es ? "Puf." : "Poof."}
             </h1>
-            <div class="space-y-1.5 text-[#4a3f39] text-base font-bold leading-snug">
-              <p>
-                {es
-                  ? "Alguien ya se lo llevó."
-                  : "Someone already grabbed this one."}
-              </p>
-              <p class="text-[#574c44] font-semibold">
-                {es ? "Se fue para siempre." : "It is gone for good."}
-              </p>
-            </div>
+            <p class="text-[#4a3f39] text-base font-bold leading-snug">
+              {es
+                ? "Este enlace venció o ya se autodestruyó."
+                : "This link has expired or already self-destructed."}
+            </p>
             <a href={es ? "/es" : "/"} class="qr-pitch-cta">
               <span>{es ? "Crear un QR" : "Make a QR"}</span>
             </a>

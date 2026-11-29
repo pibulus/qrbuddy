@@ -100,23 +100,23 @@ export default function LockerSettings({
               {bucketUrl ||
                 (isSpanish ? "Generando URL..." : "Generating URL...")}
             </div>
-            <div class="flex flex-wrap gap-2">
+            <div class="grid grid-cols-2 gap-2">
               <button
                 type="button"
-                class="min-h-[42px] px-4 py-2 rounded-xl border-2 border-[#1e1714] bg-[#fffef7] text-xs font-black text-[#1e1714] shadow-[0_1.5px_0_#1e1714] hover:bg-[#fbf1e4] transition-all"
+                class="min-h-[42px] px-3 py-2 rounded-xl border-2 border-[#1e1714] bg-[#fffef7] text-xs font-black text-[#1e1714] shadow-[0_1.5px_0_#1e1714] hover:bg-[#fbf1e4] transition-all whitespace-nowrap"
                 onClick={onClose}
               >
                 {isSpanish ? "Listo" : "Done"}
               </button>
               <button
                 type="button"
-                class="min-h-[42px] px-4 py-2 rounded-xl border-2 border-amber-500 text-xs font-black text-amber-950 bg-amber-50 hover:bg-amber-100 transition-colors"
+                class="min-h-[42px] px-3 py-2 rounded-xl border-2 border-amber-500 text-xs font-black text-amber-950 bg-amber-50 hover:bg-amber-100 transition-colors whitespace-nowrap"
                 onClick={handleDisable}
               >
-                {isSpanish ? "Olvidar este buzón" : "Forget this locker"}
+                {isSpanish ? "Olvidar buzón" : "Forget locker"}
               </button>
             </div>
-            <p class="text-[11px] font-medium text-[#6e6058]">
+            <p class="text-[11px] font-medium text-[#6e6058] text-center">
               {isSpanish
                 ? "Olvidarlo sólo lo quita de este dispositivo; el link sigue funcionando."
                 : "Forgetting clears it from this device; the link keeps working for anyone with it."}
@@ -125,24 +125,14 @@ export default function LockerSettings({
         )
         : (
           <div class="space-y-3.5">
-            <div>
-              <h3 class="qr-section-eyebrow">
-                <span class="qr-section-pip" aria-hidden="true" />
-                <span>
-                  {isSpanish ? "Buzón compartido" : "Shared drop folder"}
-                </span>
-              </h3>
-              <p class="text-xs font-medium text-[#5c4f47] mt-1">
-                {isSpanish
-                  ? "Elige qué pasa después de cada descarga."
-                  : "Choose how files behave after someone downloads."}
-              </p>
-            </div>
+            <h3 class="qr-section-eyebrow">
+              <span class="qr-section-pip" aria-hidden="true" />
+              <span>
+                {isSpanish ? "Buzón compartido" : "Shared drop folder"}
+              </span>
+            </h3>
 
             <div class="space-y-1.5">
-              <span class="qr-field-label">
-                {isSpanish ? "Retención" : "Retention Mode"}
-              </span>
               <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl border-2 border-[#1e1714] bg-[#efe9dc]">
                 {[
                   {

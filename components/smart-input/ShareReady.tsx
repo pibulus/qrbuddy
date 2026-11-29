@@ -6,6 +6,7 @@ import {
   buildRouletteShareUrl,
   parseRouletteParams,
 } from "../../utils/roulette-lock.ts";
+import { getSupporterPass } from "../../utils/supporter-pass.ts";
 import { addToast } from "../../islands/ToastManager.tsx";
 
 export type ShareKind = "slideshow" | "playlist" | "file" | "pack";
@@ -51,7 +52,7 @@ const KIND_COPY: Record<
 };
 
 const PILL =
-  "min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-full border-2 border-[#1e1714] px-4 text-sm font-black shadow-chunky transition-all hover:scale-105 active:scale-95";
+  "min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-full border-2 border-[#1e1714] px-4 text-sm font-black shadow-chunky transition-all hover:scale-105 active:scale-95 whitespace-nowrap";
 
 /** The "it's alive" strip under the input once a share has uploaded: open
  * it, copy it, or stamp a SCAN ME sticker — the three things people do next. */
@@ -59,6 +60,7 @@ export default function ShareReady(
   { share, frameConfig: _frameConfig, onUpdateUrl, lang }: ShareReadyProps,
 ) {
   const isSpanish = getClientLocale(lang) === "es";
+  const hasPass = Boolean(getSupporterPass());
   const copy = KIND_COPY[share.kind];
   const initialRoulette = parseRouletteParams(
     share.url.includes("?") ? share.url.slice(share.url.indexOf("?")) : "",
@@ -122,7 +124,7 @@ export default function ShareReady(
           {copy.glyph}
         </span>
         <div class="min-w-0 flex-1">
-          <p class="font-black text-black leading-tight">
+          <p class="font-black text-[#1e1714] leading-tight">
             {isSpanish ? copy.labelEs : copy.label}
           </p>
           <p class="text-xs text-[#574c44] truncate">
@@ -133,7 +135,7 @@ export default function ShareReady(
       {canRoulette && (
         <div class="flex flex-wrap items-center justify-between gap-2 bg-[#fbf1e4] border-2 border-[#1e1714]/20 rounded-xl px-3 py-2">
           <span class="text-xs font-black text-[#1e1714] whitespace-nowrap">
-            🎲 {isSpanish ? "Ruleta" : "Roulette draw"}
+            🎲 {isSpanish ? "Ruleta" : "Roulette"}
           </span>
           <div class="inline-flex items-center rounded-xl border-2 border-[#1e1714] bg-[#fffef7] p-0.5 gap-0.5">
             <button
@@ -191,7 +193,7 @@ export default function ShareReady(
                     applyRoulette(true, Math.min(99, Math.max(1, n)));
                   }
                 }}
-                class="w-7 bg-transparent text-[11px] font-black text-[#1e1714] placeholder:text-[#6e6058] focus:outline-none text-center"
+                class="w-5 bg-transparent text-[11px] font-black text-[#1e1714] placeholder:text-[#6e6058] focus:outline-none text-center"
               />
               <span class="text-[10px] font-black">
                 /{isSpanish ? "día" : "day"}
@@ -226,9 +228,13 @@ export default function ShareReady(
         </button>
       </div>
       <p class="text-[11px] font-bold text-[#6f6158] text-center pt-0.5">
-        👑 {isSpanish
-          ? "Guardado en este navegador (30 días) · Sincroniza en Historial"
-          : "Saved in this browser (30 days) · Sync in History"}
+        👑 {hasPass
+          ? (isSpanish
+            ? "Guardado en Historial · 1 año (Pasaporte)"
+            : "Saved in History · 1-year Passport link")
+          : (isSpanish
+            ? "Guardado en Historial · dura 30 días"
+            : "Saved in History · 30-day link")}
       </p>
     </div>
   );

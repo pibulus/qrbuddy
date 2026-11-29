@@ -956,3 +956,41 @@ Deno.test("FooterDock & VerticalStudio - Uses menu label, popularity ordering, S
     );
   }
 });
+
+Deno.test("Display pages - streamlined headers, single-card non-preview, and accessible OwnerStrip", async () => {
+  const read = (p: string) =>
+    Deno.readTextFile(new URL(`../${p}`, import.meta.url));
+  const [slideshowSrc, ownerSrc, noteSrc, bucketDisplaySrc] = await Promise.all(
+    [
+      read("islands/FileSlideshow.tsx"),
+      read("components/OwnerStrip.tsx"),
+      read("islands/NoteCard.tsx"),
+      read("components/bucket-qr/BucketContentDisplay.tsx"),
+    ],
+  );
+
+  assert(
+    !slideshowSrc.includes("Mixtape Playlist"),
+    "FileSlideshow header should avoid redundant 'Mixtape Playlist' copy",
+  );
+  assert(
+    !slideshowSrc.includes("Preview locked"),
+    "FileSlideshow should fold non-preview notice into the Action Dock instead of rendering a separate 'Preview locked' card",
+  );
+  assert(
+    slideshowSrc.includes("Preview hidden"),
+    "FileSlideshow non-preview limited share should show compact 'Preview hidden' notice in Action Dock",
+  );
+  assert(
+    ownerSrc.includes('class="hidden" aria-hidden="true"'),
+    "OwnerStrip off-screen QRCanvas container must use hidden aria-hidden to avoid aria-hidden-focus",
+  );
+  assert(
+    !noteSrc.includes("Zero-Knowledge"),
+    "NoteCard must avoid technical Zero-Knowledge jargon in user-facing copy",
+  );
+  assert(
+    !bucketDisplaySrc.includes("{contentMetadata.mimetype}"),
+    "BucketContentDisplay should not display raw MIME types to end users",
+  );
+});

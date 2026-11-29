@@ -7,7 +7,6 @@ import { UNLIMITED_SCANS } from "../../utils/constants.ts";
 import { prettyName } from "../../utils/image-prep.ts";
 import { reorderItems } from "../../utils/share-stats.ts";
 import { getSupporterPass } from "../../utils/supporter-pass.ts";
-import { openPricingModal } from "../../islands/PricingModal.tsx";
 import type { ShareKind } from "./ShareReady.tsx";
 
 interface FileUploadOptionsProps {
@@ -51,7 +50,7 @@ const KIND: Record<
   slideshow: {
     glyph: "🖼️",
     noun: "Slideshow",
-    nounEs: "Galería de Fotos",
+    nounEs: "Galería",
     cta: "Make slideshow →",
     ctaEs: "Crear galería →",
     placeholder: "Title (optional, e.g. Summer '26, Maya & Leo)",
@@ -60,7 +59,7 @@ const KIND: Record<
   playlist: {
     glyph: "🎵",
     noun: "Mixtape",
-    nounEs: "Mixtape de Audio",
+    nounEs: "Mixtape",
     cta: "Make mixtape →",
     ctaEs: "Crear mixtape →",
     placeholder: "Title (optional, e.g. Late Night Tape Vol. 3)",
@@ -133,7 +132,7 @@ export default function FileUploadOptions(
   const headline = kind === "file"
     ? files[0].name
     : kind === "playlist"
-    ? `${files.length} ${isSpanish ? "rolas" : "tracks"}`
+    ? `${files.length} ${isSpanish ? "pistas" : "tracks"}`
     : kind === "slideshow"
     ? `${files.length} ${isSpanish ? "fotos" : "photos"}`
     : `${files.length} ${isSpanish ? "archivos" : "files"}`;
@@ -160,12 +159,10 @@ export default function FileUploadOptions(
                 ? (isSpanish ? "Preparando fotos…" : "Prepping photos…")
                 : `${formatSize(totalSize)} · ${
                   hasPass
-                    ? (isSpanish
-                      ? "dura 1 año · Pasaporte"
-                      : "1-year Passport link")
+                    ? (isSpanish ? "1 año · Pasaporte" : "1y Passport link")
                     : (isSpanish
-                      ? "dura 30 días · 1 año con Pasaporte"
-                      : "30-day link · 1 yr with Passport")
+                      ? "30d · 1 año Pasaporte"
+                      : "30d link · 1y Passport")
                 }`}
             </p>
           </div>
@@ -274,17 +271,15 @@ export default function FileUploadOptions(
         </ol>
       )}
 
-      {kind !== "file" && (
-        <input
-          type="text"
-          value={title}
-          maxLength={80}
-          onInput={(e) => setTitle((e.target as HTMLInputElement).value)}
-          placeholder={isSpanish ? meta.placeholderEs : meta.placeholder}
-          aria-label={isSpanish ? "Título para compartir" : "Share title"}
-          class="w-full min-h-[42px] px-3.5 py-2 border-2 border-[#1e1714] bg-[#fffef7] rounded-2xl text-base sm:text-sm font-bold focus:border-[#1e1714] focus:shadow-[0_2px_0_#1e1714,0_0_0_3px_rgba(255,190,11,0.35)] focus:outline-none transition-[border-color,box-shadow]"
-        />
-      )}
+      <input
+        type="text"
+        value={title}
+        maxLength={80}
+        onInput={(e) => setTitle((e.target as HTMLInputElement).value)}
+        placeholder={isSpanish ? meta.placeholderEs : meta.placeholder}
+        aria-label={isSpanish ? "Título para compartir" : "Share title"}
+        class="w-full min-h-[42px] px-3.5 py-2 border-2 border-[#1e1714] bg-[#fffef7] rounded-2xl text-base sm:text-sm font-bold focus:border-[#1e1714] focus:shadow-[0_2px_0_#1e1714,0_0_0_3px_rgba(255,190,11,0.35)] focus:outline-none transition-[border-color,box-shadow]"
+      />
 
       <button
         type="button"
@@ -299,7 +294,7 @@ export default function FileUploadOptions(
           : (isSpanish ? meta.ctaEs : meta.cta)}
       </button>
 
-      {/* Compact bottom row: Self-destruct toggle + optional Passport note */}
+      {/* Compact bottom row: Self-destruct toggle */}
       <details class="group" open={isLimited}>
         <summary class="list-none cursor-pointer min-h-[32px] flex items-center justify-center gap-1 text-xs font-bold text-[#6f6158] hover:text-[#1e1714] transition-colors select-none">
           {isLimited
@@ -310,9 +305,7 @@ export default function FileUploadOptions(
               : `💣 Self-destructs after ${maxDownloads.value} ${
                 maxDownloads.value === 1 ? "download" : "downloads"
               }`)
-            : (isSpanish
-              ? "¿Autodestruir después de algunas descargas?"
-              : "Self-destruct after a few downloads?")}
+            : (isSpanish ? "💣 Autodestrucción · ∞" : "💣 Self-destruct · ∞")}
           <span class="transition-transform group-open:rotate-180">▾</span>
         </summary>
         <div class="flex gap-2 flex-wrap justify-center pt-2">
@@ -340,20 +333,6 @@ export default function FileUploadOptions(
           })}
         </div>
       </details>
-
-      {kind === "file" && !getSupporterPass() && (
-        <div class="text-center">
-          <button
-            type="button"
-            onClick={openPricingModal}
-            class="inline-flex items-center justify-center px-3 py-1 rounded-full border border-[#1e1714]/20 bg-[#fffef7] text-[11px] font-bold text-[#6f6158] hover:border-[#1e1714] hover:text-[#1e1714] transition-colors"
-          >
-            {isSpanish
-              ? "50 MB gratis · ¿Hasta 500 MB? Pasaporte QRBuddy 🛂"
-              : "50 MB free · Need 500 MB? QRBuddy Passport 🛂"}
-          </button>
-        </div>
-      )}
     </div>
   );
 }

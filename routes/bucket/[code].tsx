@@ -10,6 +10,10 @@ import {
 } from "../../utils/api.ts";
 import type { BucketContentMetadata } from "../../types/bucket-types.ts";
 import { type Locale, resolveRequestLocale } from "../../utils/i18n.ts";
+import {
+  getShareFooterPillCopy,
+  SHARE_FOOTER_PILL_CLASS,
+} from "../../islands/FileSlideshow.tsx";
 
 interface BucketData {
   bucket_code: string;
@@ -158,17 +162,12 @@ export default function BucketPage({ data }: PageProps<BucketPageData>) {
 
       <main class="min-h-[100dvh] w-full overflow-x-hidden flex flex-col items-center justify-center px-5 py-8 sm:p-8 bg-gradient-to-br from-qr-cream via-qr-sunsetMid to-qr-sunset1">
         <ToastManager />
-        <div class="w-full max-w-lg space-y-6">
+        <div class="w-full max-w-md space-y-4">
           {/* Header */}
-          <header class="text-center space-y-2">
-            <h1 class="text-4xl font-black text-black tracking-tight">
-              <span aria-hidden="true">{stateEmoji}</span> {lockerName}
+          <header class="text-center">
+            <h1 class="text-2xl sm:text-3xl font-black text-[#1e1714] tracking-tight">
+              {lockerName}
             </h1>
-            <p class="text-sm text-[#574c44]">
-              {bucket.is_reusable
-                ? (isSpanish ? "Persistente" : "Persistent")
-                : (isSpanish ? "De un solo uso" : "One-time")} • {stateText}
-            </p>
           </header>
 
           {/* Giant Interactive QR Code */}
@@ -193,41 +192,14 @@ export default function BucketPage({ data }: PageProps<BucketPageData>) {
             />
           </ErrorBoundary>
 
-          {/* Info */}
-          <div class="text-center space-y-2">
-            <p class="text-xs text-[#6e6058]">
-              {!bucket.is_reusable
-                ? (isSpanish
-                  ? "Este casillero se autodestruye tras una descarga"
-                  : "This locker self-destructs after one download")
-                : bucket.delete_on_download
-                ? (isSpanish
-                  ? "Cada descarga vacía el casillero, que queda esperando un archivo nuevo"
-                  : "Each download clears the locker — it then waits for a new file")
-                : (isSpanish
-                  ? "Los archivos se quedan en este casillero hasta que el dueño los reemplace"
-                  : "Files stay in this locker until the owner replaces them")}
-            </p>
-            {bucket.last_filled_at && (
-              <p class="text-xs text-[#8a7d74]">
-                {isSpanish ? "Último llenado" : "Last filled"}:{" "}
-                {new Date(bucket.last_filled_at).toLocaleString(
-                  isSpanish ? "es-MX" : undefined,
-                )}
-              </p>
-            )}
-          </div>
-
           {/* Footer — supporter perk: unbranded lockers skip the CTA */}
           {!bucket.unbranded && (
-            <footer class="text-center pt-8">
+            <footer class="text-center pt-2">
               <a
-                href="/"
-                class="text-sm text-[#6e6058] hover:text-[#1e1714] transition-colors"
+                href={isSpanish ? "/es" : "/"}
+                class={SHARE_FOOTER_PILL_CLASS}
               >
-                {isSpanish
-                  ? "← Crea tu propio casillero en QRBuddy"
-                  : "← Make your own locker at QRBuddy"}
+                {getShareFooterPillCopy(lang)}
               </a>
             </footer>
           )}

@@ -384,7 +384,7 @@ export const DEMO_CONFIGS: Record<DemoKey, DemoConfig> = {
         "Envío Pasaporte 500 MB · Límite de 5 descargas · Vigencia 30 días",
       highlightLabelEn: "Remaining Downloads",
       highlightLabelEs: "Descargas Restantes",
-      highlightValueEn: "4 of 5 downloads left (Expires automaticamente at 0)",
+      highlightValueEn: "4 of 5 downloads left (wipes at 0)",
       highlightValueEs: "4 de 5 descargas disponibles",
     },
   },
@@ -654,19 +654,21 @@ export default function DemoDestinationPage({ data }: PageProps<DemoPageData>) {
       <div class="min-h-screen flex flex-col items-center justify-start px-4 pb-12 pt-8 sm:pt-12 bg-gradient-to-br from-qr-cream via-qr-sunsetMid to-qr-sunset1 text-[#1e1714] selection:bg-pink-300 selection:text-[#1e1714]">
         <main id="main-content" class="w-full max-w-2xl space-y-6 sm:space-y-8">
           {/* Top Navigation Bar */}
-          <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center justify-between gap-2">
             <a
               href={isSpanish ? cfg.studioHrefEs : cfg.studioHrefEn}
-              class="inline-flex items-center gap-1.5 px-3.5 min-h-[38px] bg-[#fffef7] border-2 border-[#1e1714] rounded-full text-xs font-black text-[#1e1714] shadow-chunky hover:-translate-y-0.5 transition-transform"
+              class="inline-flex items-center gap-1.5 px-3.5 min-h-[38px] bg-[#fffef7] border-2 border-[#1e1714] rounded-full text-xs font-black text-[#1e1714] shadow-chunky hover:-translate-y-0.5 transition-transform whitespace-nowrap min-w-0"
             >
-              <span>{isSpanish ? cfg.studioLabelEs : cfg.studioLabelEn}</span>
+              <span class="truncate">
+                {isSpanish ? cfg.studioLabelEs : cfg.studioLabelEn}
+              </span>
             </a>
 
             <span
-              class="inline-flex items-center gap-1.5 px-3 min-h-[36px] border-2 border-[#1e1714] rounded-full text-xs font-black text-[#1e1714] shadow-chunky"
+              class="inline-flex items-center gap-1.5 px-3 min-h-[36px] border-2 border-[#1e1714] rounded-full text-xs font-black text-[#1e1714] shadow-chunky whitespace-nowrap shrink-0"
               style={{ backgroundColor: cfg.accentBg }}
             >
-              {isSpanish ? cfg.badgeEs : cfg.badgeEn}
+              {isSpanish ? "Demo en vivo" : "Live Demo"}
             </span>
           </div>
 
@@ -716,9 +718,7 @@ export default function DemoDestinationPage({ data }: PageProps<DemoPageData>) {
                 <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#fbf1e4] border-2 border-[#1e1714] text-[11px] font-black uppercase tracking-wider text-[#1e1714]">
                   <span>📱</span>
                   <span>
-                    {isSpanish
-                      ? "1. Frente de la Tarjeta · Lo que ve quien escanea"
-                      : "1. Front of the Card · What Scanners See"}
+                    {isSpanish ? "Vista al escanear" : "Scanner view"}
                   </span>
                 </div>
                 <p class="font-mono text-xs font-black uppercase tracking-wider text-[#57524b]">
@@ -732,7 +732,7 @@ export default function DemoDestinationPage({ data }: PageProps<DemoPageData>) {
                 </p>
               </div>
 
-              <div class="shrink-0 flex flex-col items-center bg-[#fbf1e4] border-2 border-[#1e1714] rounded-2xl p-2.5 shadow-[3px_3px_0_#1e1714] self-start sm:self-center">
+              <div class="shrink-0 flex flex-col items-center bg-[#fbf1e4] border-2 border-[#1e1714] rounded-2xl p-2.5 shadow-[3px_3px_0_#1e1714] self-center">
                 <img
                   src={qrDataUrl}
                   alt="Sample QR code"
@@ -806,9 +806,7 @@ export default function DemoDestinationPage({ data }: PageProps<DemoPageData>) {
                 <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#f8de7e] border-2 border-[#1e1714] text-[11px] font-black uppercase tracking-wider text-[#1e1714]">
                   <span>📊</span>
                   <span>
-                    {isSpanish
-                      ? "2. Reverso del QR · Panel de Estadísticas y Ruta"
-                      : "2. Back of the Card · Owner Stats & Live Routing"}
+                    {isSpanish ? "Panel del dueño" : "Owner stats"}
                   </span>
                 </div>
                 <h2 class="text-xl sm:text-2xl font-black text-[#1e1714] tracking-tight">
@@ -820,7 +818,7 @@ export default function DemoDestinationPage({ data }: PageProps<DemoPageData>) {
 
               <div class="flex items-center gap-2">
                 <span class="px-2.5 py-1 rounded-full border-2 border-[#1e1714] bg-[#9ef0c8] text-xs font-black text-[#1e1714]">
-                  Active ✓
+                  {isSpanish ? "Activo ✓" : "Active ✓"}
                 </span>
                 <span class="px-2.5 py-1 rounded-full border-2 border-[#1e1714] bg-[#fffef7] font-mono text-xs font-black text-[#1e1714]">
                   /r?code={cfg.stats.shortCode}
@@ -962,7 +960,7 @@ export default function DemoDestinationPage({ data }: PageProps<DemoPageData>) {
           </section>
 
           {/* Bottom Passport Callout */}
-          <div class="bg-[#1e1714] text-[#fffef7] border-3 border-[#1e1714] rounded-2xl px-5 py-3.5 shadow-chunky flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-black">
+          <div class="bg-[#1e1714] text-[#fffef7] border-3 border-[#1e1714] rounded-2xl px-5 py-3.5 shadow-chunky flex flex-wrap items-center justify-center sm:justify-between text-center sm:text-left gap-2 text-xs sm:text-sm font-black">
             <span>
               {isSpanish
                 ? "Códigos estáticos y 5 links editables gratis · Pasaporte 100 links + 90 días de estadísticas"

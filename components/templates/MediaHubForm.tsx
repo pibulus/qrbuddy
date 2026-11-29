@@ -22,8 +22,6 @@ export default function MediaHubForm(
   const isSpanish = getClientLocale(lang) === "es";
   const [file, setFile] = useState<File | null>(null);
   const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [creator, setCreator] = useState("");
   const [isPasswordProtected, setIsPasswordProtected] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -77,8 +75,6 @@ export default function MediaHubForm(
         file,
         metadata: {
           title,
-          description,
-          creator,
         },
         password: isPasswordProtected ? pinValue : null,
         onComplete: (success: boolean) => {
@@ -86,8 +82,6 @@ export default function MediaHubForm(
           if (success) {
             setFile(null);
             setTitle("");
-            setDescription("");
-            setCreator("");
             setIsPasswordProtected(false);
             resetPin();
             onCreated?.();
@@ -158,47 +152,17 @@ export default function MediaHubForm(
         </p>
       )}
 
-      {/* Metadata Inputs */}
-      <div class="space-y-2">
-        <span class="qr-field-label">
-          <span class="qr-section-pip" aria-hidden="true" />
-          <span>
-            {isSpanish
-              ? "Detalles de la tarjeta (opcional)"
-              : "Card Details (optional)"}
-          </span>
-        </span>
-        <input
-          type="text"
-          value={title}
-          onInput={(e) => setTitle((e.target as HTMLInputElement).value)}
-          placeholder={isSpanish
-            ? "Título (ej. Mezcla de estudio, Menú de la cena)"
-            : "Title (e.g. Studio Mix, Dinner Menu)"}
-          class="qr-input text-sm"
-        />
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <input
-            type="text"
-            value={creator}
-            onInput={(e) => setCreator((e.target as HTMLInputElement).value)}
-            placeholder={isSpanish
-              ? "Creador / anfitrión (opcional)"
-              : "Creator / host (optional)"}
-            class="qr-input text-xs"
-          />
-          <input
-            type="text"
-            value={description}
-            onInput={(e) =>
-              setDescription((e.target as HTMLInputElement).value)}
-            placeholder={isSpanish
-              ? "Nota corta (opcional)"
-              : "Short note (optional)"}
-            class="qr-input text-xs"
-          />
-        </div>
-      </div>
+      {/* Optional Title Input */}
+      <input
+        type="text"
+        value={title}
+        onInput={(e) => setTitle((e.target as HTMLInputElement).value)}
+        placeholder={isSpanish
+          ? "Título (opcional, ej. Mezcla o Menú)"
+          : "Title (optional, e.g. Studio Mix, Dinner Menu)"}
+        aria-label={isSpanish ? "Título (opcional)" : "Title (optional)"}
+        class="qr-input text-base sm:text-sm"
+      />
 
       {/* Password Toggle */}
       <div class="flex items-center justify-between gap-3 px-3 py-2 bg-[#fbf1e4] rounded-xl border-2 border-[#1e1714]/20">
@@ -294,8 +258,8 @@ export default function MediaHubForm(
 
       <p class="text-[11px] font-medium text-center text-[#6e6058]">
         {isSpanish
-          ? "Los archivos siguen activos 30 días después de la última descarga."
-          : "Files stay live for 30 days after the latest download."}
+          ? "Activo por 30 días tras cada descarga."
+          : "Stays live 30 days after each download."}
       </p>
     </div>
   );

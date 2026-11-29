@@ -25,6 +25,7 @@ function metadataUnavailable(retryAfter = "5", lang: Locale = "en") {
 
 interface FileData {
   fileId: string;
+  shareUrl?: string;
   fileName: string;
   fileSize: number;
   maxDownloads: number;
@@ -107,6 +108,13 @@ export const handler: Handlers = {
       }
 
       const fileData: FileData = await response.json();
+      const requestUrl = new URL(req.url);
+      const baseOrigin = Deno.env.get("APP_URL") ||
+        (Deno.env.get("DENO_DEPLOYMENT_ID")
+          ? "https://qrbuddy.app"
+          : requestUrl.origin);
+      fileData.shareUrl =
+        `${baseOrigin}${requestUrl.pathname}${requestUrl.search}`;
       fileData.unbranded = Boolean(fileData.unbranded);
       // ?lang= wins, then the share's own language, then /es path and
       // Accept-Language.

@@ -38,18 +38,18 @@ export default function PasswordUnlock({
                 pinDigits.filter(Boolean).length
               } of ${pinDigits.length} digits entered`}
           </p>
-          <div class="flex justify-center gap-4" aria-hidden="true">
+          <div class="flex justify-center gap-3" aria-hidden="true">
             {pinDigits.map((digit, index) => (
               <div
                 key={`pin-${index}`}
-                class="w-12 h-14 bg-white border-3 border-black rounded-2xl flex items-center justify-center text-3xl font-black"
+                class="w-12 h-13 bg-[#fffef7] border-2 border-[#1e1714] rounded-2xl flex items-center justify-center text-2xl font-black text-[#1e1714] shadow-[0_2px_0_#1e1714]"
               >
                 {digit ? "•" : ""}
               </div>
             ))}
           </div>
           <div
-            class="grid grid-cols-3 gap-3"
+            class="grid grid-cols-3 gap-2"
             role="group"
             aria-label={isSpanish ? "Teclado de PIN" : "PIN keypad"}
           >
@@ -71,10 +71,10 @@ export default function PasswordUnlock({
                 <button
                   key={`keypad-${key}`}
                   type="button"
-                  class={`min-h-[48px] rounded-2xl text-lg font-black border-3 border-black bg-white hover:-translate-y-0.5 transition ${
+                  class={`min-h-[46px] rounded-2xl text-base font-black border-2 transition active:translate-y-px ${
                     key === "clear" || key === "back"
-                      ? "text-[#574c44]"
-                      : "text-[#1e1714]"
+                      ? "border-[#1e1714]/30 bg-[#fbf1e4] text-[#4a3f39] hover:border-[#1e1714]"
+                      : "border-[#1e1714] bg-[#fffef7] text-[#1e1714] shadow-[0_2px_0_#1e1714] hover:bg-amber-100"
                   }`}
                   onClick={() => onKeypadPress(String(key))}
                   aria-label={key === "back"
@@ -103,23 +103,23 @@ export default function PasswordUnlock({
           aria-label={isSpanish
             ? "Contraseña del casillero"
             : "Locker password"}
-          class="w-full px-4 py-3 border-3 border-black rounded-xl text-lg"
+          class="w-full px-4 py-2.5 bg-[#fffef7] border-2 border-[#1e1714] rounded-2xl text-base font-bold text-[#1e1714] focus:outline-none focus:shadow-[0_2px_0_#1e1714,0_0_0_3px_rgba(255,190,11,0.35)] transition-[box-shadow]"
         />
       )}
 
-      <div class="flex items-center justify-between text-[11px] text-[#6e6058]">
+      <div class="grid grid-cols-2 gap-2">
         <button
           type="button"
-          class="min-h-[44px] underline"
+          class="min-h-[40px] rounded-xl border-2 border-[#1e1714]/25 bg-[#fffef7] text-xs font-black text-[#4a3f39] hover:border-[#1e1714] hover:text-[#1e1714] transition-colors"
           onClick={onToggleMode}
         >
           {useManualPassword
-            ? (isSpanish ? "Usar teclado numérico" : "Use keypad")
+            ? (isSpanish ? "Usar teclado PIN" : "Use keypad")
             : (isSpanish ? "Usar teclado" : "Use keyboard")}
         </button>
         <button
           type="button"
-          class="min-h-[44px] underline"
+          class="min-h-[40px] rounded-xl border-2 border-[#1e1714]/25 bg-[#fffef7] text-xs font-black text-[#4a3f39] hover:border-[#1e1714] hover:text-[#1e1714] transition-colors"
           onClick={onCancel}
         >
           {isSpanish ? "Cancelar" : "Cancel"}

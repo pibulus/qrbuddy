@@ -75,7 +75,7 @@ export default function ShareActions(
           type="button"
           onClick={handleCopyLink}
           aria-label={isSpanish ? "Copiar enlace" : "Copy share link"}
-          class="flex-1 min-h-[44px] px-3.5 py-2 bg-[#fffef7] text-[#1e1714] border-2 border-[#1e1714] rounded-2xl text-xs sm:text-sm font-black flex items-center justify-center gap-1.5 shadow-chunky hover:bg-amber-100 active:translate-y-px transition"
+          class="flex-1 min-h-[44px] px-3.5 py-2 bg-[#fffef7] text-[#1e1714] border-2 border-[#1e1714] rounded-2xl text-xs sm:text-sm font-black flex items-center justify-center gap-1.5 shadow-chunky hover:bg-amber-100 active:translate-y-px transition whitespace-nowrap"
         >
           {isSpanish ? "Copiar enlace" : "Copy link"}
         </button>
@@ -85,7 +85,7 @@ export default function ShareActions(
             type="button"
             onClick={handleNativeShare}
             aria-label={isSpanish ? "Compartir enlace del QR" : "Share QR link"}
-            class="min-h-[44px] px-4 py-2 bg-[var(--qr-theme-tint-strong,#fbcfe8)] text-[#1e1714] border-2 border-[#1e1714] rounded-2xl text-xs sm:text-sm font-black shadow-chunky hover:opacity-90 active:translate-y-px transition shrink-0"
+            class="min-h-[44px] px-4 py-2 bg-[var(--qr-theme-tint-strong,#fbcfe8)] text-[#1e1714] border-2 border-[#1e1714] rounded-2xl text-xs sm:text-sm font-black shadow-chunky hover:opacity-90 active:translate-y-px transition shrink-0 whitespace-nowrap"
           >
             {isSpanish ? "Compartir" : "Share"}
           </button>

@@ -78,7 +78,7 @@ interface OwnerMeta {
 }
 
 const PILL =
-  "min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-2xl border-2 border-[#1e1714] px-2.5 text-xs font-black shadow-[0_2px_0_#1e1714] transition-all hover:-translate-y-0.5 active:translate-y-px active:shadow-none disabled:opacity-50 disabled:hover:translate-y-0";
+  "min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-2xl border-2 border-[#1e1714] px-2.5 text-xs font-black shadow-[0_2px_0_#1e1714] transition-all hover:-translate-y-0.5 active:translate-y-px active:shadow-none disabled:opacity-50 disabled:hover:translate-y-0 whitespace-nowrap";
 
 const RANGES: { id: StatsRange; label: string; es: string }[] = [
   { id: "today", label: "Today", es: "Hoy" },
@@ -675,8 +675,7 @@ export default function OwnerStrip(
                           "Beneficio del Pasaporte QRBuddy: la insignia de QRBuddy está oculta en este enlace",
                         )}
                       >
-                        🛂{" "}
-                        {t("Clean White-Label Active", "Marca blanca activa")}
+                        🛂 {t("White-label", "Sin marca")}
                       </button>
                     )}
                   </div>
@@ -996,10 +995,10 @@ export default function OwnerStrip(
                             )}
 
                             {/* 2. ⏱️ Hang Time & Completion + 🧭 Farthest Stamp */}
-                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                            <div class="grid grid-cols-3 gap-1.5">
                               <div class="bg-[#fffef7] border-2 border-[#1e1714] rounded-xl p-2 text-center flex flex-col justify-between min-w-0">
                                 <span class="text-[10px] font-black uppercase tracking-wider text-[#57524b] truncate">
-                                  {t("Avg. Hang Time", "Tiempo promedio")}
+                                  {t("Avg. Time", "Tiempo")}
                                 </span>
                                 <span class="mt-0.5 text-xs sm:text-sm font-black text-[#1e1714] leading-tight truncate">
                                   {formatDwellSeconds(card.avgDwellSeconds)}
@@ -1007,7 +1006,7 @@ export default function OwnerStrip(
                               </div>
                               <div class="bg-[#fffef7] border-2 border-[#1e1714] rounded-xl p-2 text-center flex flex-col justify-between min-w-0">
                                 <span class="text-[10px] font-black uppercase tracking-wider text-[#57524b] truncate">
-                                  {t("Completion Rate", "Tasa de finalización")}
+                                  {t("Completed", "Completo")}
                                 </span>
                                 <span class="mt-0.5 text-xs sm:text-sm font-black text-[#1e1714] leading-tight truncate">
                                   {card.completionRate !== null
@@ -1017,9 +1016,9 @@ export default function OwnerStrip(
                                     : "—"}
                                 </span>
                               </div>
-                              <div class="col-span-2 sm:col-span-1 bg-[#fffef7] border-2 border-[#1e1714] rounded-xl p-2 text-center flex flex-col justify-between min-w-0">
+                              <div class="bg-[#fffef7] border-2 border-[#1e1714] rounded-xl p-2 text-center flex flex-col justify-between min-w-0">
                                 <span class="text-[10px] font-black uppercase tracking-wider text-[#57524b] truncate">
-                                  {t("Farthest Scan", "Escaneo más lejano")}
+                                  {t("Farthest", "Más lejano")}
                                 </span>
                                 <span
                                   class="mt-0.5 text-[11px] font-black text-[#1e1714] leading-tight truncate"
@@ -1110,51 +1109,29 @@ export default function OwnerStrip(
               )}
 
             {/* Verbs */}
-            <div class="grid grid-cols-3 gap-2">
-              {canEditPayload
-                ? (
-                  <button
-                    type="button"
-                    onClick={() => fileInput.current?.click()}
-                    disabled={mutationBusy || files.length >= 10}
-                    class={`${PILL} bg-[#ffbe0b] hover:bg-[#ffd04a] text-[#1e1714]`}
-                    title={files.length >= 10
-                      ? t(
-                        "A share holds up to 10 items",
-                        "Un enlace admite hasta 10 elementos",
-                      )
-                      : ""}
-                  >
-                    {busy === "append"
-                      ? t("Adding…", "Agregando…")
-                      : isSpanish
-                      ? `+ Agregar ${
-                        kind === "playlist" ? "canciones" : "fotos"
-                      }`
-                      : `+ Add ${kind === "playlist" ? "tracks" : "photos"}`}
-                  </button>
-                )
-                : (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      addToast(
-                        isLimited
-                          ? t(
-                            "This one self-destructs, so what's inside is frozen.",
-                            "Este se autodestruye, así que su contenido queda congelado.",
-                          )
-                          : t(
-                            "Single files can't grow — make a slideshow or mixtape.",
-                            "Un archivo suelto no puede crecer: hacer una presentación o mixtape.",
-                          ),
-                        4000,
-                      )}
-                    class={`${PILL} bg-[#fffef7] text-[#1e1714] opacity-60`}
-                  >
-                    {t("+ Add", "+ Agregar")}
-                  </button>
-                )}
+            <div
+              class={`grid gap-2 ${
+                canEditPayload ? "grid-cols-3" : "grid-cols-2"
+              }`}
+            >
+              {canEditPayload && (
+                <button
+                  type="button"
+                  onClick={() => fileInput.current?.click()}
+                  disabled={mutationBusy || files.length >= 10}
+                  class={`${PILL} bg-[#ffbe0b] hover:bg-[#ffd04a] text-[#1e1714]`}
+                  title={files.length >= 10
+                    ? t(
+                      "A share holds up to 10 items",
+                      "Un enlace admite hasta 10 elementos",
+                    )
+                    : ""}
+                >
+                  {busy === "append"
+                    ? t("Adding…", "Agregando…")
+                    : t("+ Add", "+ Agregar")}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setShowVibe((v) => !v)}
@@ -1195,7 +1172,7 @@ export default function OwnerStrip(
               <div class="qr-menu-pod px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
                 <span class="qr-section-eyebrow whitespace-nowrap">
                   <span class="qr-section-pip bg-[#ffbe0b]" />
-                  🎲 {isSpanish ? "Ruleta (QR / Link)" : "Roulette draw"}
+                  🎲 {isSpanish ? "Ruleta" : "Roulette"}
                 </span>
                 <div class="inline-flex items-center rounded-xl border-2 border-[#1e1714] bg-[#efe9dc] p-0.5 gap-0.5">
                   <button
@@ -1373,10 +1350,7 @@ export default function OwnerStrip(
           if (list) void appendFiles(Array.from(list));
         }}
       />
-      <div
-        class="sr-only pointer-events-none h-0 overflow-hidden"
-        aria-hidden="true"
-      >
+      <div class="hidden" aria-hidden="true">
         <QRCanvas
           url={qrUrl}
           style={qrStyle}

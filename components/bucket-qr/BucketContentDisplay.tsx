@@ -40,22 +40,22 @@ export default function BucketContentDisplay({
         (contentMetadata.title || contentMetadata.description ||
           contentMetadata.creator) &&
         (
-          <div class="text-center space-y-2 animate-slide-down">
+          <div class="text-center space-y-1.5 animate-slide-down">
             {typeof contentMetadata.title === "string" &&
               contentMetadata.title && (
-              <h1 class="text-3xl font-black text-[#1e1714] leading-tight">
+              <h2 class="text-xl sm:text-2xl font-black text-[#1e1714] leading-tight">
                 {contentMetadata.title}
-              </h1>
+              </h2>
             )}
             {typeof contentMetadata.creator === "string" &&
               contentMetadata.creator && (
-              <p class="text-sm font-bold text-[#6e6058] uppercase tracking-wide">
+              <p class="text-xs font-black text-[#6e6058] uppercase tracking-wide">
                 {isSpanish ? "Por" : "By"} {contentMetadata.creator}
               </p>
             )}
             {typeof contentMetadata.description === "string" &&
               contentMetadata.description && (
-              <p class="text-lg text-[#4a3f39] max-w-md mx-auto leading-relaxed">
+              <p class="text-sm sm:text-base text-[#4a3f39] max-w-md mx-auto leading-relaxed">
                 {contentMetadata.description}
               </p>
             )}
@@ -67,8 +67,8 @@ export default function BucketContentDisplay({
         {/* Text Preview */}
         {contentType === "text" && contentMetadata?.content && (
           <div
-            class={`border-4 border-black rounded-xl p-6 shadow-chunky relative overflow-hidden ${
-              TEXT_CARD_THEMES[style]?.card ?? "bg-white"
+            class={`border-3 border-[#1e1714] rounded-3xl p-5 shadow-chunky relative overflow-hidden ${
+              TEXT_CARD_THEMES[style]?.card ?? "bg-[#fffef7]"
             }`}
           >
             <div
@@ -101,45 +101,45 @@ export default function BucketContentDisplay({
           <div class="space-y-4">
             {/* If metadata is redacted (null), show generic locked state */}
             {!contentMetadata && !previewUrl && (
-              <div class="bg-[#fbf1e4] border-4 border-black rounded-xl p-8 text-center shadow-chunky">
-                <span class="text-5xl block mb-4">🔒</span>
-                <h3 class="text-xl font-bold text-[#4a3f39] mb-2">
-                  {isSpanish ? "Archivo protegido" : "Secure File"}
-                </h3>
-                <p class="text-[#574c44]">
+              <div class="bg-[#fbf1e4] border-3 border-[#1e1714] rounded-3xl p-6 text-center shadow-chunky space-y-2">
+                <span class="text-4xl block">🔒</span>
+                <h2 class="text-lg font-black text-[#1e1714]">
+                  {isSpanish ? "Archivo protegido" : "Protected file"}
+                </h2>
+                <p class="text-xs font-bold text-[#574c44]">
                   {isSpanish
-                    ? "Ingresa la contraseña para ver los detalles y descargar"
-                    : "Enter password to view details and download"}
+                    ? "Ingresa la clave para ver y descargar."
+                    : "Enter the code to view and download."}
                 </p>
               </div>
             )}
 
             {/* Inline media preview (open lockers only — non-destructive) */}
             {previewUrl && (
-              <div class="bg-white border-4 border-black rounded-xl p-3 shadow-chunky animate-scale-in">
+              <div class="bg-[#fffef7] border-3 border-[#1e1714] rounded-3xl p-3 shadow-chunky animate-scale-in">
                 {previewMime.startsWith("image/") && (
                   <img
                     src={previewUrl}
                     alt={contentMetadata?.filename ??
                       (isSpanish ? "Imagen compartida" : "Shared image")}
-                    class="w-full max-h-[70vh] object-contain rounded-lg"
+                    class="w-full max-h-[70vh] object-contain rounded-2xl"
                   />
                 )}
                 {previewMime.startsWith("video/") && (
                   <video
                     controls
                     src={previewUrl}
-                    class="w-full max-h-[70vh] rounded-lg bg-black"
+                    class="w-full max-h-[70vh] rounded-2xl bg-black"
                   />
                 )}
                 {previewMime.startsWith("audio/") && (
-                  <div class="p-4 text-center space-y-3">
-                    <span class="text-5xl block">🎵</span>
+                  <div class="p-3 text-center space-y-2.5">
+                    <span class="text-4xl block">🎵</span>
                     <audio controls src={previewUrl} class="w-full" />
                   </div>
                 )}
                 {contentMetadata?.filename && (
-                  <p class="text-xs text-[#6e6058] text-center mt-2 truncate">
+                  <p class="text-xs font-bold text-[#5c4f47] text-center mt-2 truncate">
                     {contentMetadata.filename}
                   </p>
                 )}
@@ -148,21 +148,14 @@ export default function BucketContentDisplay({
 
             {/* File Info Card - shows file details without destructive preview */}
             {contentMetadata && !previewUrl && (
-              <div class="bg-white border-4 border-black rounded-xl p-6 shadow-chunky text-center">
-                <span class="text-5xl block mb-3">{bucketFileGlyph}</span>
-                <p class="text-xs font-black uppercase tracking-wide text-[#8a7d74] mb-1">
-                  {bucketFileKind}
-                </p>
-                <p class="font-bold text-lg truncate">
+              <div class="bg-[#fffef7] border-3 border-[#1e1714] rounded-3xl p-5 shadow-chunky text-center space-y-1.5">
+                <span class="text-4xl block mb-1">{bucketFileGlyph}</span>
+                <p class="font-black text-base sm:text-lg text-[#1e1714] break-words">
                   {contentMetadata.filename}
                 </p>
-                {bucketFileSizeLabel && (
-                  <p class="text-sm text-[#6e6058] mt-1">
-                    {bucketFileSizeLabel}
-                  </p>
-                )}
-                <p class="text-xs text-[#8a7d74] mt-1">
-                  {contentMetadata.mimetype}
+                <p class="text-xs font-bold text-[#5c4f47]">
+                  {bucketFileKind}
+                  {bucketFileSizeLabel ? ` · ${bucketFileSizeLabel}` : ""}
                 </p>
               </div>
             )}

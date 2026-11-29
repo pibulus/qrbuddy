@@ -41,17 +41,6 @@ export default function CompletionState({
     : isFilePage
     ? (isSpanish ? "Página de descarga lista" : "Download page ready")
     : (isSpanish ? "Buzón listo para compartir" : "Locker ready to share");
-  const description = isTextCard
-    ? (isSpanish
-      ? "Envía este link o QR para que la gente lea tu nota en QRBuddy."
-      : "Send this link or QR so people can read the note on QRBuddy.")
-    : isFilePage
-    ? (isSpanish
-      ? "Envía este link o QR para que alguien descargue tu archivo."
-      : "Send this link or QR so someone can download the file.")
-    : (isSpanish
-      ? "Envía este link o QR para que la gente suba archivos al buzón."
-      : "Send this link or QR so people can upload into the locker.");
   const statusLabel = isTextCard
     ? (isSpanish ? "Nota" : "Text card")
     : isFilePage
@@ -65,25 +54,22 @@ export default function CompletionState({
 
   return (
     <div class="space-y-5 animate-slide-down">
-      <section class="rounded-2xl border-3 border-black bg-qr-cream p-4 sm:p-5 shadow-chunky space-y-4">
-        <div class="flex items-start gap-3">
-          <span class="w-12 h-12 rounded-xl border-2 border-black bg-white flex items-center justify-center text-2xl shrink-0">
-            {isTextCard ? "T" : isFilePage ? "📄" : "🪣"}
+      <section class="rounded-3xl border-3 border-[#1e1714] bg-qr-cream p-4 sm:p-5 shadow-chunky space-y-4">
+        <div class="flex items-center gap-3">
+          <span class="w-11 h-11 rounded-2xl border-2 border-[#1e1714] bg-[#fffef7] flex items-center justify-center text-xl shrink-0 shadow-[2px_2px_0_#1e1714]">
+            {isTextCard ? "💌" : isFilePage ? "📄" : "🪣"}
           </span>
           <div class="min-w-0">
             <p class="text-xs uppercase tracking-wide text-[#574c44] font-black">
               {statusLabel}
             </p>
-            <h3 class="text-2xl font-black text-[#1e1714] leading-tight">
+            <h3 class="text-xl sm:text-2xl font-black text-[#1e1714] leading-tight">
               {title}
             </h3>
-            <p class="text-sm text-[#574c44] mt-1">
-              {description}
-            </p>
           </div>
         </div>
 
-        <div class="mx-auto w-full max-w-[240px] sm:max-w-[280px]">
+        <div class="mx-auto w-full max-w-[220px] pb-3">
           <QRCanvas
             url={url}
             style={completionQrStyle}
@@ -92,11 +78,8 @@ export default function CompletionState({
           />
         </div>
 
-        <div class="rounded-xl border-2 border-black bg-white p-3">
-          <p class="text-[11px] font-black uppercase tracking-wide text-[#6e6058] mb-1">
-            {isSpanish ? "Link para compartir" : "Share link"}
-          </p>
-          <p class="text-sm font-bold text-[#1e1714] break-all">
+        <div class="rounded-xl border-2 border-[#1e1714] bg-[#fffef7] px-3 py-2 text-center">
+          <p class="text-xs font-mono font-bold text-[#1e1714] break-all">
             {bucketUrl}
           </p>
         </div>
