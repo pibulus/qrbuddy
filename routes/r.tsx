@@ -39,12 +39,17 @@ function readCookie(req: Request, name: string): string {
   return "";
 }
 
+const SHORT_CODE_RE = /^[A-Za-z0-9_-]{2,64}$/;
+
 function unlockCookieHeader(
   req: Request,
   shortCode: string,
   token: string,
 ): string {
-  const secure = new URL(req.url).protocol === "https:" ? "; Secure" : "";
+  const isHttps =
+    req.headers.get("x-forwarded-proto") === "https" ||
+    new URL(req.url).protocol === "https:";
+  const secure = isHttps ? "; Secure" : "";
   return `${unlockCookieName(shortCode)}=${
     encodeURIComponent(token)
   }; Path=/r; Max-Age=${UNLOCK_COOKIE_MAX_AGE}; HttpOnly; SameSite=Lax${secure}`;
@@ -268,10 +273,9 @@ async function handleUpstreamResponse(
 export const handler: Handlers = {
   async GET(req, _ctx) {
     const url = new URL(req.url);
-    const shortCode = url.searchParams.get("code");
+    const shortCode = url.searchParams.get("code")?.trim() ?? "";
 
-    if (!shortCode) {
-      // No code provided, redirect to home
+    if (!shortCode || !SHORT_CODE_RE.test(shortCode)) {
       return new Response(null, {
         status: 302,
         headers: { Location: "/" },
@@ -309,9 +313,13 @@ export const handler: Handlers = {
    */
   async POST(req, _ctx) {
     const url = new URL(req.url);
-    const shortCode = url.searchParams.get("code");
-    if (!shortCode) {
+    const shortCode = url.searchParams.get("code")?.trim() ?? "";
+    if (!shortCode || !SHORT_CODE_RE.test(shortCode)) {
       return new Response(null, { status: 302, headers: { Location: "/" } });
+    }
+    const cl = Number(req.headers.get("content-length") || 0);
+    if (Number.isFinite(cl) && cl > 16_384) {
+      return new Response("Payload too large", { status: 413 });
     }
 
     const supabaseUrl = getSupabaseUrl();

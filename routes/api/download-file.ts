@@ -19,11 +19,15 @@ function downloadUnavailable(retryAfter = "5") {
 export const handler: Handlers = {
   async GET(req) {
     const url = new URL(req.url);
-    const fileId = url.searchParams.get("id");
+    const fileId = url.searchParams.get("id")?.trim() ?? "";
     const pathParam = url.searchParams.get("path");
     const downloadParam = url.searchParams.get("download");
 
-    if (!fileId) {
+    if (
+      !fileId ||
+      !/^[A-Za-z0-9_-]{3,128}$/.test(fileId) ||
+      (pathParam && (pathParam.length > 256 || pathParam.includes("..")))
+    ) {
       return new Response(null, {
         status: 302,
         headers: { Location: "/boom" },

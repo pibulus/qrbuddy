@@ -1,6 +1,71 @@
 import { Handlers } from "$fresh/server.ts";
 
 const MAX_REDIRECTS = 5;
+const MAX_PEEK_BUCKETS = 4096;
+const PEEK_PER_MIN = 30;
+const PEEK_PER_DAY = 200;
+
+const ALLOWED_ORIGINS = new Set([
+  "https://qrbuddy.app",
+  "https://www.qrbuddy.app",
+]);
+
+const minBuckets = new Map<string, { count: number; resetAt: number }>();
+const dayBuckets = new Map<string, { day: string; count: number }>();
+
+function getClientIp(req: Request): string {
+  const cf = req.headers.get("cf-connecting-ip")?.trim();
+  if (cf) return cf;
+  const xff = req.headers.get("x-forwarded-for");
+  if (xff) {
+    const parts = xff.split(",").map((s) => s.trim()).filter(Boolean);
+    if (parts.length) return parts[parts.length - 1];
+  }
+  return "unknown";
+}
+
+function isAllowedOrigin(req: Request): boolean {
+  const isProd = Boolean(Deno.env.get("DENO_DEPLOYMENT_ID")) ||
+    Deno.env.get("ENV") === "production";
+  if (!isProd) return true;
+  const origin = req.headers.get("origin")?.trim() || "";
+  if (origin) return ALLOWED_ORIGINS.has(origin);
+  const fetchSite = (req.headers.get("sec-fetch-site") || "").toLowerCase();
+  if (fetchSite === "same-origin") return true;
+  const referer = req.headers.get("referer")?.trim() || "";
+  if (referer) {
+    try {
+      return ALLOWED_ORIGINS.has(new URL(referer).origin);
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
+
+function checkPeekRateLimit(ip: string): boolean {
+  const now = Date.now();
+  if (minBuckets.size > MAX_PEEK_BUCKETS) {
+    for (const [k, v] of minBuckets) if (v.resetAt <= now) minBuckets.delete(k);
+  }
+  const m = minBuckets.get(ip);
+  if (!m || m.resetAt <= now) {
+    minBuckets.set(ip, { count: 1, resetAt: now + 60_000 });
+  } else {
+    if (m.count >= PEEK_PER_MIN) return false;
+    m.count += 1;
+  }
+
+  const day = new Date(now).toISOString().slice(0, 10);
+  if (dayBuckets.size > MAX_PEEK_BUCKETS) {
+    for (const [k, v] of dayBuckets) if (v.day !== day) dayBuckets.delete(k);
+  }
+  const d = dayBuckets.get(ip);
+  const nextDay = d && d.day === day ? d.count + 1 : 1;
+  if (nextDay > PEEK_PER_DAY) return false;
+  dayBuckets.set(ip, { day, count: nextDay });
+  return true;
+}
 
 export function isPrivateHost(hostname: string): boolean {
   const lower = hostname
@@ -8,42 +73,110 @@ export function isPrivateHost(hostname: string): boolean {
     .replace(/^\[|\]$/g, "")
     .replace(/\.+$/, "");
   if (
+    !lower ||
     lower === "localhost" ||
+    lower.endsWith(".localhost") ||
     lower.endsWith(".local") ||
     lower.endsWith(".internal") ||
     lower.endsWith(".lan") ||
-    lower.endsWith(".home")
+    lower.endsWith(".home") ||
+    lower.endsWith(".arpa")
   ) {
     return true;
   }
 
-  // Check IPv4 private / loopback / link-local ranges
+  // IPv4 private / loopback / link-local / CGNAT / multicast / reserved
   const ipv4Regex = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
   const match = lower.match(ipv4Regex);
   if (match) {
-    const [, a, b] = match.map(Number);
-    if (a === 10) return true;
-    if (a === 127) return true;
-    if (a === 0) return true;
+    const [, a, b, c, d] = match.map(Number);
+    if (a > 255 || b > 255 || c > 255 || d > 255) return true;
+    if (a === 0 || a === 10 || a === 127) return true;
     if (a === 169 && b === 254) return true;
     if (a === 172 && b >= 16 && b <= 31) return true;
     if (a === 192 && b === 168) return true;
-    if (a === 100 && b >= 64 && b <= 127) return true; // Carrier-grade NAT
+    if (a === 100 && b >= 64 && b <= 127) return true;
+    if (a === 192 && b === 0 && (c === 0 || c === 2)) return true;
+    if (a === 198 && (b === 18 || b === 19)) return true;
+    if (a >= 224) return true;
+    return false;
   }
 
-  // Check IPv6 loopback / unique local / link-local / IPv4-mapped IPv6
+  // IPv6 loopback / unspecified / ULA (fc00::/7) / link-local (fe80::/10) /
+  // multicast (ff00::/8) / IPv4-mapped & compatible forms
   if (
     lower === "::1" ||
     lower === "::" ||
-    lower.startsWith("::ffff:") ||
+    lower.includes("::ffff:") ||
     lower.startsWith("0:0:0:0:0:ffff:") ||
-    lower.startsWith("fc") ||
-    lower.startsWith("fd") ||
-    lower.startsWith("fe80:")
+    lower.startsWith("64:ff9b:") ||
+    /^f[cd][0-9a-f]{2}:/.test(lower) ||
+    /^fe[89ab][0-9a-f]:/.test(lower) ||
+    /^ff[0-9a-f]{2}:/.test(lower) ||
+    lower.startsWith("fc") && lower.includes(":") ||
+    lower.startsWith("fd") && lower.includes(":")
   ) {
     return true;
   }
+
+  // Reject single-label hostnames (e.g. Docker container names on CHONK LAN)
+  if (!lower.includes(".") && !lower.includes(":")) {
+    return true;
+  }
+
   return false;
+}
+
+function isIpLiteral(hostname: string): boolean {
+  const clean = hostname.replace(/^\[|\]$/g, "");
+  return /^\d{1,3}(?:\.\d{1,3}){3}$/.test(clean) || clean.includes(":");
+}
+
+export type DnsResolver = (
+  hostname: string,
+  recordType: "A" | "AAAA",
+) => Promise<string[]>;
+
+let dnsResolver: DnsResolver = (hostname, recordType) =>
+  Deno.resolveDns(hostname, recordType);
+
+export function setDnsResolverForTest(fn: DnsResolver | null) {
+  dnsResolver = fn ?? ((h, t) => Deno.resolveDns(h, t));
+}
+
+/**
+ * Resolve DNS for every target & redirect hop BEFORE fetching so a public
+ * hostname pointing at 127.0.0.1 / 192.168.0.x / 10.x cannot probe CHONK LAN.
+ */
+async function assertPublicTarget(url: URL): Promise<string | null> {
+  if (url.port && url.port !== "80" && url.port !== "443") {
+    return "Only standard HTTP/HTTPS ports (80/443) are allowed";
+  }
+  if (isPrivateHost(url.hostname)) {
+    return "Internal or private addresses not allowed";
+  }
+  if (isIpLiteral(url.hostname)) {
+    return null;
+  }
+
+  const resolvedIps: string[] = [];
+  for (const recordType of ["A", "AAAA"] as const) {
+    try {
+      const ips = await dnsResolver(url.hostname, recordType);
+      for (const ip of ips) resolvedIps.push(ip);
+    } catch {
+      // One record family may be absent; we verify at least one public IP exists below.
+    }
+  }
+  if (resolvedIps.length === 0) {
+    return "Host did not resolve to a public address";
+  }
+  for (const ip of resolvedIps) {
+    if (isPrivateHost(ip)) {
+      return "Internal or private addresses not allowed";
+    }
+  }
+  return null;
 }
 
 export function buildScreenshotUrl(finalUrl: string): string {
@@ -61,7 +194,6 @@ export function buildScreenshotUrl(finalUrl: string): string {
 }
 
 export function extractMeta(html: string, finalUrl: string) {
-  // Title
   const ogTitleMatch = html.match(
     /<meta[^>]+(?:property|name)=["']og:title["'][^>]+content=["']([^"']+)["']/i,
   ) || html.match(
@@ -74,7 +206,6 @@ export function extractMeta(html: string, finalUrl: string) {
   const titleTagMatch = html.match(/<title[^>]*>([^<]+)<\/title>/i);
   const rawTitle = ogTitleMatch?.[1] || titleTagMatch?.[1] || "";
 
-  // Description
   const ogDescMatch = html.match(
     /<meta[^>]+(?:property|name)=["']og:description["'][^>]+content=["']([^"']+)["']/i,
   ) || html.match(
@@ -91,7 +222,6 @@ export function extractMeta(html: string, finalUrl: string) {
   );
   const rawDesc = ogDescMatch?.[1] || metaDescMatch?.[1] || "";
 
-  // Image: og:image -> twitter:image -> apple-touch-icon
   const ogImageMatch = html.match(
     /<meta[^>]+(?:property|name)=["']og:image(?::url)?["'][^>]+content=["']([^"']+)["']/i,
   ) || html.match(
@@ -154,55 +284,54 @@ function isRedirectStatus(status: number): boolean {
 
 export const handler: Handlers = {
   async GET(req) {
+    if (!isAllowedOrigin(req)) {
+      return new Response(
+        JSON.stringify({ ok: false, error: "Not available from this origin" }),
+        { status: 403, headers: { "Content-Type": "application/json" } },
+      );
+    }
+
+    if (!checkPeekRateLimit(getClientIp(req))) {
+      return new Response(
+        JSON.stringify({ ok: false, error: "Too many peek requests" }),
+        { status: 429, headers: { "Content-Type": "application/json" } },
+      );
+    }
+
     const reqUrl = new URL(req.url);
     const target = reqUrl.searchParams.get("url");
 
-    if (!target) {
+    if (!target || target.length > 2048) {
       return new Response(
-        JSON.stringify({ ok: false, error: "Missing url parameter" }),
-        {
-          status: 400,
-          headers: { "Content-Type": "application/json" },
-        },
+        JSON.stringify({ ok: false, error: "Missing or oversized url parameter" }),
+        { status: 400, headers: { "Content-Type": "application/json" } },
       );
     }
 
     let parsedTarget: URL;
     try {
       parsedTarget = new URL(target.trim());
-      // Never forward client #hash fragments (e.g. #passport=...) to upstream servers or mshots
       parsedTarget.hash = "";
       if (
         parsedTarget.protocol !== "http:" && parsedTarget.protocol !== "https:"
       ) {
         return new Response(
           JSON.stringify({ ok: false, error: "Only HTTP/HTTPS URLs allowed" }),
-          {
-            status: 400,
-            headers: { "Content-Type": "application/json" },
-          },
+          { status: 400, headers: { "Content-Type": "application/json" } },
         );
       }
     } catch {
       return new Response(
         JSON.stringify({ ok: false, error: "Invalid URL" }),
-        {
-          status: 400,
-          headers: { "Content-Type": "application/json" },
-        },
+        { status: 400, headers: { "Content-Type": "application/json" } },
       );
     }
 
-    if (isPrivateHost(parsedTarget.hostname)) {
+    const initialBlock = await assertPublicTarget(parsedTarget);
+    if (initialBlock) {
       return new Response(
-        JSON.stringify({
-          ok: false,
-          error: "Internal or private addresses not allowed",
-        }),
-        {
-          status: 403,
-          headers: { "Content-Type": "application/json" },
-        },
+        JSON.stringify({ ok: false, error: initialBlock }),
+        { status: 403, headers: { "Content-Type": "application/json" } },
       );
     }
 
@@ -242,14 +371,8 @@ export const handler: Handlers = {
               nextUrl.hash = "";
             } catch {
               return new Response(
-                JSON.stringify({
-                  ok: false,
-                  error: "Invalid redirect location",
-                }),
-                {
-                  status: 400,
-                  headers: { "Content-Type": "application/json" },
-                },
+                JSON.stringify({ ok: false, error: "Invalid redirect location" }),
+                { status: 400, headers: { "Content-Type": "application/json" } },
               );
             }
 
@@ -261,23 +384,18 @@ export const handler: Handlers = {
                   ok: false,
                   error: "Redirect to non-HTTP/HTTPS protocol not allowed",
                 }),
-                {
-                  status: 400,
-                  headers: { "Content-Type": "application/json" },
-                },
+                { status: 400, headers: { "Content-Type": "application/json" } },
               );
             }
 
-            if (isPrivateHost(nextUrl.hostname)) {
+            const hopBlock = await assertPublicTarget(nextUrl);
+            if (hopBlock) {
               return new Response(
                 JSON.stringify({
                   ok: false,
                   error: "Redirect to internal or private address not allowed",
                 }),
-                {
-                  status: 403,
-                  headers: { "Content-Type": "application/json" },
-                },
+                { status: 403, headers: { "Content-Type": "application/json" } },
               );
             }
 
@@ -334,7 +452,6 @@ export const handler: Handlers = {
           );
         }
 
-        // Stream up to 64KB (still governed by controller.signal timeout)
         const reader = response.body?.getReader();
         let html = "";
         if (reader) {
@@ -383,7 +500,6 @@ export const handler: Handlers = {
         clearTimeout(timeout);
       }
     } catch (_err) {
-      // Fallback gracefully on timeout or network error
       const finalUrlObj = currentUrl;
       return new Response(
         JSON.stringify({

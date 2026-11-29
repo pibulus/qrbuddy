@@ -22,7 +22,7 @@ export default function App({ Component, url }: PageProps) {
         <meta charSet="utf-8" />
         <script
           defer
-          src="https://fleetcount.pibulus.deno.net/beacon.js"
+          src="https://hits.madebypablo.app/beacon.js"
           data-site="qrbuddy.app"
         >
         </script>

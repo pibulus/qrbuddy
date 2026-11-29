@@ -4,6 +4,7 @@ import {
   extractMeta,
   handler,
   isPrivateHost,
+  setDnsResolverForTest,
 } from "../routes/api/peek.ts";
 import type { FreshContext } from "$fresh/server.ts";
 
@@ -139,6 +140,9 @@ Deno.test("api/peek - unrolls multi-hop redirect chain and returns screenshotUrl
     throw new Error(`Unexpected fetch to ${url}`);
   }) as typeof fetch;
 
+  setDnsResolverForTest((_h, t) =>
+    Promise.resolve(t === "A" ? ["93.184.216.34"] : [])
+  );
   try {
     const req = new Request(
       "http://localhost/api/peek?url=" +
@@ -167,7 +171,26 @@ Deno.test("api/peek - unrolls multi-hop redirect chain and returns screenshotUrl
     );
     assert(data.screenshotUrl.includes("s.wordpress.com/mshots/v1/"));
   } finally {
+    setDnsResolverForTest(null);
     globalThis.fetch = originalFetch;
+  }
+});
+
+Deno.test("api/peek - blocks DNS resolution to CHONK/LAN IP (SSRF)", async () => {
+  setDnsResolverForTest((_h, t) =>
+    Promise.resolve(t === "A" ? ["192.168.0.136"] : [])
+  );
+  try {
+    const req = new Request(
+      "http://localhost/api/peek?url=" +
+        encodeURIComponent("https://evil-lan-alias.example/admin"),
+    );
+    const res = await handler.GET!(req, mockContext);
+    assertEquals(res.status, 403);
+    const body = await res.json();
+    assertEquals(body.ok, false);
+  } finally {
+    setDnsResolverForTest(null);
   }
 });
 

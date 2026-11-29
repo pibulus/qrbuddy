@@ -133,6 +133,11 @@ serve(async (req) => {
       return json(req, { error: "Email is not set up yet" }, 503);
     }
 
+    const safeLink =
+      typeof bits.link === "string" && /^https:\/\/qrbuddy\.app\/(?:#|$)/.test(bits.link)
+        ? bits.link
+        : "https://qrbuddy.app/";
+
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
@@ -143,12 +148,10 @@ serve(async (req) => {
         from: FROM,
         to: [email],
         subject: "Your QRBuddy Passport key",
-        html: emailHtml(pass, bits),
+        html: emailHtml(pass, { ...bits, link: safeLink }),
         text: `${bits.name ? `${bits.name}\n` : ""}${
           bits.phrase ? `Passkey phrase: ${bits.phrase}\n` : ""
-        }\nYour QRBuddy Passport key:\n\n${pass}\n\nOpen: ${
-          bits.link ?? "https://qrbuddy.app/"
-        }\nKeep this email private — anyone with the key can use the Passport.`,
+        }\nYour QRBuddy Passport key:\n\n${pass}\n\nOpen: ${safeLink}\nKeep this email private — anyone with the key can use the Passport.`,
       }),
     });
 

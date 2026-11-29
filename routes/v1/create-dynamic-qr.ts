@@ -99,11 +99,34 @@ async function proxy(req: Request): Promise<Response> {
 
   let body: ArrayBuffer | undefined;
   if (req.method !== "GET" && req.method !== "HEAD") {
-    const raw = await req.arrayBuffer();
-    if (raw.byteLength > MAX_BODY_BYTES) {
+    const cl = Number(req.headers.get("content-length") || 0);
+    if (Number.isFinite(cl) && cl > MAX_BODY_BYTES) {
       return reply({ error: "Request body too large (256 KB max)." }, 413, req);
     }
-    if (raw.byteLength) body = raw;
+    const reader = req.body?.getReader();
+    if (reader) {
+      let total = 0;
+      const chunks: Uint8Array[] = [];
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (total > MAX_BODY_BYTES) {
+          await reader.cancel().catch(() => {});
+          return reply({ error: "Request body too large (256 KB max)." }, 413, req);
+        }
+        chunks.push(value);
+      }
+      if (total > 0) {
+        const merged = new Uint8Array(total);
+        let offset = 0;
+        for (const c of chunks) {
+          merged.set(c, offset);
+          offset += c.byteLength;
+        }
+        body = merged.buffer;
+      }
+    }
   }
 
   const upstream = await fetch(target.toString(), {
@@ -131,10 +154,7 @@ async function handle(req: Request): Promise<Response> {
     return await proxy(req);
   } catch (error) {
     return reply(
-      {
-        error: "API upstream unavailable. Try again shortly.",
-        detail: error instanceof Error ? error.message : String(error),
-      },
+      { error: "API upstream unavailable. Try again shortly." },
       502,
       req,
     );
