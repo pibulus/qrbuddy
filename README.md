@@ -2,6 +2,8 @@
 
 > Everything the big QR platforms do — designed for print, never held hostage.
 
+![QRBuddy Sunset gradient QR studio](screenshots/hero.png)
+
 Drop a link. Watch it bloom. QRBuddy is a full-stack QR studio for businesses,
 restaurants, agencies, designers, and makers that replaces Bitly, QR Code
 Monkey, and QR Tiger without dated black-and-white barcodes, mandatory account
