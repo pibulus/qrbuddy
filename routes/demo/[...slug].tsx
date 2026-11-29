@@ -777,10 +777,10 @@ export default function DemoDestinationPage({ data }: PageProps<DemoPageData>) {
               {cfg.frontItems.map((item) => (
                 <div
                   key={item.titleEn}
-                  class="bg-[#fbf1e4] border-2 border-[#1e1714] rounded-2xl p-3.5 flex items-center justify-between gap-3 hover:bg-[#fffef7] transition-colors"
+                  class="bg-[#fbf1e4] border-2 border-[#1e1714] rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 hover:bg-[#fffef7] transition-colors"
                 >
                   <div class="flex items-start gap-3 min-w-0">
-                    <span class="text-2xl leading-none shrink-0 mt-0.5">
+                    <span class="w-6 text-xl leading-none shrink-0 mt-0.5 text-center">
                       {item.icon}
                     </span>
                     <div class="min-w-0">
@@ -792,7 +792,7 @@ export default function DemoDestinationPage({ data }: PageProps<DemoPageData>) {
                       </p>
                     </div>
                   </div>
-                  <span class="px-2.5 py-1 rounded-full bg-[#fffef7] border-2 border-[#1e1714] font-mono text-xs font-black text-[#1e1714] shrink-0 whitespace-nowrap shadow-[2px_2px_0_#1e1714]">
+                  <span class="self-start ml-9 sm:ml-0 sm:self-center px-2.5 py-1 rounded-full bg-[#fffef7] border-2 border-[#1e1714] font-mono text-xs font-black text-[#1e1714] shrink-0 whitespace-nowrap shadow-[2px_2px_0_#1e1714]">
                     {isSpanish ? item.metaEs : item.metaEn}
                   </span>
                 </div>
