@@ -33,22 +33,20 @@ export default function EditPage({ data }: PageProps<{ lang: Locale }>) {
         <main class="w-full max-w-xl space-y-3 sm:space-y-4">
           <PageTopBar
             lang={lang}
+            centerSlot={
+              <h1 class="text-base sm:text-lg font-black text-[#1e1714] tracking-tight truncate">
+                {es ? "Gestionar QR" : "Manage QR"}
+              </h1>
+            }
             rightSlot={
               <a
                 href={es ? "/es?library=1" : "/?library=1"}
-                class="inline-flex min-h-[44px] items-center gap-1 rounded-full border-2 border-[#1e1714] bg-[#ffbe0b] hover:bg-[#ffd04a] px-3.5 py-1.5 text-xs font-black text-[#1e1714] shadow-[0_2px_0_#1e1714] transition-[transform,box-shadow,background-color] duration-[70ms] hover:-translate-y-px hover:shadow-[0_3px_0_#1e1714] active:translate-y-[2px] active:shadow-none"
+                class="inline-flex min-h-[44px] items-center gap-1 rounded-full border-2 border-[#1e1714] bg-[#ffbe0b] hover:bg-[#ffd04a] px-3.5 py-1.5 text-xs font-black text-[#1e1714] shadow-[0_2px_0_#1e1714] transition-[transform,box-shadow,background-color] duration-[70ms] hover:-translate-y-px hover:shadow-[0_3px_0_#1e1714] active:translate-y-[2px] active:shadow-none shrink-0"
               >
                 <span>{es ? "Guardados ↗" : "Saved ↗"}</span>
               </a>
             }
           />
-
-          {/* Compact Header */}
-          <header class="text-center">
-            <h1 class="text-2xl sm:text-3xl font-black text-[#1e1714] tracking-tight">
-              {es ? "Gestionar QR" : "Manage QR"}
-            </h1>
-          </header>
 
           {/* Edit Form Island */}
           <EditQRForm lang={lang} />

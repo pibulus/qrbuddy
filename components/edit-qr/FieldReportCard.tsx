@@ -427,9 +427,6 @@ export default function AnalyticsDashboard(
       ? STATUS_LABELS_ES[derivedStatus.status]
       : derivedStatus.status)
     : null;
-  const statusBadgeClass = derivedStatus?.isActive
-    ? "bg-[#9ef0c8] text-[#1e1714] border-[#1e1714]"
-    : "bg-amber-200 text-[#1e1714] border-[#1e1714]";
 
   const copyRedirectLink = async () => {
     try {
@@ -448,16 +445,25 @@ export default function AnalyticsDashboard(
   };
 
   const renderCardHeader = () => (
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <div class="flex flex-wrap items-center gap-2 min-w-0">
-        {statusText && (
-          <span
-            class={`inline-flex items-center px-2.5 py-0.5 rounded-full border-2 text-xs font-black shrink-0 ${statusBadgeClass}`}
-          >
-            {statusText}
-          </span>
-        )}
-        <h2 class="text-lg sm:text-xl font-black text-[#1e1714] tracking-tight truncate">
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0 flex-1">
+        {derivedStatus?.isActive
+          ? (
+            <span
+              class="w-2.5 h-2.5 rounded-full bg-[#34d399] border-2 border-[#1e1714] shrink-0"
+              role="img"
+              aria-label={statusText ?? "Active"}
+              title={statusText ?? "Active"}
+            />
+          )
+          : statusText
+          ? (
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full border-2 border-[#1e1714] bg-amber-200 text-[10px] font-black shrink-0">
+              {statusText}
+            </span>
+          )
+          : null}
+        <h2 class="text-base sm:text-lg font-black text-[#1e1714] tracking-tight truncate">
           {savedLabel || (qrData ? `/r?code=${codeForRedirect}` : (
             isSpanish ? "Analíticas" : "Analytics"
           ))}
@@ -477,7 +483,7 @@ export default function AnalyticsDashboard(
               haptics.light();
               setCardFace("stats");
             }}
-            class={`min-h-[34px] px-3 rounded-full text-xs font-black transition-all ${
+            class={`min-h-[32px] px-2.5 rounded-full text-xs font-black transition-all ${
               cardFace === "stats"
                 ? "bg-[#1e1714] text-[#fffef7]"
                 : "text-[#4a3f39] hover:text-[#1e1714]"
@@ -492,7 +498,7 @@ export default function AnalyticsDashboard(
               haptics.light();
               setCardFace("qr");
             }}
-            class={`min-h-[34px] px-3 rounded-full text-xs font-black transition-all ${
+            class={`min-h-[32px] px-2.5 rounded-full text-xs font-black transition-all ${
               cardFace === "qr"
                 ? "bg-[#1e1714] text-[#fffef7]"
                 : "text-[#4a3f39] hover:text-[#1e1714]"
@@ -506,8 +512,8 @@ export default function AnalyticsDashboard(
   );
 
   const renderQrFace = () => (
-    <div class="pt-1 pb-2 flex flex-col items-center gap-3">
-      <div class="w-full max-w-[220px] pb-3">
+    <div class="pt-1 pb-1 flex flex-col items-center gap-2.5">
+      <div class="w-full max-w-[192px] pb-2.5">
         <QRCanvas
           url={qrUrl}
           style={qrStyle}
@@ -519,7 +525,7 @@ export default function AnalyticsDashboard(
           lang={lang}
         />
       </div>
-      <div class="w-full flex flex-col sm:flex-row gap-2">
+      <div class="w-full flex items-center gap-1.5">
         <input
           id="qr-redirect-url"
           type="text"
@@ -528,14 +534,14 @@ export default function AnalyticsDashboard(
             ? "URL pública de redirección"
             : "Public Redirect URL"}
           readOnly
-          class="flex-1 min-w-0 min-h-[44px] px-3 py-2 border-2 border-[#1e1714]/25 bg-[#fbf1e4] rounded-2xl text-base sm:text-xs font-mono text-[#1e1714] focus:border-[#1e1714] focus:outline-none"
+          class="flex-1 min-w-0 min-h-[40px] px-3 py-1.5 border-2 border-[#1e1714]/25 bg-[#fbf1e4] rounded-full text-base sm:text-xs font-mono text-[#1e1714] focus:border-[#1e1714] focus:outline-none"
         />
         <button
           type="button"
           onClick={copyRedirectLink}
-          class="min-h-[44px] px-4 py-2 bg-[#ffbe0b] hover:bg-[#ffd04a] text-[#1e1714] rounded-2xl border-2 border-[#1e1714] font-black text-xs shadow-chunky transition-all active:scale-95 shrink-0"
+          class="min-h-[40px] px-3.5 py-1.5 bg-[#ffbe0b] hover:bg-[#ffd04a] text-[#1e1714] rounded-full border-2 border-[#1e1714] font-black text-xs shadow-[0_2px_0_#1e1714] active:translate-y-px shrink-0 whitespace-nowrap"
         >
-          {isSpanish ? "Copiar link" : "Copy link"}
+          {isSpanish ? "Copiar" : "Copy"}
         </button>
       </div>
     </div>

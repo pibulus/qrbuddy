@@ -518,16 +518,23 @@ export function useDynamicQR(
       // Success feedback
       haptics.success();
 
-      let successMessage = "✅ Dynamic QR created";
-      successMessage += linkCopied
-        ? " · link copied 🔗"
-        : " · scan or save the QR to share it";
-      if (!ownerTokenStored) {
-        successMessage +=
-          " · save the edit link below; this device couldn't remember it";
+      if (ownerTokenStored && historyStored) {
+        addToast(
+          linkCopied ? "✅ Editable QR · link copied" : "✅ Editable QR ready",
+          1800,
+        );
+      } else {
+        let successMessage = "✅ Editable QR created";
+        successMessage += linkCopied
+          ? " · link copied 🔗"
+          : " · scan or save the QR to share it";
+        if (!ownerTokenStored) {
+          successMessage +=
+            " · save the edit link via Manage; this device couldn't remember it";
+        }
+        if (!historyStored) successMessage += " · history couldn't be saved";
+        addToast(successMessage, 6000);
       }
-      if (!historyStored) successMessage += " · history couldn't be saved";
-      addToast(successMessage, ownerTokenStored && historyStored ? 3000 : 6000);
 
       setIsCreating(false);
     } catch (error) {

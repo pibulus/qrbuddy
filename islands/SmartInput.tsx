@@ -32,7 +32,6 @@ import {
   type HistoryItem,
   type SavedQrDesign,
   summarizeQrPayload,
-  updateHistoryItem,
 } from "../utils/history.ts";
 import {
   isValidCustomStyle,
@@ -1009,8 +1008,7 @@ export default function SmartInput(
     : (isSpanish ? "Subiendo..." : "Uploading...");
 
   const getInputClass = () => {
-    const hasRightAction = !isUploading && !isDestructible.value &&
-      !(editUrl.value && url.value.trim() !== "");
+    const hasRightAction = !isUploading && !isDestructible.value;
     const rightPadding = hasRightAction ? "pr-12" : "pr-4";
     const baseClass = `
       w-full pl-4 sm:pl-5 ${rightPadding} py-3.5 sm:py-4 text-base sm:text-lg font-bold text-[#1e1714] text-ellipsis
@@ -1459,8 +1457,8 @@ export default function SmartInput(
                         e.preventDefault();
                         addToast(
                           isSpanish
-                            ? "Link editable bloqueado — toca Estático o Desvincular para editar el URL directo"
-                            : "Editable link locked — tap Static or Detach to edit the raw URL",
+                            ? "Link editable bloqueado — toca Estático para editar el URL directo"
+                            : "Editable link locked — tap Static to edit the raw URL",
                           3000,
                         );
                       }
@@ -1546,6 +1544,55 @@ export default function SmartInput(
                     >
                       <span class="w-7 h-7 rounded-full border-2 border-[#1e1714] bg-[#f7ecdc] group-hover/clear:bg-[#ffbe0b] group-active/clear:scale-90 transition-all flex items-center justify-center text-xs font-black text-[#1e1714]">
                         ✕
+                      </span>
+                    </button>
+                  )}
+
+                  {!isUploading && !isDestructible.value &&
+                    Boolean(editUrl.value) && url.value.trim() !== "" && (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(url.value);
+                          haptics.success();
+                          addToast(
+                            isSpanish ? "Link copiado" : "Link copied",
+                            1600,
+                          );
+                        } catch {
+                          haptics.error();
+                        }
+                      }}
+                      class="absolute right-1.5 top-1/2 transform -translate-y-1/2
+                           w-11 h-11 flex items-center justify-center rounded-xl
+                           text-[#1e1714] group/copy"
+                      aria-label={isSpanish
+                        ? "Copiar link corto"
+                        : "Copy short link"}
+                      title={isSpanish ? "Copiar link" : "Copy link"}
+                    >
+                      <span class="w-7 h-7 rounded-full border-2 border-[#1e1714] bg-[#f7ecdc] group-hover/copy:bg-[#ffbe0b] group-active/copy:scale-90 transition-all flex items-center justify-center text-[#1e1714]">
+                        <svg
+                          aria-hidden="true"
+                          viewBox="0 0 24 24"
+                          width="13"
+                          height="13"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2.4"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        >
+                          <rect
+                            x="9"
+                            y="9"
+                            width="11"
+                            height="11"
+                            rx="2"
+                          />
+                          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                        </svg>
                       </span>
                     </button>
                   )}
@@ -1649,229 +1696,100 @@ export default function SmartInput(
           (looksLikeUrl(url.value) || isDynamic.value ||
             Boolean(editUrl.value)) &&
           !(lastShare && url.value === lastShare.url) && (
-          <div class="mt-3 space-y-2 animate-slide-down">
-            {
-              /* A recessed track, not a card: the switch modifies the link,
-                it isn't an action. Only the active segment lifts. */
-            }
-            <div
-              role="group"
-              aria-label={isSpanish ? "Modo de enlace QR" : "QR link mode"}
-              class={`${STAGE_WELL} grid grid-cols-2 gap-0.5`}
-            >
-              {(() => {
-                const staticActive = !isDynamic.value && !editUrl.value &&
-                  !isCreatingDynamic;
-                const seg = (active: boolean) =>
-                  `min-h-[30px] px-2 rounded-[9px] flex items-center justify-center gap-1.5 leading-none transition-[transform,box-shadow,background-color] duration-[70ms] border-2 ${
-                    active
-                      ? "bg-[#fffef7] border-[#1e1714] text-[#1e1714] shadow-[0_1.5px_0_#1e1714]"
-                      : "border-transparent text-[#1e1714] hover:bg-[#fffef7]/70 active:translate-y-px"
-                  }`;
-                const title = "text-[13px] font-black whitespace-nowrap";
-                const badge =
-                  "text-[10px] font-black leading-none px-1.5 py-0.5 rounded-full bg-[var(--qr-theme-tint-strong,#fbcfe8)] text-[#1e1714] border border-[#1e1714] whitespace-nowrap";
-                return (
-                  <>
-                    <button
-                      type="button"
-                      aria-pressed={staticActive}
-                      onClick={() => {
-                        if (editUrl.value || isDynamic.value) {
-                          handleDisableEditable();
-                          haptics.light();
-                        }
-                      }}
-                      class={seg(staticActive)}
-                    >
-                      <span class={title}>
-                        {isSpanish ? "Estático" : "Static"}
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      disabled={isCreatingDynamic}
-                      aria-pressed={!staticActive}
-                      onClick={() => {
-                        if (!editUrl.value && !isCreatingDynamic) {
-                          if (looksLikeUrl(url.value)) {
-                            handleCreateEditable(editableLabel);
-                          } else {
-                            isDynamic.value = true;
+          <div class="mt-2.5 space-y-1.5 animate-slide-down">
+            <div class="flex items-center gap-2">
+              <div
+                role="group"
+                aria-label={isSpanish ? "Modo de enlace QR" : "QR link mode"}
+                class={`${STAGE_WELL} flex-1 min-w-0 grid grid-cols-2 gap-0.5`}
+              >
+                {(() => {
+                  const staticActive = !isDynamic.value && !editUrl.value &&
+                    !isCreatingDynamic;
+                  const seg = (active: boolean) =>
+                    `min-h-[30px] px-2 rounded-[9px] flex items-center justify-center gap-1.5 leading-none transition-[transform,box-shadow,background-color] duration-[70ms] border-2 ${
+                      active
+                        ? "bg-[#fffef7] border-[#1e1714] text-[#1e1714] shadow-[0_1.5px_0_#1e1714]"
+                        : "border-transparent text-[#1e1714] hover:bg-[#fffef7]/70 active:translate-y-px"
+                    }`;
+                  const title = "text-[13px] font-black whitespace-nowrap";
+                  return (
+                    <>
+                      <button
+                        type="button"
+                        aria-pressed={staticActive}
+                        onClick={() => {
+                          if (editUrl.value || isDynamic.value) {
+                            handleDisableEditable();
                             haptics.light();
-                            requestAnimationFrame(() =>
-                              textInputRef.current?.focus()
-                            );
                           }
-                        }
-                      }}
-                      class={seg(!staticActive)}
-                    >
-                      <span class={title}>Editable</span>
-                      {(isCreatingDynamic || editUrl.value) && (
-                        <span class={badge}>
-                          {isCreatingDynamic
-                            ? "…"
-                            : (isSpanish ? "activo" : "live")}
+                        }}
+                        class={seg(staticActive)}
+                      >
+                        <span class={title}>
+                          {isSpanish ? "Estático" : "Static"}
                         </span>
-                      )}
-                    </button>
-                  </>
-                );
-              })()}
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={isCreatingDynamic}
+                        aria-pressed={!staticActive}
+                        onClick={() => {
+                          if (!editUrl.value && !isCreatingDynamic) {
+                            if (looksLikeUrl(url.value)) {
+                              handleCreateEditable(editableLabel);
+                            } else {
+                              isDynamic.value = true;
+                              haptics.light();
+                              requestAnimationFrame(() =>
+                                textInputRef.current?.focus()
+                              );
+                            }
+                          }
+                        }}
+                        class={seg(!staticActive)}
+                      >
+                        <span class={title}>Editable</span>
+                        {isCreatingDynamic
+                          ? <span class="text-[11px] font-black">…</span>
+                          : editUrl.value
+                          ? (
+                            <span
+                              aria-hidden="true"
+                              class="w-2 h-2 rounded-full bg-[#34d399] border border-[#1e1714] shrink-0"
+                            />
+                          )
+                          : null}
+                      </button>
+                    </>
+                  );
+                })()}
+              </div>
+
+              {Boolean(editUrl.value) && (
+                <a
+                  href={isSpanish
+                    ? `${editUrl.value}${
+                      editUrl.value.includes("?") ? "&" : "?"
+                    }lang=es`
+                    : editUrl.value}
+                  class={`${STAGE_TOOL_BTN} ${STAGE_PRESS} shrink-0 min-h-[38px] inline-flex items-center px-3 rounded-xl font-black text-xs text-[#1e1714] hover:bg-[#ffbe0b] whitespace-nowrap`}
+                >
+                  {isSpanish ? "Panel ↗" : "Manage ↗"}
+                </a>
+              )}
             </div>
 
-            {isDynamic.value && !editUrl.value && (
-              <div
+            {isDynamic.value && !editUrl.value && !looksLikeUrl(url.value) && (
+              <p
                 data-editable-armed
-                class="bg-[#fffef7] border-2 border-[#1e1714] rounded-2xl p-2.5 space-y-2 shadow-[0_2px_0_#1e1714] animate-slide-down"
+                class="text-xs font-bold text-[#57524b] text-center"
               >
-                <div class="flex items-center gap-2">
-                  <input
-                    type="text"
-                    value={editableLabel}
-                    maxLength={64}
-                    onInput={(e) =>
-                      setEditableLabel((e.target as HTMLInputElement).value)}
-                    onKeyDown={(e: KeyboardEvent) => {
-                      if (
-                        e.key === "Enter" &&
-                        looksLikeUrl(url.value) &&
-                        !isCreatingDynamic
-                      ) {
-                        e.preventDefault();
-                        handleCreateEditable(editableLabel);
-                      }
-                    }}
-                    placeholder={isSpanish
-                      ? "Nombre (ej. Menú, Mesa 4)"
-                      : "Name (e.g. Lunch Menu)"}
-                    aria-label={isSpanish ? "Nombre del QR" : "QR name"}
-                    class="flex-1 min-w-0 min-h-[38px] px-3 py-1.5 rounded-xl border-2 border-[#1e1714]/25 focus:border-[#1e1714] focus:outline-none bg-[#fbf1e4] text-base sm:text-xs font-bold text-[#1e1714] placeholder:text-[#7c7267]"
-                  />
-                  <button
-                    type="button"
-                    disabled={!looksLikeUrl(url.value) || isCreatingDynamic}
-                    onClick={() => handleCreateEditable(editableLabel)}
-                    class={`${STAGE_PRESS} shrink-0 min-h-[38px] px-3 py-1.5 rounded-xl border-2 border-[#1e1714] bg-[#ffbe0b] hover:bg-[#ffd04a] text-xs font-black text-[#1e1714] shadow-[0_1.5px_0_#1e1714] disabled:opacity-45 disabled:pointer-events-none whitespace-nowrap`}
-                  >
-                    {isCreatingDynamic
-                      ? "…"
-                      : (isSpanish ? "Crear →" : "Create →")}
-                  </button>
-                </div>
-                {!looksLikeUrl(url.value) && (
-                  <p class="text-[11px] font-bold text-[#57524b] px-0.5">
-                    {url.value.trim()
-                      ? (isSpanish
-                        ? "Los QR editables necesitan un link (https://…)."
-                        : "Editable QRs need a destination link (https://…).")
-                      : (isSpanish
-                        ? "Pega arriba tu link para crear el QR editable."
-                        : "Paste your destination link above to mint an editable QR.")}
-                  </p>
-                )}
-              </div>
-            )}
-
-            {editUrl.value && (
-              <div
-                class={`${STAGE_WELL} space-y-1.5 p-1.5 bg-[var(--qr-theme-tint,#fdf2f8)] text-xs font-bold text-[#1e1714]`}
-              >
-                <input
-                  type="text"
-                  value={editableLabel}
-                  maxLength={64}
-                  onInput={(e) => {
-                    const next = (e.target as HTMLInputElement).value;
-                    setEditableLabel(next);
-                    const code = extractShortCodeFromRedirectUrl(url.value);
-                    if (code) {
-                      const clean = next.trim();
-                      updateHistoryItem(
-                        (item) =>
-                          item.metadata?.shortCode === code ||
-                          item.content.includes(`code=${code}`),
-                        (item) => ({
-                          ...item,
-                          metadata: {
-                            ...item.metadata,
-                            label: clean || undefined,
-                            title: clean ||
-                              (typeof item.metadata?.destinationUrl === "string"
-                                ? item.metadata.destinationUrl
-                                : item.content),
-                          },
-                        }),
-                      );
-                    }
-                  }}
-                  placeholder={isSpanish
-                    ? "Nombra este QR (ej. Menú Comida, Mesa 4)"
-                    : "Name this QR (e.g. Lunch Menu, Table 4)"}
-                  aria-label={isSpanish ? "Nombre del QR" : "QR name"}
-                  class="w-full min-h-[34px] px-2.5 py-1 rounded-lg border border-[#1e1714]/35 focus:border-[#1e1714] focus:outline-none bg-[#fffef7] text-base sm:text-xs font-bold text-[#1e1714] placeholder:text-[#7c7267]"
-                />
-                <div class="flex flex-wrap items-center justify-between gap-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      handleDisableEditable();
-                      haptics.light();
-                      textInputRef.current?.focus();
-                    }}
-                    class={`${STAGE_TOOL_BTN} ${STAGE_PRESS} min-h-[32px] px-2 rounded-lg font-black text-[11px] sm:text-xs whitespace-nowrap`}
-                  >
-                    {isSpanish ? "Desvincular" : "Detach"}
-                  </button>
-                  <div class="flex flex-wrap items-center gap-1 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        globalThis.dispatchEvent(
-                          new CustomEvent("qrb-flip-stats", {
-                            detail: { open: true },
-                          }),
-                        );
-                        haptics.light();
-                      }}
-                      class={`${STAGE_TOOL_BTN} ${STAGE_PRESS} min-h-[32px] px-2 rounded-lg font-black text-[11px] sm:text-xs whitespace-nowrap`}
-                    >
-                      {isSpanish ? "Datos ↻" : "Stats ↻"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        try {
-                          await navigator.clipboard.writeText(editUrl.value);
-                          haptics.success();
-                          addToast(
-                            isSpanish
-                              ? "Link de edición copiado"
-                              : "Edit link copied",
-                          );
-                        } catch {
-                          haptics.error();
-                        }
-                      }}
-                      class={`${STAGE_TOOL_BTN} ${STAGE_PRESS} min-h-[32px] px-2 rounded-lg font-black text-[11px] sm:text-xs whitespace-nowrap`}
-                    >
-                      {isSpanish ? "Copiar llave" : "Copy key"}
-                    </button>
-                    <a
-                      href={isSpanish
-                        ? `${editUrl.value}${
-                          editUrl.value.includes("?") ? "&" : "?"
-                        }lang=es`
-                        : editUrl.value}
-                      class={`${STAGE_TOOL_BTN} ${STAGE_PRESS} min-h-[32px] inline-flex items-center px-2 rounded-lg bg-[#1e1714] text-[#fffef7] hover:bg-[#3b2e25] font-black text-[11px] sm:text-xs whitespace-nowrap`}
-                    >
-                      {isSpanish ? "Panel ↗" : "Manage ↗"}
-                    </a>
-                  </div>
-                </div>
-              </div>
+                {isSpanish
+                  ? "Pega arriba un link (https://…) para hacerlo editable."
+                  : "Paste a link above (https://…) to make it editable."}
+              </p>
             )}
           </div>
         )}

@@ -48,7 +48,6 @@ export default function PocketStatsFace({
   const [qrDataByToken, setQrDataByToken] = useState<Record<string, QRData>>(
     {},
   );
-  const [loading, setLoading] = useState(false);
 
   const shortCodeFromUrl = extractShortCodeFromRedirectUrl(url);
 
@@ -84,7 +83,6 @@ export default function PocketStatsFace({
   const isLive = Boolean(editUrl || activeToken);
 
   const fetchLiveStats = useCallback(async (token: string) => {
-    setLoading(true);
     try {
       const result = await apiRequest<{ data: QRData }>(
         `${getApiUrl()}/get-dynamic-qr?token=${encodeURIComponent(token)}`,
@@ -96,8 +94,6 @@ export default function PocketStatsFace({
       }
     } catch {
       // Keep any cached metrics visible on transient offline / retryable error.
-    } finally {
-      setLoading(false);
     }
   }, [isSpanish]);
 
@@ -169,35 +165,17 @@ export default function PocketStatsFace({
             </span>
           )}
 
-        <div class="flex items-center gap-1 shrink-0">
-          {isLive && activeToken && (
-            <button
-              type="button"
-              onClick={() => {
-                haptics.light();
-                void fetchLiveStats(activeToken);
-              }}
-              aria-label={isSpanish
-                ? "Actualizar estadísticas"
-                : "Refresh stats"}
-              title={isSpanish ? "Actualizar" : "Refresh"}
-              class="min-h-[32px] w-8 inline-flex items-center justify-center rounded-full bg-[#fffef7] hover:bg-amber-100 border-2 border-[#1e1714] shadow-[0_1.5px_0_#1e1714] text-xs font-black transition-colors"
-            >
-              <span class={loading ? "animate-spin inline-block" : ""}>↻</span>
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => {
-              haptics.light();
-              onFlipBack();
-            }}
-            aria-label={isSpanish ? "Volver al código QR" : "Flip back to QR"}
-            class="min-h-[32px] px-2.5 rounded-full bg-[#fffef7] hover:bg-amber-100 border-2 border-[#1e1714] shadow-[0_1.5px_0_#1e1714] text-xs font-black whitespace-nowrap transition-colors"
-          >
-            ↻ QR
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => {
+            haptics.light();
+            onFlipBack();
+          }}
+          aria-label={isSpanish ? "Volver al código QR" : "Flip back to QR"}
+          class="min-h-[32px] px-2.5 rounded-full bg-[#fffef7] hover:bg-amber-100 border-2 border-[#1e1714] shadow-[0_1.5px_0_#1e1714] text-xs font-black whitespace-nowrap shrink-0 transition-colors"
+        >
+          ↻ QR
+        </button>
       </div>
 
       {/* Row 2: Compact 3-Col KPI Strip */}
@@ -330,11 +308,9 @@ export default function PocketStatsFace({
         ? (
           <a
             href={localizedEditUrl}
-            class="w-full min-h-[36px] sm:min-h-[40px] px-3 rounded-full bg-[#1e1714] hover:bg-[#342823] text-[#fffef7] border-2 border-[#1e1714] inline-flex items-center justify-center gap-1.5 text-xs sm:text-[13px] font-black whitespace-nowrap shrink-0 transition-colors"
+            class="w-full min-h-[36px] sm:min-h-[40px] px-3 rounded-full bg-[#fffef7] hover:bg-[#ffbe0b] text-[#1e1714] border-2 border-[#1e1714] shadow-[0_1.5px_0_#1e1714] inline-flex items-center justify-center gap-1.5 text-xs sm:text-[13px] font-black whitespace-nowrap shrink-0 transition-colors"
           >
-            {isSpanish
-              ? "Editar link y detalles ↗"
-              : "Edit link & full stats ↗"}
+            {isSpanish ? "Reporte y ajustes ↗" : "Full stats & settings ↗"}
           </a>
         )
         : (
