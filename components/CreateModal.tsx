@@ -167,7 +167,6 @@ const CONTACT_HUB_TYPES: QRTemplateType[] = [
   "sms",
   "email",
 ];
-const WEB_NOTE_TYPES: QRTemplateType[] = ["url", "text"];
 const EVENT_PLACE_TYPES: QRTemplateType[] = ["event", "location"];
 
 const CONTACT_SEGMENTS: {
@@ -764,7 +763,7 @@ export default function CreateModal({
       return isSpanish ? "Crear en Lote" : "Bulk create";
     }
     if (typeIntent === "share-file") {
-      return isSpanish ? "Archivos y Media" : "Files & Media";
+      return isSpanish ? "Archivos" : "Share files";
     }
     if (typeIntent === "collect-files") {
       return isSpanish ? "Buzón de Archivos" : "Collect files";
@@ -781,7 +780,6 @@ export default function CreateModal({
 
   const renderTypeTab = () => {
     const activeStageBadgeLabel = getSelectedStageBadgeLabel();
-    const batchCount = batchUrls.split("\n").filter((u) => u.trim()).length;
 
     return (
       <div class="space-y-5">
@@ -821,66 +819,35 @@ export default function CreateModal({
         {contentStep === "pick"
           ? (
             <div class="animate-fade-in">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {/* 1. Website or Note */}
+              <div class="grid grid-cols-2 gap-2 sm:gap-2.5">
+                {/* 1. Website */}
                 <ChoiceRow
                   icon="🔗"
                   iconBg="linear-gradient(135deg, #FEF3C7, #FDE68A)"
-                  title={isSpanish ? "Web" : "Website"}
-                  description={isSpanish
-                    ? "Un link o una nota de texto."
-                    : "A link or a plain text note."}
+                  title={isSpanish ? "Sitio web" : "Website"}
                   active={typeIntent === "qr" && !isBatchMode &&
-                    !lockerActive && WEB_NOTE_TYPES.includes(selectedTemplate)}
-                  badge={typeIntent === "qr" && !isBatchMode &&
-                      !lockerActive &&
-                      WEB_NOTE_TYPES.includes(selectedTemplate) &&
-                      url.value.trim() !== ""
-                    ? (isSpanish ? "Listo" : "Ready")
-                    : undefined}
-                  onClick={() =>
-                    handleTemplateSelect(
-                      WEB_NOTE_TYPES.includes(selectedTemplate)
-                        ? selectedTemplate
-                        : "url",
-                    )}
+                    !lockerActive && selectedTemplate === "url"}
+                  onClick={() => handleTemplateSelect("url")}
                 />
 
-                {/* 2. WiFi */}
+                {/* 2. Wi-Fi */}
                 <ChoiceRow
                   icon="📶"
                   iconBg="linear-gradient(135deg, #FFEDD5, #FED7AA)"
                   title="Wi-Fi"
-                  description={isSpanish
-                    ? "Conéctate sin escribir la clave."
-                    : "Join a network in one scan."}
                   active={typeIntent === "qr" && !isBatchMode &&
                     !lockerActive && selectedTemplate === "wifi"}
-                  badge={typeIntent === "qr" && !isBatchMode &&
-                      !lockerActive && selectedTemplate === "wifi" &&
-                      url.value.trim() !== ""
-                    ? (isSpanish ? "Listo" : "Ready")
-                    : undefined}
                   onClick={() => handleTemplateSelect("wifi")}
                 />
 
-                {/* 3. Contact & Socials */}
+                {/* 3. Contact */}
                 <ChoiceRow
                   icon="🪪"
                   iconBg="linear-gradient(135deg, #FCE7F3, #FBCFE8)"
-                  title={isSpanish ? "Contacto" : "Contact Card"}
-                  description={isSpanish
-                    ? "vCard, WhatsApp, teléfono y redes."
-                    : "vCard, WhatsApp, phone, email, socials."}
+                  title={isSpanish ? "Contacto" : "Contact"}
                   active={typeIntent === "qr" && !isBatchMode &&
                     !lockerActive &&
                     CONTACT_HUB_TYPES.includes(selectedTemplate)}
-                  badge={typeIntent === "qr" && !isBatchMode &&
-                      !lockerActive &&
-                      CONTACT_HUB_TYPES.includes(selectedTemplate) &&
-                      url.value.trim() !== ""
-                    ? (isSpanish ? "Listo" : "Ready")
-                    : undefined}
                   onClick={() =>
                     handleTemplateSelect(
                       CONTACT_HUB_TYPES.includes(selectedTemplate)
@@ -889,23 +856,45 @@ export default function CreateModal({
                     )}
                 />
 
-                {/* 4. Event & Venue */}
+                {/* 4. Text Note */}
+                <ChoiceRow
+                  icon="📝"
+                  iconBg="linear-gradient(135deg, #E0E7FF, #C7D2FE)"
+                  title={isSpanish ? "Nota" : "Text Note"}
+                  active={typeIntent === "qr" && !isBatchMode &&
+                    !lockerActive && selectedTemplate === "text"}
+                  onClick={() => handleTemplateSelect("text")}
+                />
+
+                {/* 5. Share Files */}
+                <ChoiceRow
+                  icon="📦"
+                  iconBg="linear-gradient(135deg, #E0F2FE, #BAE6FD)"
+                  shimmer
+                  title={isSpanish ? "Archivos" : "Share Files"}
+                  active={!isBatchMode && typeIntent === "share-file"}
+                  onClick={handleShareFileSelect}
+                />
+
+                {/* 6. Photo Drop */}
+                <ChoiceRow
+                  icon="📥"
+                  iconBg="linear-gradient(135deg, #D1FAE5, #A7F3D0)"
+                  shimmer
+                  title={isSpanish ? "Buzón Fotos" : "Photo Drop"}
+                  active={!isBatchMode &&
+                    (typeIntent === "collect-files" || lockerActive)}
+                  onClick={handleCollectFilesSelect}
+                />
+
+                {/* 7. Event & Map */}
                 <ChoiceRow
                   icon="📅"
                   iconBg="linear-gradient(135deg, #FEF9C3, #FDE047)"
-                  title={isSpanish ? "Evento y Lugar" : "Event & Venue"}
-                  description={isSpanish
-                    ? "Invitación al calendario o pin en mapa."
-                    : "Calendar invite or map location pin."}
+                  title={isSpanish ? "Evento y Mapa" : "Event & Map"}
                   active={typeIntent === "qr" && !isBatchMode &&
                     !lockerActive &&
                     EVENT_PLACE_TYPES.includes(selectedTemplate)}
-                  badge={typeIntent === "qr" && !isBatchMode &&
-                      !lockerActive &&
-                      EVENT_PLACE_TYPES.includes(selectedTemplate) &&
-                      url.value.trim() !== ""
-                    ? (isSpanish ? "Listo" : "Ready")
-                    : undefined}
                   onClick={() =>
                     handleTemplateSelect(
                       EVENT_PLACE_TYPES.includes(selectedTemplate)
@@ -914,51 +903,14 @@ export default function CreateModal({
                     )}
                 />
 
-                {/* 5. Files & Media */}
+                {/* 8. Bulk ZIP */}
                 <ChoiceRow
-                  icon="📦"
-                  iconBg="linear-gradient(135deg, #E0F2FE, #BAE6FD)"
-                  shimmer
-                  title={isSpanish ? "Archivos y Media" : "Files & Media"}
-                  description={isSpanish
-                    ? "PDF, galería, mixtape o archivo con PIN."
-                    : "PDF, gallery, mixtape, or PIN file."}
-                  active={typeIntent === "share-file"}
-                  onClick={handleShareFileSelect}
+                  icon="🗂️"
+                  iconBg="linear-gradient(135deg, #EDE9FE, #DDD6FE)"
+                  title={isSpanish ? "Lote ZIP" : "Bulk ZIP"}
+                  active={isBatchMode}
+                  onClick={handleBulkCreateSelect}
                 />
-
-                {/* 6. File Locker */}
-                <ChoiceRow
-                  icon="📥"
-                  iconBg="linear-gradient(135deg, #D1FAE5, #A7F3D0)"
-                  shimmer
-                  title={isSpanish ? "Buzón de Fotos" : "Photo Drop"}
-                  description={isSpanish
-                    ? "Carpeta donde la gente sube fotos."
-                    : "Shared folder people upload into."}
-                  active={typeIntent === "collect-files" || lockerActive}
-                  badge={lockerActive
-                    ? (isSpanish ? "Activo" : "Live")
-                    : undefined}
-                  onClick={handleCollectFilesSelect}
-                />
-
-                {/* 7. Bulk ZIP */}
-                <div class="sm:col-span-2">
-                  <ChoiceRow
-                    icon="🗂️"
-                    iconBg="linear-gradient(135deg, #EDE9FE, #DDD6FE)"
-                    title={isSpanish ? "Lote en ZIP" : "Bulk ZIP"}
-                    description={isSpanish
-                      ? "Pega varios links y descarga un ZIP de QRs."
-                      : "Paste links, download a ZIP of QRs."}
-                    active={isBatchMode}
-                    badge={isBatchMode && batchCount > 0
-                      ? `${batchCount} ${batchCount === 1 ? "QR" : "QRs"}`
-                      : undefined}
-                    onClick={handleBulkCreateSelect}
-                  />
-                </div>
               </div>
             </div>
           )
@@ -980,45 +932,7 @@ export default function CreateModal({
                 </button>
 
                 {typeIntent === "qr" && !isBatchMode &&
-                    WEB_NOTE_TYPES.includes(selectedTemplate)
-                  ? (
-                    <div class="inline-grid grid-cols-2 gap-1 p-0.5 rounded-xl border-2 border-[#1e1714] bg-[#efe9dc]">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onSelectTemplate("url");
-                          haptics.light();
-                          sounds.click();
-                        }}
-                        aria-pressed={selectedTemplate === "url"}
-                        class={`min-h-[30px] rounded-lg px-2.5 text-xs font-black whitespace-nowrap transition-all ${
-                          selectedTemplate === "url"
-                            ? "bg-[var(--qr-theme-tint-strong,#fbcfe8)] text-[#1e1714] border border-[#1e1714] shadow-[0_1px_0_#1e1714]"
-                            : "text-[#4a3f39] hover:text-[#1e1714]"
-                        }`}
-                      >
-                        {isSpanish ? "Sitio web" : "Website"}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onSelectTemplate("text");
-                          haptics.light();
-                          sounds.click();
-                        }}
-                        aria-pressed={selectedTemplate === "text"}
-                        class={`min-h-[30px] rounded-lg px-2.5 text-xs font-black whitespace-nowrap transition-all ${
-                          selectedTemplate === "text"
-                            ? "bg-[var(--qr-theme-tint-strong,#fbcfe8)] text-[#1e1714] border border-[#1e1714] shadow-[0_1px_0_#1e1714]"
-                            : "text-[#4a3f39] hover:text-[#1e1714]"
-                        }`}
-                      >
-                        {isSpanish ? "Nota" : "Plain note"}
-                      </button>
-                    </div>
-                  )
-                  : typeIntent === "qr" && !isBatchMode &&
-                      CONTACT_HUB_TYPES.includes(selectedTemplate)
+                    CONTACT_HUB_TYPES.includes(selectedTemplate)
                   ? (
                     <div class="inline-grid grid-cols-3 gap-1 p-0.5 rounded-xl border-2 border-[#1e1714] bg-[#efe9dc]">
                       <button
@@ -1489,9 +1403,6 @@ export default function CreateModal({
             <ChoiceRow
               icon="⏸️"
               title={isSpanish ? "Pausar escaneos" : "Pause scans"}
-              description={isSpanish
-                ? "Detiene redirecciones temporalmente sin borrar el QR."
-                : "Temporarily halts redirects without deleting the QR."}
               active={!isDynamicActive}
               badge={!isDynamicActive
                 ? (isSpanish ? "Pausado" : "Paused")
@@ -1564,7 +1475,7 @@ export default function CreateModal({
           aria-labelledby="create-modal-title"
           tabindex={-1}
           style={themeStyleVars}
-          class={`relative w-full max-w-lg h-[min(92dvh,760px)] sm:h-[min(88dvh,760px)] bg-[#fbf1e4] border-t-4 sm:border-3 border-[#1e1714] rounded-t-3xl sm:rounded-3xl shadow-chunky-hover flex flex-col overflow-hidden focus:outline-none focus-visible:outline-none ${
+          class={`relative w-full max-w-lg max-h-[92dvh] sm:max-h-[88dvh] bg-[#fbf1e4] border-t-4 sm:border-3 border-[#1e1714] rounded-t-3xl sm:rounded-3xl shadow-chunky-hover flex flex-col overflow-hidden focus:outline-none focus-visible:outline-none ${
             shell.closing
               ? "charm-modal--closing animate-modal-exit"
               : "animate-slide-up sm:animate-pop-in"
@@ -1580,11 +1491,6 @@ export default function CreateModal({
                   ? (isSpanish ? "Listo para compartir." : "Ready to share.")
                   : SHEET_HEADINGS[activeTab][isSpanish ? "es" : "en"].title}
               </h2>
-              {!hasCompletion && (
-                <p class="text-xs sm:text-[13px] font-bold text-[#5c4f47] leading-snug mt-0.5">
-                  {SHEET_HEADINGS[activeTab][isSpanish ? "es" : "en"].sub}
-                </p>
-              )}
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
@@ -1708,9 +1614,9 @@ export default function CreateModal({
 
           {!(
             activeTab === "type" &&
-            contentStep === "fill" &&
             !hasCompletion &&
-            (isBatchMode ||
+            (contentStep === "pick" ||
+              isBatchMode ||
               typeIntent === "share-file" ||
               typeIntent === "collect-files")
           ) && (

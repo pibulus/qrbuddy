@@ -76,8 +76,8 @@ export const DEMO_CONFIGS: Record<DemoKey, DemoConfig> = {
     badgeEs: "Ejemplo Real de Menú QR 📜",
     hostBadgeEn: "BRUNSWICK BISTRO · TABLE 07",
     hostBadgeEs: "BISTRÓ ROMA · MESA 07",
-    titleEn: "Evening Kitchen & Natural Wine",
-    titleEs: "Cocina de Noche y Vino Natural",
+    titleEn: "Evening Kitchen & Wine",
+    titleEs: "Cocina de Noche y Vino",
     subtitleEn:
       "Example landing page opened when scanning the sample QR code on the Restaurant Menus studio.",
     subtitleEs:
@@ -156,10 +156,10 @@ export const DEMO_CONFIGS: Record<DemoKey, DemoConfig> = {
     studioLabelEs: "← Volver al Estudio de Bodas",
     badgeEn: "Live Wedding QR Example 💌",
     badgeEs: "Ejemplo Real de Boda QR 💌",
-    hostBadgeEn: "ELENA & MATEO · OCTOBER 28 · GLASSHOUSE GARDENS",
-    hostBadgeEs: "ELENA Y MATEO · 28 DE OCTUBRE · JARDÍN BOTÁNICO",
-    titleEn: "Ceremony, Courtyard Dinner & Photo Drop",
-    titleEs: "Ceremonia, Cena en el Jardín y Galería",
+    hostBadgeEn: "ELENA & MATEO · OCT 28",
+    hostBadgeEs: "ELENA Y MATEO · 28 OCT",
+    titleEn: "Ceremony & Courtyard Dinner",
+    titleEs: "Ceremonia, Cena y Galería",
     subtitleEn:
       "Example invitation & event page opened when scanning the sample QR code on the Weddings studio.",
     subtitleEs:
@@ -243,10 +243,10 @@ export const DEMO_CONFIGS: Record<DemoKey, DemoConfig> = {
     studioLabelEs: "← Volver al Estudio de Música",
     badgeEn: "Live Mixtape QR Example 📼",
     badgeEs: "Ejemplo Real de Mixtape QR 📼",
-    hostBadgeEn: "SIDE A · BRUNSWICK SYNTH CLUB · LP-04",
-    hostBadgeEs: "LADO A · CLUB SINTÉTICO · LP-04",
-    titleEn: "Nocturnal Tape #04 (Browser Mixtape Player)",
-    titleEs: "Cinta Nocturna #04 (Reproductor Web)",
+    hostBadgeEn: "SIDE A · SYNTH CLUB · LP-04",
+    hostBadgeEs: "LADO A · CLUB SINTÉTICO",
+    titleEn: "Nocturnal Tape #04",
+    titleEs: "Cinta Nocturna #04",
     subtitleEn:
       "Example 10-track mixtape & merch page opened when scanning a vinyl sticker or cassette J-card QR.",
     subtitleEs:
@@ -324,10 +324,10 @@ export const DEMO_CONFIGS: Record<DemoKey, DemoConfig> = {
     studioLabelEs: "← Volver al Estudio de Archivos",
     badgeEn: "Live File Drop Example 🔐",
     badgeEs: "Ejemplo Real de Envío QR 🔐",
-    hostBadgeEn: "EPHEMERAL TRANSFER · SELF-DESTRUCT ARMED",
-    hostBadgeEs: "TRANSFERENCIA TEMPORAL · AUTODESTRUCCIÓN ACTIVA",
-    titleEn: "Print_Proof_Package_300DPI.zip (148 MB)",
-    titleEs: "Paquete_Imprenta_300DPI.zip (148 MB)",
+    hostBadgeEn: "ENCRYPTED DROP · 1 SCAN LEFT",
+    hostBadgeEs: "ENTREGA CIFRADA · 1 ESCANEO",
+    titleEn: "Print_Proof_300DPI.zip",
+    titleEs: "Paquete_Imprenta_300DPI.zip",
     subtitleEn:
       "Example self-destructing file locker opened when scanning a file-drop QR code.",
     subtitleEs:
@@ -399,10 +399,10 @@ export const DEMO_CONFIGS: Record<DemoKey, DemoConfig> = {
     studioLabelEs: "← Volver al Estudio vCard",
     badgeEn: "Live Contact Card Example 👤",
     badgeEs: "Ejemplo Real de Tarjeta vCard 👤",
-    hostBadgeEn: "STUDIO MIRADOR · MELBOURNE & CDMX",
-    hostBadgeEs: "STUDIO MIRADOR · CDMX Y MELBOURNE",
-    titleEn: "Elena Vargas — Creative Director",
-    titleEs: "Elena Vargas — Directora Creativa",
+    hostBadgeEn: "STUDIO MIRADOR · MELBOURNE",
+    hostBadgeEs: "STUDIO MIRADOR · CDMX",
+    titleEn: "Elena Vargas",
+    titleEs: "Elena Vargas",
     subtitleEn:
       "Example studio portfolio & contact card linked from a vCard 3.0 business card QR.",
     subtitleEs:
@@ -472,10 +472,10 @@ export const DEMO_CONFIGS: Record<DemoKey, DemoConfig> = {
     studioLabelEs: "← Volver al Estudio GS1 2027",
     badgeEn: "Live GS1 Digital Link Example 📦",
     badgeEs: "Ejemplo Real GS1 Digital Link 📦",
-    hostBadgeEn: "SOL BOTANICALS · SUNRISE 2027 COMPLIANT",
-    hostBadgeEs: "SOL BOTANICALS · ESTÁNDAR GS1 2027",
-    titleEn: "Botanical Hair & Body Oil (100 mL)",
-    titleEs: "Aceite Botánico Corporal (100 mL)",
+    hostBadgeEn: "SOL BOTANICALS · GS1 2027",
+    hostBadgeEs: "SOL BOTANICALS · GS1 2027",
+    titleEn: "Botanical Hair & Body Oil",
+    titleEs: "Aceite Botánico Corporal",
     subtitleEn:
       "Example GS1 Digital Link resolver page — one 2D QR code scans at retail POS checkouts and opens batch provenance on phones.",
     subtitleEs:
@@ -602,9 +602,19 @@ export const handler: Handlers<DemoPageData> = {
 const DAY_LABELS_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const DAY_LABELS_ES = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 
+const DEMO_TABS = [
+  { k: "menu", icon: "📜", labelEn: "Menu", labelEs: "Menú" },
+  { k: "wedding", icon: "💌", labelEn: "Wedding", labelEs: "Boda" },
+  { k: "mixtape", icon: "📼", labelEn: "Mixtape", labelEs: "Mixtape" },
+  { k: "drop", icon: "🔐", labelEn: "File Drop", labelEs: "Archivo" },
+  { k: "vcard", icon: "👤", labelEn: "vCard", labelEs: "Contacto" },
+  { k: "gs1", icon: "📦", labelEn: "GS1 2027", labelEs: "GS1 2027" },
+] as const;
+
 export default function DemoDestinationPage({ data }: PageProps<DemoPageData>) {
   const isSpanish = data.lang === "es";
   const cfg = DEMO_CONFIGS[data.demoKey] ?? DEMO_CONFIGS.menu;
+  const activeTab = DEMO_TABS.find((t) => t.k === cfg.key) ?? DEMO_TABS[0];
   const dayLabels = isSpanish ? DAY_LABELS_ES : DAY_LABELS_EN;
 
   const qrDataUrl = toSvgDataUrl(
@@ -652,59 +662,59 @@ export default function DemoDestinationPage({ data }: PageProps<DemoPageData>) {
       </Head>
 
       <div class="min-h-screen flex flex-col items-center justify-start px-4 pb-12 pt-8 sm:pt-12 bg-gradient-to-br from-qr-cream via-qr-sunsetMid to-qr-sunset1 text-[#1e1714] selection:bg-pink-300 selection:text-[#1e1714]">
-        <main id="main-content" class="w-full max-w-2xl space-y-6 sm:space-y-8">
-          {/* Top Navigation Bar */}
+        <main id="main-content" class="w-full max-w-2xl space-y-4 sm:space-y-6">
+          {/* Top Navigation Bar + Compact Demo Switcher */}
           <div class="flex items-center justify-between gap-2">
             <a
               href={isSpanish ? cfg.studioHrefEs : cfg.studioHrefEn}
-              class="inline-flex items-center gap-1.5 px-3.5 min-h-[38px] bg-[#fffef7] border-2 border-[#1e1714] rounded-full text-xs font-black text-[#1e1714] shadow-chunky hover:-translate-y-0.5 transition-transform whitespace-nowrap min-w-0"
+              class="inline-flex items-center gap-1.5 px-3.5 min-h-[38px] bg-[#fffef7] border-2 border-[#1e1714] rounded-full text-xs font-black text-[#1e1714] shadow-chunky hover:-translate-y-0.5 transition-transform whitespace-nowrap shrink-0"
             >
-              <span class="truncate">
-                {isSpanish ? cfg.studioLabelEs : cfg.studioLabelEn}
-              </span>
+              <span>{isSpanish ? "← Estudio" : "← Studio"}</span>
             </a>
 
-            <span
-              class="inline-flex items-center gap-1.5 px-3 min-h-[36px] border-2 border-[#1e1714] rounded-full text-xs font-black text-[#1e1714] shadow-chunky whitespace-nowrap shrink-0"
-              style={{ backgroundColor: cfg.accentBg }}
-            >
-              {isSpanish ? "Demo en vivo" : "Live Demo"}
-            </span>
-          </div>
-
-          {/* Demo Switcher Pills */}
-          <nav
-            aria-label={isSpanish ? "Ejemplos en vivo" : "Live QR examples"}
-            class="flex flex-wrap items-center justify-center gap-1.5"
-          >
-            {(
-              [
-                { k: "menu", labelEn: "📜 Menu", labelEs: "📜 Menú" },
-                { k: "wedding", labelEn: "💌 Wedding", labelEs: "💌 Boda" },
-                { k: "mixtape", labelEn: "📼 Mixtape", labelEs: "📼 Mixtape" },
-                { k: "drop", labelEn: "🔐 File Drop", labelEs: "🔐 Archivo" },
-                { k: "vcard", labelEn: "👤 vCard", labelEs: "👤 Contacto" },
-                { k: "gs1", labelEn: "📦 GS1 2027", labelEs: "📦 GS1 2027" },
-              ] as const
-            ).map((tab) => {
-              const active = tab.k === cfg.key;
-              const href = `/demo/${tab.k}${isSpanish ? "?lang=es" : ""}`;
-              return (
-                <a
-                  key={tab.k}
-                  href={href}
-                  aria-current={active ? "page" : undefined}
-                  class={`px-3 min-h-[34px] inline-flex items-center rounded-full border-2 border-[#1e1714] text-xs font-black transition-all ${
-                    active
-                      ? "bg-[#f8de7e] text-[#1e1714] shadow-[2px_2px_0_#1e1714]"
-                      : "bg-[#fffef7] text-[#343331] hover:bg-[#fbf1e4]"
-                  }`}
+            <details class="relative group">
+              <summary
+                class="list-none [&::-webkit-details-marker]:hidden cursor-pointer select-none inline-flex items-center gap-1.5 px-3.5 min-h-[38px] border-2 border-[#1e1714] rounded-full text-xs font-black text-[#1e1714] shadow-chunky hover:-translate-y-0.5 transition-transform whitespace-nowrap"
+                style={{ backgroundColor: cfg.accentBg }}
+              >
+                <span aria-hidden="true">{activeTab.icon}</span>
+                <span>
+                  Demo: {isSpanish ? activeTab.labelEs : activeTab.labelEn}
+                </span>
+                <span
+                  aria-hidden="true"
+                  class="text-[10px] transition-transform group-open:rotate-180"
                 >
-                  {isSpanish ? tab.labelEs : tab.labelEn}
-                </a>
-              );
-            })}
-          </nav>
+                  ▾
+                </span>
+              </summary>
+
+              <nav
+                aria-label={isSpanish ? "Ejemplos en vivo" : "Live QR examples"}
+                class="absolute right-0 mt-2 w-48 z-30 bg-[#fffef7] border-3 border-[#1e1714] rounded-2xl p-1.5 shadow-chunky grid grid-cols-1 gap-1"
+              >
+                {DEMO_TABS.map((tab) => {
+                  const active = tab.k === cfg.key;
+                  const href = `/demo/${tab.k}${isSpanish ? "?lang=es" : ""}`;
+                  return (
+                    <a
+                      key={tab.k}
+                      href={href}
+                      aria-current={active ? "page" : undefined}
+                      class={`px-3 min-h-[36px] inline-flex items-center gap-2 rounded-xl text-xs font-black transition-colors whitespace-nowrap ${
+                        active
+                          ? "bg-[#f8de7e] border-2 border-[#1e1714] text-[#1e1714]"
+                          : "border-2 border-transparent text-[#343331] hover:bg-[#fbf1e4]"
+                      }`}
+                    >
+                      <span aria-hidden="true">{tab.icon}</span>
+                      <span>{isSpanish ? tab.labelEs : tab.labelEn}</span>
+                    </a>
+                  );
+                })}
+              </nav>
+            </details>
+          </div>
 
           {/* CARD 1: FRONT OF THE CARD (What Scanners Experience) */}
           <section
@@ -714,22 +724,19 @@ export default function DemoDestinationPage({ data }: PageProps<DemoPageData>) {
             class="bg-[#fffef7] border-4 border-[#1e1714] rounded-3xl p-5 sm:p-7 shadow-chunky space-y-5"
           >
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-[#1e1714]/15 pb-4">
-              <div class="space-y-1.5">
+              <div class="space-y-1.5 min-w-0">
                 <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#fbf1e4] border-2 border-[#1e1714] text-[11px] font-black uppercase tracking-wider text-[#1e1714]">
                   <span>📱</span>
                   <span>
                     {isSpanish ? "Vista al escanear" : "Scanner view"}
                   </span>
                 </div>
-                <p class="font-mono text-xs font-black uppercase tracking-wider text-[#57524b]">
+                <p class="font-mono text-[11px] sm:text-xs font-black uppercase tracking-wider text-[#57524b] whitespace-nowrap truncate">
                   {isSpanish ? cfg.hostBadgeEs : cfg.hostBadgeEn}
                 </p>
-                <h1 class="text-2xl sm:text-3xl font-black text-[#1e1714] tracking-tight leading-tight">
+                <h1 class="text-2xl sm:text-3xl font-black text-[#1e1714] tracking-tight leading-tight text-balance">
                   {isSpanish ? cfg.titleEs : cfg.titleEn}
                 </h1>
-                <p class="text-xs sm:text-sm font-bold text-[#57524b]">
-                  {isSpanish ? cfg.subtitleEs : cfg.subtitleEn}
-                </p>
               </div>
 
               <div class="shrink-0 flex flex-col items-center bg-[#fbf1e4] border-2 border-[#1e1714] rounded-2xl p-2.5 shadow-[3px_3px_0_#1e1714] self-center">
@@ -810,9 +817,7 @@ export default function DemoDestinationPage({ data }: PageProps<DemoPageData>) {
                   </span>
                 </div>
                 <h2 class="text-xl sm:text-2xl font-black text-[#1e1714] tracking-tight">
-                  {isSpanish
-                    ? "Reporte de Campo (Sin Rastreadores ni Cookies)"
-                    : "Field Report & Smart Routing Panel"}
+                  {isSpanish ? "Reporte de Campo" : "Field Report"}
                 </h2>
               </div>
 
@@ -938,9 +943,7 @@ export default function DemoDestinationPage({ data }: PageProps<DemoPageData>) {
             <div class="bg-[#fffef7] border-2 border-[#1e1714] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="space-y-0.5">
                 <span class="text-[11px] font-black uppercase tracking-wider text-[#57524b]">
-                  {isSpanish
-                    ? "Regla de Enrutamiento Activa (Editable después de imprimir)"
-                    : "Active Routing Rule (Editable After Printing)"}
+                  {isSpanish ? "Regla activa" : "Active routing rule"}
                 </span>
                 <p class="text-xs sm:text-sm font-black text-[#1e1714]">
                   {isSpanish

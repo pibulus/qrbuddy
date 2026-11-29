@@ -19,13 +19,13 @@ export default function Boom({ data }: PageProps<PageData>) {
     <>
       <Head>
         <title>
-          {es ? "Ya se abrió | QRBuddy" : "Already opened | QRBuddy"}
+          {es ? "Enlace cerrado | QRBuddy" : "Link closed | QRBuddy"}
         </title>
         <meta
           name="description"
           content={es
-            ? "Este código QR ya se autodestruyó"
-            : "This QR code has already self-destructed"}
+            ? "Este código QR ya no está disponible."
+            : "This QR code is no longer available."}
         />
         <meta name="robots" content="noindex" />
       </Head>
@@ -37,15 +37,15 @@ export default function Boom({ data }: PageProps<PageData>) {
         <div class="max-w-md w-full animate-pop-in">
           <div class="bg-[#fbf1e4] border-4 border-[#1e1714] rounded-3xl p-8 sm:p-10 text-center shadow-chunky space-y-5">
             <span class="inline-flex items-center px-3 py-1 rounded-full border-2 border-[#1e1714] bg-amber-200 text-xs font-black uppercase tracking-wider text-[#1e1714]">
-              {es ? "Enlace de un solo uso" : "One-time link"}
+              {es ? "No disponible" : "Unavailable"}
             </span>
-            <h1 class="text-5xl sm:text-6xl font-black text-[#1e1714] tracking-tight">
-              {es ? "Puf." : "Poof."}
+            <h1 class="text-3xl sm:text-4xl font-black text-[#1e1714] tracking-tight leading-tight text-balance">
+              {es ? "Enlace cerrado" : "Link closed"}
             </h1>
-            <p class="text-[#4a3f39] text-base font-bold leading-snug">
+            <p class="text-[#4a3f39] text-sm sm:text-base font-bold leading-snug text-balance">
               {es
-                ? "Este enlace venció o ya se autodestruyó."
-                : "This link has expired or already self-destructed."}
+                ? "Este QR venció o ya alcanzó su límite de usos."
+                : "This QR reached its limit or expired."}
             </p>
             <a href={es ? "/es" : "/"} class="qr-pitch-cta">
               <span>{es ? "Crear un QR" : "Make a QR"}</span>

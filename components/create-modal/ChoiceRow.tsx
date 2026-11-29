@@ -194,17 +194,35 @@ export default function ChoiceRow(
           onClick();
         }
       }}
-      class={`group w-full min-h-[68px] rounded-2xl border-2 px-3 py-2.5 text-left transition-all hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] flex items-center gap-3 cursor-pointer select-none ${shell}`}
+      class={`group w-full rounded-2xl border-2 text-left transition-all hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] flex items-center cursor-pointer select-none ${
+        description
+          ? "min-h-[68px] px-3 py-2.5 gap-3"
+          : "min-h-[52px] sm:min-h-[56px] px-2 min-[380px]:px-2.5 sm:px-3 py-2 gap-1.5 min-[380px]:gap-2 sm:gap-2.5"
+      } ${shell}`}
     >
       <span
         style={iconStyle}
-        class={`w-10 h-10 rounded-xl border-2 border-[#1e1714] bg-[#fffef7] flex items-center justify-center text-lg shrink-0 shadow-[1.5px_1.5px_0_#1e1714] ${iconShimmy}`}
+        class={`rounded-xl border-2 border-[#1e1714] bg-[#fffef7] flex items-center justify-center shrink-0 shadow-[1.5px_1.5px_0_#1e1714] ${
+          description
+            ? "w-10 h-10 text-lg"
+            : "w-8 h-8 min-[380px]:w-9 min-[380px]:h-9 sm:w-10 sm:h-10 text-sm min-[380px]:text-base sm:text-lg"
+        } ${iconShimmy}`}
       >
         {icon}
       </span>
       <span class="min-w-0 flex-1">
-        <span class="flex items-center gap-1.5 flex-wrap">
-          <span class="font-black text-sm sm:text-[15px] text-[#1e1714] leading-tight">
+        <span
+          class={`flex items-center gap-1.5 ${
+            description ? "flex-wrap" : "min-w-0"
+          }`}
+        >
+          <span
+            class={`font-black text-[#1e1714] leading-tight ${
+              description
+                ? "text-sm sm:text-[15px]"
+                : "text-[11px] min-[380px]:text-[13px] sm:text-[15px] whitespace-nowrap truncate"
+            }`}
+          >
             {title}
           </span>
           {badge && !chevron && (

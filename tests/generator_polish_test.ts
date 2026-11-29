@@ -994,3 +994,17 @@ Deno.test("Display pages - streamlined headers, single-card non-preview, and acc
     "BucketContentDisplay should not display raw MIME types to end users",
   );
 });
+
+Deno.test("Boom page uses calm 'Link closed' copy without 'Poof'/'Puf'", async () => {
+  const boomSrc = await Deno.readTextFile(
+    new URL("../routes/boom.tsx", import.meta.url),
+  );
+  assert(
+    boomSrc.includes("Link closed") && boomSrc.includes("Enlace cerrado"),
+    "routes/boom.tsx should use calm 'Link closed' / 'Enlace cerrado' copy",
+  );
+  assert(
+    !/\bpoof\b|\bpuf\b/i.test(boomSrc),
+    "routes/boom.tsx must not contain 'Poof' or 'Puf'",
+  );
+});
