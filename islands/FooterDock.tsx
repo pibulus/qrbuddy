@@ -20,7 +20,7 @@ const COPY = {
     about: "About",
     privacy: "Privacy",
     terms: "Terms",
-    developers: "Developers",
+    developers: "API",
     tip: "Tip Jar ☕",
     supporter: "Passport",
     links: [
@@ -59,7 +59,6 @@ const ITEM =
 export default function FooterDock({ lang }: { lang?: Lang }) {
   const locale = getClientLocale(lang);
   const t = COPY[locale];
-  const year = new Date().getFullYear();
   const solutionsRef = useRef<HTMLDetailsElement>(null);
 
   // Light-dismiss for the Solutions pop-up: a tap anywhere else, or Escape,
@@ -127,37 +126,39 @@ export default function FooterDock({ lang }: { lang?: Lang }) {
           <button
             type="button"
             onClick={openPricingModal}
-            class="inline-flex items-center justify-center gap-1.5 px-[clamp(8px,2.4vw,14px)] min-h-[44px] rounded-full border-2 border-[#1e1714] bg-[#ffbe0b] text-[#1e1714] text-[clamp(12px,3.4vw,14px)] font-black whitespace-nowrap transition-all hover:bg-[#ffd04a] active:scale-95"
+            class="inline-flex items-center justify-center gap-1.5 px-[clamp(8px,2.4vw,14px)] min-h-[44px] rounded-full border-[1.5px] border-[#1e1714] bg-[#f7ecdc] text-[#1e1714] text-[clamp(12px,3.4vw,14px)] font-black whitespace-nowrap transition-all hover:bg-[#fde68a] active:scale-95"
           >
             {t.supporter}
           </button>
         </nav>
 
-        <div class="order-2 sm:order-first flex flex-wrap items-center justify-center gap-x-2.5 gap-y-0.5 text-[11px] sm:text-xs font-bold text-[#574c44]">
-          <span>© {year} QRBuddy ·</span>
+        <div class="order-2 sm:order-first flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-[11px] sm:text-xs font-bold text-[#574c44]">
           <a
             href={MAKER_URL}
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center py-1.5 sm:min-h-[44px] underline decoration-2 decoration-qr-pop/40 underline-offset-2 transition-colors hover:text-[#1e1714] hover:decoration-[#1e1714]"
+            class="inline-flex items-center py-1.5 sm:min-h-[44px] whitespace-nowrap underline decoration-1 decoration-[#1e1714]/30 underline-offset-2 transition-colors hover:text-[#1e1714] hover:decoration-[#1e1714]"
           >
             {t.made} 💖
           </a>
+          <span aria-hidden="true" class="opacity-40">·</span>
           <a
             href={locale === "es" ? "/privacy?lang=es" : "/privacy"}
-            class="inline-flex py-1.5 px-1 sm:min-h-[44px] sm:min-w-[44px] items-center justify-center underline decoration-2 decoration-black/20 underline-offset-2 transition-colors hover:text-[#1e1714] hover:decoration-[#1e1714]"
+            class="inline-flex py-1.5 px-1 sm:min-h-[44px] sm:min-w-[44px] items-center justify-center whitespace-nowrap underline decoration-1 decoration-[#1e1714]/30 underline-offset-2 transition-colors hover:text-[#1e1714] hover:decoration-[#1e1714]"
           >
             {t.privacy}
           </a>
+          <span aria-hidden="true" class="opacity-40">·</span>
           <a
             href={locale === "es" ? "/es/developers" : "/developers"}
-            class="inline-flex py-1.5 px-1 sm:min-h-[44px] sm:min-w-[44px] items-center justify-center underline decoration-2 decoration-black/20 underline-offset-2 transition-colors hover:text-[#1e1714] hover:decoration-[#1e1714]"
+            class="inline-flex py-1.5 px-1 sm:min-h-[44px] sm:min-w-[44px] items-center justify-center whitespace-nowrap underline decoration-1 decoration-[#1e1714]/30 underline-offset-2 transition-colors hover:text-[#1e1714] hover:decoration-[#1e1714]"
           >
             {t.developers}
           </a>
+          <span aria-hidden="true" class="opacity-40">·</span>
           <a
             href={locale === "es" ? "/terms?lang=es" : "/terms"}
-            class="inline-flex py-1.5 px-1 sm:min-h-[44px] sm:min-w-[44px] items-center justify-center underline decoration-2 decoration-black/20 underline-offset-2 transition-colors hover:text-[#1e1714] hover:decoration-[#1e1714]"
+            class="inline-flex py-1.5 px-1 sm:min-h-[44px] sm:min-w-[44px] items-center justify-center whitespace-nowrap underline decoration-1 decoration-[#1e1714]/30 underline-offset-2 transition-colors hover:text-[#1e1714] hover:decoration-[#1e1714]"
           >
             {t.terms}
           </a>

@@ -104,24 +104,14 @@ export default function HomeStage(
           class="w-full max-w-md space-y-4 sm:space-y-7 sm:my-auto"
         >
           {/* Hero Text */}
-          <header class="text-center space-y-1.5 px-4 mb-1 sm:mb-2 animate-fade-in">
+          <header class="text-center space-y-1 px-4 mb-1 sm:mb-2 animate-fade-in">
             <h1 class="text-4xl sm:text-5xl font-black text-black tracking-tight">
               QRBuddy
             </h1>
-            <p class="text-base sm:text-lg text-[#574c44] font-bold leading-snug text-balance">
+            <p class="text-sm sm:text-base text-[#574c44] font-bold leading-snug">
               {isEs
-                ? (
-                  <>
-                    Códigos QR listos para imprenta. Gratis siempre,{" "}
-                    <span class="whitespace-nowrap">sin registro.</span>
-                  </>
-                )
-                : (
-                  <>
-                    Print-ready QR codes. Free forever,{" "}
-                    <span class="whitespace-nowrap">zero sign-up.</span>
-                  </>
-                )}
+                ? "Códigos QR limpios, sin registro."
+                : "Clean QR codes, zero sign-up."}
             </p>
           </header>
 

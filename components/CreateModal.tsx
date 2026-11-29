@@ -93,8 +93,6 @@ interface CreateModalProps {
   initialContentStep?: ContentStep;
   /** Fires when the open sheet changes tab, so the stage trigger can latch. */
   onTabChange?: (tab: ActiveTab) => void;
-  /** Opens the scanner (Inspect lives here, off the front page). */
-  onInspect?: () => void;
   onShowHistory?: () => void;
   selectedTemplate: QRTemplateType;
   onSelectTemplate: (template: QRTemplateType) => void;
@@ -269,7 +267,6 @@ export default function CreateModal({
   initialTab = "type",
   initialContentStep = "pick",
   onTabChange,
-  onInspect,
   onShowHistory: _onShowHistory,
   selectedTemplate,
   onSelectTemplate,
@@ -962,19 +959,6 @@ export default function CreateModal({
                     : undefined}
                   onClick={handleBulkCreateSelect}
                 />
-
-                {/* 7. Scan / Inspect */}
-                {onInspect && (
-                  <ChoiceRow
-                    icon="🔍"
-                    iconBg="linear-gradient(135deg, #DBEAFE, #BFDBFE)"
-                    title={isSpanish ? "Escanear QR" : "Scan a QR"}
-                    description={isSpanish
-                      ? "Ver a dónde lleva antes de abrirlo."
-                      : "See where it goes before opening."}
-                    onClick={onInspect}
-                  />
-                )}
               </div>
             </div>
           )

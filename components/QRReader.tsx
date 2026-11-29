@@ -2,7 +2,9 @@ import { type Signal } from "@preact/signals";
 import ModalCloseButton from "./modal/ModalCloseButton.tsx";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { haptics } from "../utils/haptics.ts";
+import { sounds } from "../utils/sounds.ts";
 import { addToast } from "../islands/ToastManager.tsx";
+import { StageGlyph } from "./smart-input/SmartInputToolbar.tsx";
 import {
   decodeQRFromFile,
   decodeQRFromImageData,
@@ -141,7 +143,7 @@ function parseVCard(
 }
 
 export default function QRReader(
-  { isOpen, onClose, url: _url, initialResult, lang }: QRReaderProps,
+  { isOpen, onClose, url, initialResult, lang }: QRReaderProps,
 ) {
   const isSpanish = getClientLocale(lang) === "es";
   const [result, setResult] = useState<DecodedResult | null>(null);
@@ -285,7 +287,7 @@ export default function QRReader(
       setCameraError(null);
       return;
     }
-    // Cmd/Ctrl+V a screenshot anywhere while the reader is open.
+    // Cmd/Ctrl+V a screenshot (or a web URL) while the reader is open.
     const handlePaste = (e: ClipboardEvent) => {
       const item = Array.from(e.clipboardData?.items ?? []).find((i) =>
         i.type.startsWith("image/")
@@ -294,6 +296,19 @@ export default function QRReader(
       if (file) {
         e.preventDefault();
         void decodeFile(file);
+        return;
+      }
+      const target = e.target as HTMLElement | null;
+      const editingField = target?.tagName === "INPUT" ||
+        target?.tagName === "TEXTAREA";
+      const text = e.clipboardData?.getData("text/plain") ?? "";
+      const validUrl = text ? safeOpenUrl(text) : null;
+      if (!editingField && validUrl) {
+        e.preventDefault();
+        stopCamera();
+        setDecodeError(null);
+        setResult({ data: validUrl, type: "url" });
+        haptics.success();
       }
     };
     globalThis.addEventListener("paste", handlePaste);
@@ -520,10 +535,21 @@ export default function QRReader(
     }
   };
 
+  const openableUrl = result ? safeOpenUrl(result.data) : null;
+  const resolvedUrl =
+    (openableUrl && peekData?.finalUrl && safeOpenUrl(peekData.finalUrl)) ||
+    openableUrl;
+  const parsedRows = result?.type === "wifi"
+    ? parseWifi(result.data, isSpanish)
+    : result?.type === "vcard"
+    ? parseVCard(result.data, isSpanish)
+    : [];
+
   const handleCopy = async () => {
     if (!result) return;
+    const copyValue = resolvedUrl || result.data;
     try {
-      await navigator.clipboard.writeText(result.data);
+      await navigator.clipboard.writeText(copyValue);
       addToast(isSpanish ? "¡Copiado!" : "Copied!");
       haptics.copy();
     } catch {
@@ -533,13 +559,6 @@ export default function QRReader(
   };
 
   if (!shell.mounted) return null;
-
-  const openableUrl = result ? safeOpenUrl(result.data) : null;
-  const parsedRows = result?.type === "wifi"
-    ? parseWifi(result.data, isSpanish)
-    : result?.type === "vcard"
-    ? parseVCard(result.data, isSpanish)
-    : [];
 
   return (
     <div class="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-6">
@@ -566,10 +585,10 @@ export default function QRReader(
         <div class="flex items-center justify-between gap-3 p-4 sm:px-6 sm:pt-5 pb-2">
           <div class="flex items-center gap-3 min-w-0">
             <div
-              class="w-12 h-12 rounded-2xl border-2 border-[#1e1714] bg-[#fbf1e4] shadow-[2px_2px_0_#1e1714] flex items-center justify-center text-2xl shrink-0 select-none"
+              class="w-11 h-11 rounded-2xl border-2 border-[#1e1714] bg-[#fffef7] shadow-[0_2px_0_#1e1714] flex items-center justify-center text-[#1e1714] shrink-0 select-none"
               aria-hidden="true"
             >
-              🛡️
+              <StageGlyph kind="magnifier" size={22} />
             </div>
             <div class="min-w-0">
               <h2
@@ -579,19 +598,19 @@ export default function QRReader(
                 {isSpanish
                   ? (
                     <>
-                      Escudo <span class="qr-marker">Callejero.</span>
+                      Escanear <span class="qr-marker">código QR.</span>
                     </>
                   )
                   : (
                     <>
-                      Street-Safe <span class="qr-marker">Airlock.</span>
+                      Scan a <span class="qr-marker">QR code.</span>
                     </>
                   )}
               </h2>
-              <p class="text-xs sm:text-sm font-bold text-[#be185d] truncate">
+              <p class="text-xs sm:text-sm font-bold text-[#574c44] truncate">
                 {isSpanish
-                  ? "Un filtro seguro entre un QR desconocido y el navegador."
-                  : "A safe buffer between a mystery QR and the browser."}
+                  ? "Mira a dónde lleva antes de abrirlo."
+                  : "Preview where it leads before opening."}
               </p>
             </div>
           </div>
@@ -605,19 +624,6 @@ export default function QRReader(
         <div class="flex-1 overflow-y-auto scrollbar-none p-4 sm:px-6 sm:py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-6 space-y-3.5">
           {!result && (
             <>
-              {/* 3-pill Safe Buffer promise strip */}
-              <div class="flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-black text-[#1e1714]">
-                <span class="px-2.5 py-1 rounded-full border-2 border-[#1e1714] bg-[#fffef7] shadow-[1px_1px_0_#1e1714]">
-                  🛡️ {isSpanish ? "No abre nada solo" : "Zero auto-open"}
-                </span>
-                <span class="px-2.5 py-1 rounded-full border-2 border-[#1e1714] bg-[#fffef7] shadow-[1px_1px_0_#1e1714]">
-                  🔄 {isSpanish ? "Revela acortadores" : "Unmasks shortlinks"}
-                </span>
-                <span class="px-2.5 py-1 rounded-full border-2 border-[#1e1714] bg-[#fffef7] shadow-[1px_1px_0_#1e1714]">
-                  🍪 {isSpanish ? "Sin cookies" : "No cookies sent"}
-                </span>
-              </div>
-
               {/* Camera — primary action when out in the wild */}
               {cameraActive
                 ? (
@@ -694,11 +700,23 @@ export default function QRReader(
                     onClick={startCamera}
                     class="qr-pitch-cta"
                   >
-                    <span>📷</span>
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      width="18"
+                      height="18"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.3"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      class="shrink-0"
+                    >
+                      <path d="M4 7a2 2 0 0 1 2-2h2l1.5-2h5L16 5h2a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" />
+                      <circle cx="12" cy="12.5" r="3.5" />
+                    </svg>
                     <span>
-                      {isSpanish
-                        ? "Escanear con la cámara"
-                        : "Scan with Camera"}
+                      {isSpanish ? "Escanear con cámara" : "Scan with camera"}
                     </span>
                   </button>
                 )}
@@ -709,8 +727,8 @@ export default function QRReader(
                 role="button"
                 tabIndex={0}
                 aria-label={isSpanish
-                  ? "Elegir una captura o foto del QR"
-                  : "Pick a screenshot or QR image"}
+                  ? "Elegir, soltar o pegar una imagen QR"
+                  : "Choose, drop, or paste a QR image"}
                 class={`border-2 rounded-2xl p-6 text-center cursor-pointer transition-all bg-white ${
                   isDragging
                     ? "border-black bg-amber-200 shadow-chunky scale-[1.01]"
@@ -751,26 +769,44 @@ export default function QRReader(
                     input.value = "";
                   }}
                 />
-                <div class="text-3xl mb-2">🖼️</div>
+                <div
+                  aria-hidden="true"
+                  class="w-11 h-11 mx-auto mb-2 rounded-2xl border-2 border-[#1e1714] bg-[#fbf1e4] flex items-center justify-center text-[#1e1714]"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="20"
+                    height="20"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M4 8V6a2 2 0 0 1 2-2h2M4 16v2a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v2M16 20h2a2 2 0 0 0 2-2v-2" />
+                    <rect x="7" y="7" width="4" height="4" rx="0.5" />
+                    <rect x="13" y="7" width="4" height="4" rx="0.5" />
+                    <rect x="7" y="13" width="4" height="4" rx="0.5" />
+                    <path d="M13 13h4v4h-4" />
+                  </svg>
+                </div>
                 <p class="font-black text-black text-sm sm:text-base">
                   {isDecoding
                     ? (isSpanish
                       ? "Leyendo imagen del QR..."
                       : "Reading QR image...")
                     : (isSpanish
-                      ? "O elige una captura o foto del QR"
-                      : "Or pick a screenshot / QR image")}
+                      ? "Elige, suelta o pega una imagen QR"
+                      : "Choose, drop, or paste a QR image")}
                 </p>
                 <p class="text-xs text-[#6e6058] font-medium mt-1">
                   <span>
                     {isSpanish
-                      ? "Toca para elegir una foto"
-                      : "Tap to choose a photo"}
+                      ? "Toca para elegir foto"
+                      : "Tap to pick a photo"}
                   </span>
                   <span class="hidden sm:inline">
-                    {isSpanish
-                      ? " · o suelta / pega (⌘V)"
-                      : " · or drop / paste (⌘V)"}
+                    {isSpanish ? " · o pega (⌘V)" : " · or paste (⌘V)"}
                   </span>
                 </p>
               </div>
@@ -1165,40 +1201,63 @@ export default function QRReader(
               </section>
 
               {/* Action Buttons */}
-              <div class="grid gap-2.5 sm:grid-cols-2">
-                {openableUrl && (
-                  <a
-                    href={(peekData?.finalUrl &&
-                      safeOpenUrl(peekData.finalUrl)) || openableUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="min-h-[50px] rounded-xl border-3 border-black bg-black px-4 py-3 font-black text-white shadow-chunky hover:shadow-chunky-hover hover:-translate-y-0.5 active:translate-y-0 transition-all flex items-center justify-center gap-2"
-                  >
-                    <span>🛡️</span>
-                    <span>{isSpanish ? "Abrir link ↗" : "Open link ↗"}</span>
-                  </a>
-                )}
-                <button
-                  type="button"
-                  onClick={handleCopy}
-                  class={`min-h-[50px] rounded-xl border-3 border-black bg-white px-4 py-3 font-black text-[#1e1714] shadow-chunky hover:shadow-chunky-hover hover:-translate-y-0.5 active:translate-y-0 transition-all flex items-center justify-center gap-1.5 ${
-                    openableUrl ? "" : "sm:col-span-2"
+              <div class="space-y-2">
+                <div
+                  class={`grid gap-2.5 ${
+                    openableUrl ? "grid-cols-2" : "grid-cols-1"
                   }`}
                 >
-                  <span>📋</span>
-                  <span>{isSpanish ? "Copiar link" : "Copy Link"}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setResult(null);
-                    setPeekData(null);
-                    setDecodeError(null);
-                  }}
-                  class="sm:col-span-2 min-h-[44px] rounded-xl border-2 border-[#1e1714]/20 bg-white px-4 py-2 font-bold text-[#4a3f39] hover:border-black hover:text-black transition-all"
-                >
-                  {isSpanish ? "Escanear otro QR" : "Scan another QR"}
-                </button>
+                  {openableUrl && (
+                    <a
+                      href={resolvedUrl || openableUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="min-h-[48px] rounded-xl border-2 border-[#1e1714] bg-[#1e1714] px-4 py-2.5 font-black text-sm text-[#fffef7] shadow-[0_2px_0_#1e1714] hover:-translate-y-0.5 active:translate-y-[1px] transition-all flex items-center justify-center gap-1.5 whitespace-nowrap"
+                    >
+                      <span>
+                        {isSpanish ? "Abrir página ↗" : "Open page ↗"}
+                      </span>
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleCopy}
+                    class="min-h-[48px] rounded-xl border-2 border-[#1e1714] bg-[#fffef7] px-4 py-2.5 font-black text-sm text-[#1e1714] shadow-[0_2px_0_#1e1714] hover:bg-amber-50 hover:-translate-y-0.5 active:translate-y-[1px] transition-all flex items-center justify-center gap-1.5 whitespace-nowrap"
+                  >
+                    <span>{isSpanish ? "Copiar" : "Copy"}</span>
+                  </button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      url.value = resolvedUrl || result.data;
+                      haptics.success();
+                      sounds.click();
+                      addToast(
+                        isSpanish
+                          ? "Cargado en el generador"
+                          : "Loaded into studio",
+                      );
+                      shell.requestClose();
+                    }}
+                    class="min-h-[44px] rounded-xl border-2 border-[#1e1714] bg-[#fbf1e4] hover:bg-amber-100 px-3 py-2 text-xs sm:text-sm font-black text-[#1e1714] shadow-[0_1.5px_0_#1e1714] active:translate-y-[1px] transition-all whitespace-nowrap"
+                  >
+                    {isSpanish ? "Usar en QRBuddy" : "Use in QRBuddy"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setResult(null);
+                      setPeekData(null);
+                      setDecodeError(null);
+                    }}
+                    class="min-h-[44px] rounded-xl border-2 border-[#1e1714]/25 bg-[#fffef7] px-3 py-2 text-xs sm:text-sm font-bold text-[#4a3f39] hover:border-[#1e1714] hover:text-[#1e1714] transition-all whitespace-nowrap"
+                  >
+                    {isSpanish ? "Escanear otro" : "Scan another"}
+                  </button>
+                </div>
               </div>
             </div>
           )}

@@ -55,7 +55,7 @@ const TILE_BASE =
 const TILE =
   `${TILE_BASE} bg-[#fffef7] text-[#1e1714] hover:bg-[var(--qr-theme-tint,#fdf2f8)]`;
 
-export type StagePanel = ActiveTab | "vault";
+export type StagePanel = ActiveTab | "vault" | "inspect";
 
 export type Glyph =
   | QRTemplateType
@@ -128,6 +128,7 @@ export function StageGlyph(
 interface SmartInputToolbarProps {
   selectedTemplate: QRTemplateType;
   onOpenCreate: (tab: ActiveTab) => void;
+  onOpenInspector?: () => void;
   onOpenVault?: () => void;
   createHasUpdates: boolean;
   /** Which panel is open right now, so its trigger can latch down. */
@@ -136,18 +137,17 @@ interface SmartInputToolbarProps {
   savedCount?: number;
   isBucket?: boolean;
   isBatchMode?: boolean;
-  styleSwatch?: string;
   lang?: Locale;
 }
 
 export default function SmartInputToolbar({
   selectedTemplate,
   onOpenCreate,
+  onOpenInspector,
   createHasUpdates,
   openPanel = null,
   isBucket = false,
   isBatchMode = false,
-  styleSwatch,
   lang,
 }: SmartInputToolbarProps) {
   const isSpanish = getClientLocale(lang) === "es";
@@ -176,14 +176,18 @@ export default function SmartInputToolbar({
   };
 
   return (
-    <div class="grid grid-cols-[1fr_1.15fr] gap-2.5 w-full">
+    <div
+      class={`grid gap-2 w-full ${
+        onOpenInspector ? "grid-cols-[1fr_1fr_46px]" : "grid-cols-2"
+      }`}
+    >
       {/* What the QR holds — current type, opens Content (and Behavior) */}
       <button
         type="button"
         data-qrb-open-tab="type"
         onClick={press(() => onOpenCreate("type"))}
         aria-expanded={openPanel === "type" || openPanel === "options"}
-        class={`${TILE} ${latch(["type", "options"])} relative min-w-0 px-4`}
+        class={`${TILE} ${latch(["type", "options"])} relative min-w-0 px-3.5`}
         title={isSpanish
           ? "Cambiar el tipo de QR: enlace, Wi-Fi, contacto, archivo…"
           : "Change the QR type: link, Wi-Fi, contact card, file…"}
@@ -207,21 +211,32 @@ export default function SmartInputToolbar({
         data-qrb-open-tab="design"
         onClick={press(() => onOpenCreate("design"))}
         aria-expanded={openPanel === "design"}
-        class={`${TILE} ${latch("design")} min-w-0 px-4`}
+        class={`${TILE} ${latch("design")} min-w-0 px-3.5`}
         title={isSpanish
           ? "Colores, logo, marco y forma de los módulos"
           : "Colours, logo, print frame and dot shapes"}
       >
-        {styleSwatch && (
-          <span
-            aria-hidden="true"
-            class="w-3.5 h-3.5 rounded-full border-[1.5px] border-[#1e1714] shrink-0"
-            style={{ background: styleSwatch }}
-          />
-        )}
         <StageGlyph kind="palette" />
         <span class="truncate">{isSpanish ? "Diseño" : "Design"}</span>
       </button>
+
+      {/* Scan / Preview any QR right from the stage */}
+      {onOpenInspector && (
+        <button
+          type="button"
+          data-qrb-open-inspector="1"
+          onClick={press(() => onOpenInspector())}
+          aria-expanded={openPanel === "inspect"}
+          aria-haspopup="dialog"
+          aria-label={isSpanish
+            ? "Escanear o ver previa de un código QR"
+            : "Scan or preview a QR code"}
+          title={isSpanish ? "Escanear código QR" : "Scan QR code"}
+          class={`${TILE} ${latch("inspect")} w-[46px] px-0 shrink-0`}
+        >
+          <StageGlyph kind="magnifier" size={18} />
+        </button>
+      )}
     </div>
   );
 }

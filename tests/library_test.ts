@@ -659,19 +659,22 @@ Deno.test("Stage & Saved polish invariants - top-rail symmetry, 2-col toolbar, c
       Deno.readTextFile(new URL("../utils/library.ts", import.meta.url)),
     ]);
 
-  // 1. Top-left Saved capsule counterweight + clean 2-button bottom stage toolbar
+  // 1. Top-left Saved capsule counterweight + clean 3-keycap stage toolbar with upfront scanner
   assertEquals(homeSrc.includes('variant="saved"'), true);
   assertEquals(homeSrc.includes("focus:z-[60]"), true);
   assertEquals(styleSrc.includes("qrb-open-vault"), true);
   assertEquals(
-    toolbarSrc.includes("grid-cols-[1fr_1.15fr] gap-2.5 w-full"),
+    toolbarSrc.includes("grid-cols-[1fr_1fr_46px]") &&
+      toolbarSrc.includes("gap-2 w-full") &&
+      toolbarSrc.includes('data-qrb-open-inspector="1"'),
     true,
   );
   assertEquals(toolbarSrc.includes("onOpenVault?.()"), false);
 
-  // 2. Dead-end Editable switch hidden on structured payloads + no close-modal nag toast
+  // 2. Progressive-disclosure Editable switch on URLs only + hidden on structured payloads + no close-modal nag toast
   assertEquals(
-    smartSrc.includes("!isDestructible.value && !structuredSummary &&"),
+    smartSrc.includes("!isDestructible.value && !structuredSummary &&") &&
+      smartSrc.includes("(looksLikeUrl(url.value) || isDynamic.value"),
     true,
   );
   assertEquals(smartSrc.includes("This QR can be repointed anytime"), false);

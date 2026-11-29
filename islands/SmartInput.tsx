@@ -203,7 +203,9 @@ export default function SmartInput(
       __qrbLibraryListener?: boolean;
       __qrbInspectorListener?: boolean;
       __qrbHydrated?: boolean;
-      __qrbEarlyAction?: { kind: "tab" | "vault"; tab?: string } | null;
+      __qrbEarlyAction?:
+        | { kind: "tab" | "vault" | "inspect"; tab?: string }
+        | null;
     };
     g.__qrbLibraryListener = true;
     g.__qrbInspectorListener = true;
@@ -217,6 +219,11 @@ export default function SmartInput(
       setCreateContentStep("pick");
       setIsCreateModalOpen(true);
       setCreateHasUpdates(false);
+    } else if (g.__qrbEarlyAction?.kind === "inspect") {
+      g.__qrbEarlyAction = null;
+      setIsCreateModalOpen(false);
+      setShowLibrary(false);
+      setShowReader(true);
     }
 
     const handleOpenLibrary = () => {
@@ -347,8 +354,8 @@ export default function SmartInput(
 
   // Report modal state changes
   useEffect(() => {
-    onModalStateChange?.(isCreateModalOpen || showLibrary);
-  }, [isCreateModalOpen, showLibrary, onModalStateChange]);
+    onModalStateChange?.(isCreateModalOpen || showLibrary || showReader);
+  }, [isCreateModalOpen, showLibrary, showReader, onModalStateChange]);
 
   // Snapshot the QR content and style when the create sheet opens, so closing
   // it can acknowledge "your QR is ready" — but only when the sheet actually
@@ -1219,10 +1226,6 @@ export default function SmartInput(
         initialTab={createModalTab}
         initialContentStep={createContentStep}
         onTabChange={setCreateModalTab}
-        onInspect={() => {
-          setIsCreateModalOpen(false);
-          setShowReader(true);
-        }}
         onShowHistory={() => {
           setIsCreateModalOpen(false);
           setShowLibrary(true);
@@ -1455,8 +1458,8 @@ export default function SmartInput(
                           ? "Link de destino (https://…)"
                           : "Destination URL (https://…)")
                         : (isSpanish
-                          ? "Link, texto o suelta archivo…"
-                          : "Enter URL, text, or drop a file..."))}
+                          ? "Pega un link, texto o archivo"
+                          : "Paste a link, text, or drop a file"))}
                     aria-label={isSpanish
                       ? "Link, texto o archivo para codificar en QR"
                       : "URL, text, or file to encode in QR code"}
@@ -1597,9 +1600,11 @@ export default function SmartInput(
           />
         )}
 
-        {/* In-flow Link Mode Bar (OwnQR 80% conversion pattern): Static vs Editable */}
+        {/* In-flow Link Mode Bar (progressive disclosure on valid URLs or active editable QRs) */}
         {!stagedFiles && !isUploading && !isBucket.value &&
           !isDestructible.value && !structuredSummary &&
+          (looksLikeUrl(url.value) || isDynamic.value ||
+            Boolean(editUrl.value)) &&
           !(lastShare && url.value === lastShare.url) && (
           <div class="mt-3 space-y-2 animate-slide-down">
             {
@@ -1661,13 +1666,13 @@ export default function SmartInput(
                       class={seg(!staticActive)}
                     >
                       <span class={title}>Editable</span>
-                      <span class={badge}>
-                        {isCreatingDynamic
-                          ? "…"
-                          : editUrl.value
-                          ? (isSpanish ? "activo" : "live")
-                          : (isSpanish ? "5 gratis" : "5 free")}
-                      </span>
+                      {(isCreatingDynamic || editUrl.value) && (
+                        <span class={badge}>
+                          {isCreatingDynamic
+                            ? "…"
+                            : (isSpanish ? "activo" : "live")}
+                        </span>
+                      )}
                     </button>
                   </>
                 );
@@ -1834,24 +1839,19 @@ export default function SmartInput(
             setIsCreateModalOpen(true);
             setCreateHasUpdates(false);
           }}
+          onOpenInspector={() => {
+            setIsCreateModalOpen(false);
+            setShowLibrary(false);
+            setShowReader(true);
+          }}
           createHasUpdates={createHasUpdates}
-          openPanel={isCreateModalOpen ? createModalTab : null}
+          openPanel={isCreateModalOpen
+            ? createModalTab
+            : showReader
+            ? "inspect"
+            : null}
           isBucket={isBucket.value && bucketUrl.value !== ""}
           isBatchMode={isBatchMode}
-          styleSwatch={(() => {
-            const st = qrStyle.value === "custom" && customStyle?.value
-              ? customStyle.value
-              : QR_STYLES[qrStyle.value as keyof typeof QR_STYLES] ??
-                QR_STYLES.sunset;
-            const dots = st.dots;
-            const stops = "gradient" in dots ? dots.gradient?.colorStops : null;
-            if (stops && stops.length >= 2) {
-              return `linear-gradient(135deg, ${
-                stops.map((s: { color: string }) => s.color).join(", ")
-              })`;
-            }
-            return ("color" in dots && dots.color) || activeThemeTokens.accent;
-          })()}
           lang={locale}
         />
       )}
