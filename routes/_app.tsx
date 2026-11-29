@@ -42,7 +42,7 @@ export default function App({ Component, url }: PageProps) {
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/manifest.json" />
-        <meta name="theme-color" content="#fbf1e4" />
+        <meta name="theme-color" content="#fff9ef" />
         <link rel="stylesheet" href={asset("/styles.css")} />
         <link rel="stylesheet" href={asset("/passport-card.css")} />
         <script

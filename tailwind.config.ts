@@ -152,10 +152,10 @@ export default {
         black: "#1e1714",
         qr: {
           // Sunset gradient
-          sunset1: "#FFE5B4",
+          sunset1: "#FFEFD2",
           sunset2: "#FF69B4",
           sunset3: "#9370DB",
-          sunsetMid: "#FFF1DE",
+          sunsetMid: "#FFF8EC",
 
           // Pool gradient
           pool1: "#87CEEB",
@@ -180,7 +180,7 @@ export default {
           brutalBg: "#FFFF00",
 
           // Background
-          cream: "#FFF8F0",
+          cream: "#FFFCF5",
 
           // Modal backdrop scrim (warm-black, not pure #000)
           scrim: "#2B1A0E",
