@@ -70,47 +70,47 @@ const STYLE_BADGE_MAP: Record<
   sunset: {
     en: "Sunset",
     es: "Atardecer",
-    colors: ["#B43E0E", "#B51763", "#6B21A8"],
+    colors: ["#F97316", "#FF69B4", "#9370DB"],
+  },
+  blush: {
+    en: "Rose",
+    es: "Rosa",
+    colors: ["#F43F5E", "#EC4899", "#DB2777"],
   },
   pool: {
     en: "Ocean",
     es: "Océano",
-    colors: ["#035E8B", "#0B5D6E", "#0B5E55"],
+    colors: ["#0EA5E9", "#0891B2", "#0D9488"],
   },
   matcha: {
     en: "Forest",
     es: "Bosque",
-    colors: ["#14532D", "#065F46", "#115E59"],
+    colors: ["#15803D", "#059669", "#0F766E"],
+  },
+  grape: {
+    en: "Lavender",
+    es: "Lavanda",
+    colors: ["#6366F1", "#8B5CF6", "#EC4899"],
+  },
+  noir: {
+    en: "Classic",
+    es: "Clásico",
+    colors: ["#1E1714", "#FFFEF7"],
   },
   vapor: {
     en: "Vaporwave",
     es: "Vaporwave",
-    colors: ["#5B21B6", "#6B21A8", "#9D174D"],
+    colors: ["#6D28D9", "#9333EA", "#DB2777"],
   },
   brutalist: {
     en: "Brutal",
     es: "Brutal",
     colors: ["#1e1714", "#FFE94A"],
   },
-  noir: {
-    en: "Classic",
-    es: "Clásico",
-    colors: ["#1E1B4B", "#0F172A"],
-  },
-  blush: {
-    en: "Crimson",
-    es: "Carmesí",
-    colors: ["#9F1239", "#BE185D", "#831843"],
-  },
-  grape: {
-    en: "Cosmic",
-    es: "Cósmico",
-    colors: ["#3730A3", "#5B21B6", "#6B21A8"],
-  },
   candy: {
     en: "Candy",
     es: "Dulce",
-    colors: ["#BE185D", "#6D28D9", "#0E6480"],
+    colors: ["#FF2E93", "#7C3AED", "#0891B2"],
   },
   terminal: {
     en: "Matrix",
@@ -120,7 +120,7 @@ const STYLE_BADGE_MAP: Record<
   custom: {
     en: "Custom",
     es: "Propio",
-    colors: ["#BE185D", "#6B21A8"],
+    colors: ["#F43F5E", "#7C3AED"],
   },
 };
 

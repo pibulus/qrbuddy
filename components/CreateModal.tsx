@@ -21,7 +21,6 @@ import CompletionState, {
 } from "./create-modal/CompletionState.tsx";
 import DesignTab, { resetQrDesignState } from "./create-modal/DesignTab.tsx";
 import DesignPreview from "./create-modal/DesignPreview.tsx";
-import GradientCreator from "./GradientCreator.tsx";
 import BatchSettings from "./extras/BatchSettings.tsx";
 import EditableLinkSettings from "./extras/EditableLinkSettings.tsx";
 import LockerSettings from "./extras/LockerSettings.tsx";
@@ -359,7 +358,6 @@ export default function CreateModal({
     null,
   );
   const completionDownload = useSignal(false);
-  const isCustomGradientOpen = useSignal(false);
   const [_showLockerSettings, setShowLockerSettings] = useState(false);
   const [isLimitSettingsOpen, setIsLimitSettingsOpen] = useState(false);
   const [expandedBehavior, setExpandedBehavior] = useState<
@@ -395,7 +393,6 @@ export default function CreateModal({
 
   useEffect(() => {
     if (!isOpen) {
-      isCustomGradientOpen.value = false;
       setTypeIntent("qr");
       setContentStep("pick");
       setCompletionKind(null);
@@ -448,11 +445,10 @@ export default function CreateModal({
   ]);
 
   // Dialog behaviour (Escape, scroll-lock, focus trap, backdrop click) lives
-  // in the shared modal shell. Yield dismissal while GradientCreator is stacked above.
+  // in the shared modal shell.
   const shell = useModalShell({
     open: isOpen,
     onClose,
-    dismissible: !isCustomGradientOpen.value,
   });
 
   useEffect(() => {
@@ -1551,9 +1547,6 @@ export default function CreateModal({
       customStyle={customStyle}
       pngSize={pngSize}
       onClose={shell.requestClose}
-      onOpenCustomGradient={() => {
-        isCustomGradientOpen.value = true;
-      }}
       lang={locale}
     />
   );
@@ -1699,9 +1692,6 @@ export default function CreateModal({
                   frameConfig,
                   pngSize,
                 })}
-              onOpenCustomGradient={() => {
-                isCustomGradientOpen.value = true;
-              }}
             />
           )}
           <div
@@ -1870,23 +1860,6 @@ export default function CreateModal({
           )}
         </div>
       </div>
-
-      <GradientCreator
-        isOpen={isCustomGradientOpen}
-        initialStyle={customStyle?.value}
-        previewData={url.value}
-        zIndexClass="z-[70]"
-        lang={locale}
-        onCustomGradient={(gradient) => {
-          if (customStyle) {
-            const prevShape = customStyle.value?.centerShape;
-            customStyle.value = prevShape
-              ? { ...gradient, centerShape: prevShape }
-              : gradient;
-          }
-          qrStyle.value = "custom";
-        }}
-      />
     </>
   );
 }

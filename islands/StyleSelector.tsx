@@ -1,11 +1,11 @@
 import { Signal, useSignal } from "@preact/signals";
 import { useEffect, useRef } from "preact/hooks";
+import { seedCustomFromPreset } from "../components/GradientCreator.tsx";
+import type { QRStyle } from "../types/qr-types.ts";
 import { haptics } from "../utils/haptics.ts";
 import { getHistory } from "../utils/history.ts";
-import { sounds } from "../utils/sounds.ts";
-import GradientCreator from "../components/GradientCreator.tsx";
-import type { QRStyle } from "../types/qr-types.ts";
 import { getClientLocale, type Locale } from "../utils/i18n.ts";
+import { sounds } from "../utils/sounds.ts";
 
 interface StyleSelectorProps {
   style?: Signal<string>;
@@ -19,32 +19,32 @@ export const STYLE_DISPLAY = {
   sunset: {
     name: "Sunset",
     nameEs: "Atardecer",
-    colors: ["#B43E0E", "#B51763", "#6B21A8"],
+    colors: ["#F97316", "#FF69B4", "#9370DB"],
+  },
+  blush: {
+    name: "Rose",
+    nameEs: "Rosa",
+    colors: ["#F43F5E", "#EC4899", "#DB2777"],
   },
   pool: {
     name: "Ocean",
     nameEs: "Océano",
-    colors: ["#035E8B", "#0B5D6E", "#0B5E55"],
+    colors: ["#0EA5E9", "#0891B2", "#0D9488"],
   },
   matcha: {
     name: "Forest",
     nameEs: "Bosque",
-    colors: ["#14532D", "#065F46", "#115E59"],
+    colors: ["#15803D", "#059669", "#0F766E"],
   },
-  vapor: {
-    name: "Vaporwave",
-    nameEs: "Vaporwave",
-    colors: ["#5B21B6", "#6B21A8", "#9D174D"],
-  },
-  brutalist: {
-    name: "Brutal",
-    nameEs: "Brutal",
-    colors: ["#1e1714", "#FFE94A"],
+  grape: {
+    name: "Lavender",
+    nameEs: "Lavanda",
+    colors: ["#6366F1", "#8B5CF6", "#EC4899"],
   },
   noir: {
     name: "Classic",
     nameEs: "Clásico",
-    colors: ["#1E1B4B", "#0F172A"],
+    colors: ["#1E1714", "#FFFEF7"],
   },
 };
 
@@ -52,20 +52,20 @@ const LEGACY_STYLE_DISPLAY: Record<
   string,
   { name: string; nameEs: string; colors: string[] }
 > = {
-  blush: {
-    name: "Crimson",
-    nameEs: "Carmesí",
-    colors: ["#9F1239", "#BE185D", "#831843"],
+  vapor: {
+    name: "Vaporwave",
+    nameEs: "Vaporwave",
+    colors: ["#6D28D9", "#9333EA", "#DB2777"],
   },
-  grape: {
-    name: "Cosmic",
-    nameEs: "Cósmico",
-    colors: ["#3730A3", "#5B21B6", "#6B21A8"],
+  brutalist: {
+    name: "Brutal",
+    nameEs: "Brutal",
+    colors: ["#1e1714", "#FFE94A"],
   },
   candy: {
     name: "Candy",
     nameEs: "Dulce",
-    colors: ["#BE185D", "#6D28D9", "#0E6480"],
+    colors: ["#FF2E93", "#7C3AED", "#0891B2"],
   },
   terminal: {
     name: "Matrix",
@@ -78,12 +78,11 @@ const ARCHETYPE_KEYS = Object.keys(
   STYLE_DISPLAY,
 ) as (keyof typeof STYLE_DISPLAY)[];
 
-/** The vibe pill opens a gallery: six looks in one tap, not a blind cycle. */
+/** Top-right theme pill (6 lush presets + link to inline custom colors) and top-left Saved codes trigger. */
 export default function StyleSelector(
   { style, customStyle, isHidden, lang, variant = "theme" }: StyleSelectorProps,
 ) {
   const isSpanish = getClientLocale(lang) === "es";
-  const isCreatorOpen = useSignal(false);
   const isOpen = useSignal(false);
   const savedCount = useSignal(0);
   const isVaultOpen = useSignal(false);
@@ -117,16 +116,6 @@ export default function StyleSelector(
       globalThis.removeEventListener("history-updated", syncCount);
       globalThis.removeEventListener("qrb-vault-visibility", syncVisibility);
     };
-  }, [variant]);
-
-  useEffect(() => {
-    if (variant === "saved") return;
-    const openCreator = () => {
-      isCreatorOpen.value = true;
-    };
-    globalThis.addEventListener("open-gradient-creator", openCreator);
-    return () =>
-      globalThis.removeEventListener("open-gradient-creator", openCreator);
   }, [variant]);
 
   useEffect(() => {
@@ -201,20 +190,13 @@ export default function StyleSelector(
 
   const styleValue = style?.value ?? "sunset";
 
-  const handleCustomGradient = (gradient: QRStyle) => {
-    if (customStyle && style) {
-      customStyle.value = gradient;
-      style.value = "custom";
-    }
-  };
-
   const customStops = customStyle?.value?.dots &&
       "gradient" in customStyle.value.dots &&
       customStyle.value.dots.gradient?.colorStops
     ? customStyle.value.dots.gradient.colorStops.map((s) => s.color)
     : customStyle?.value?.dots?.color
     ? [customStyle.value.dots.color, customStyle.value.dots.color]
-    : ["#DB2777", "#7C3AED"];
+    : ["#F97316", "#FF69B4"];
 
   const currentStyleInfo = styleValue === "custom"
     ? { name: "Custom", nameEs: "Propio", colors: customStops }
@@ -226,8 +208,11 @@ export default function StyleSelector(
     ? (currentStyleInfo.nameEs ?? currentStyleInfo.name)
     : currentStyleInfo.name;
 
-  const gradientFor = (colors: string[], key?: string) => {
-    if ((key === "terminal" || key === "brutalist") && colors.length === 2) {
+  const gradientFor = (colors: readonly string[], key?: string) => {
+    if (
+      (key === "noir" || key === "terminal" || key === "brutalist") &&
+      colors.length === 2
+    ) {
       return `linear-gradient(135deg, ${colors[0]} 0%, ${colors[0]} 52%, ${
         colors[1]
       } 52%, ${colors[1]} 100%)`;
@@ -236,8 +221,6 @@ export default function StyleSelector(
   };
 
   const pick = (key: keyof typeof STYLE_DISPLAY) => {
-    // The Look (Halftone, Foil, Riso, shapes) rides on customStyle and
-    // resolveQRStyle re-applies it over the new palette, so keep it.
     if (style) style.value = key;
     sounds.gradientShimmer(ARCHETYPE_KEYS.indexOf(key));
     haptics.light();
@@ -287,7 +270,6 @@ export default function StyleSelector(
                   key={key}
                   type="button"
                   role="menuitem"
-                  aria-pressed={active}
                   aria-current={active ? "true" : undefined}
                   onClick={() => pick(key)}
                   class={`min-h-[64px] rounded-xl border-2 px-1 py-1.5 flex flex-col items-center gap-1 text-[10px] font-black ${
@@ -309,8 +291,15 @@ export default function StyleSelector(
               role="menuitem"
               onClick={() => {
                 isOpen.value = false;
-                isCreatorOpen.value = true;
+                if (customStyle && style && style.value !== "custom") {
+                  customStyle.value = seedCustomFromPreset(
+                    style.value,
+                    customStyle.value,
+                  );
+                  style.value = "custom";
+                }
                 sounds.click();
+                globalThis.dispatchEvent(new CustomEvent("qr-edit-label"));
               }}
               class={`col-span-3 min-h-[42px] rounded-xl border-2 px-3 flex items-center justify-center gap-1.5 text-xs font-black transition-all ${
                 styleValue === "custom"
@@ -318,18 +307,13 @@ export default function StyleSelector(
                   : "border-[#1e1714] bg-[#fffef7] text-[#1e1714] shadow-[0_1.5px_0_#1e1714] hover:bg-[#ffbe0b]"
               }`}
             >
-              <span class="text-sm leading-none">✦</span>
-              <span>{isSpanish ? "Estudio de color" : "Color studio"}</span>
+              <span class="truncate">
+                {isSpanish ? "Colores propios…" : "Custom colors…"}
+              </span>
             </button>
           </div>
         </div>
       )}
-
-      <GradientCreator
-        isOpen={isCreatorOpen}
-        initialStyle={customStyle?.value}
-        onCustomGradient={handleCustomGradient}
-      />
     </div>
   );
 }

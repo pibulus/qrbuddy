@@ -68,7 +68,8 @@ export default function PalettePills(
               style={{
                 background: swatchBg(
                   info.colors,
-                  (key === "terminal" || key === "brutalist") &&
+                  (key === "noir" || key === "terminal" ||
+                    key === "brutalist") &&
                     info.colors.length === 2,
                 ),
               }}
@@ -103,7 +104,8 @@ export default function PalettePills(
               style={{
                 background: swatchBg(
                   info.colors,
-                  (key === "terminal" || key === "brutalist") &&
+                  (key === "noir" || key === "terminal" ||
+                    key === "brutalist") &&
                     info.colors.length === 2,
                 ),
               }}

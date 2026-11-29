@@ -27,8 +27,8 @@ import {
   resolveStagePrintGuardrail,
 } from "../islands/QRCanvas.tsx";
 import {
+  buildMonogramSvgDataUrl,
   decodeMonogramFromLogoUrl,
-  QUICK_LABEL_CHIPS,
   resolvePaletteDisplayName,
 } from "../components/create-modal/DesignTab.tsx";
 
@@ -446,15 +446,24 @@ Deno.test("Design: stage guardrail stays silent on normal QRs and merges dense +
   );
 });
 
-Deno.test("DesignTab: custom palette name, monogram SVG roundtrip, and quick-fill label chips", () => {
+Deno.test("DesignTab: palette display names, Heart first stamp & XML-safe M&J monogram roundtrip", () => {
   assertEquals(resolvePaletteDisplayName("custom", false), "Custom");
   assertEquals(resolvePaletteDisplayName("custom", true), "Propio");
-  assertEquals(resolvePaletteDisplayName("blush", false), "Crimson");
-  assertEquals(resolvePaletteDisplayName("blush", true), "Carmesí");
-  assertEquals(resolvePaletteDisplayName("grape", false), "Cosmic");
+  assertEquals(resolvePaletteDisplayName("blush", false), "Rose");
+  assertEquals(resolvePaletteDisplayName("blush", true), "Rosa");
+  assertEquals(resolvePaletteDisplayName("grape", false), "Lavender");
+  assertEquals(resolvePaletteDisplayName("grape", true), "Lavanda");
   assertEquals(resolvePaletteDisplayName("candy", true), "Dulce");
   assertEquals(resolvePaletteDisplayName("terminal", false), "Matrix");
   assertEquals(resolvePaletteDisplayName("sunset", true), "Atardecer");
+
+  assertEquals(STAMPS.length, 5);
+  assertEquals(STAMPS[0].id, "heart");
+
+  const mjDataUrl = buildMonogramSvgDataUrl("m&j");
+  assertEquals(decodeMonogramFromLogoUrl(mjDataUrl), "M&J");
+  const abDataUrl = buildMonogramSvgDataUrl("a+b");
+  assertEquals(decodeMonogramFromLogoUrl(abDataUrl), "A+B");
 
   const vipSvg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><text x="60" y="64" font-size="50" font-weight="900" fill="#1e1714">VIP</text></svg>`;
@@ -471,13 +480,4 @@ Deno.test("DesignTab: custom palette name, monogram SVG roundtrip, and quick-fil
     "",
   );
   assertEquals(decodeMonogramFromLogoUrl(""), "");
-
-  assertEquals(
-    QUICK_LABEL_CHIPS.map((c) => c.en),
-    ["Scan Me", "Menu", "Wi-Fi", "Guest Pass"],
-  );
-  assertEquals(
-    QUICK_LABEL_CHIPS.map((c) => c.es),
-    ["Escanéame", "Menú", "Wi-Fi", "Acceso"],
-  );
 });

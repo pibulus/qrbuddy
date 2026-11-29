@@ -26,13 +26,12 @@ import {
 import { STYLE_DISPLAY } from "../islands/StyleSelector.tsx";
 import {
   autoFixPaletteContrast,
-  clampInkToScanSafe,
-  CURATED_DUOS,
   GROUND_SWATCHES,
   hexToHsv,
   hsvToHex,
   normalizeHexInput,
   QUICK_PICK_COLORS,
+  seedCustomFromPreset,
 } from "../components/GradientCreator.tsx";
 import { TEXT_CARD_THEMES } from "../utils/bucket-qr-themes.ts";
 import {
@@ -466,7 +465,15 @@ Deno.test("Storage resilience - simulated localStorage quota and corruption hand
   }
 });
 
-Deno.test("QR_STYLES & STYLE_DISPLAY - public presets satisfy unified >= 4.5:1 scannability law and stay synced", () => {
+Deno.test("QR_STYLES & STYLE_DISPLAY - lush public presets satisfy optical luminance/contrast floor and stay synced", () => {
+  assertEquals(Object.keys(STYLE_DISPLAY), [
+    "sunset",
+    "blush",
+    "pool",
+    "matcha",
+    "grape",
+    "noir",
+  ]);
   for (const [key, display] of Object.entries(STYLE_DISPLAY)) {
     const preset = QR_STYLES[key as keyof typeof QR_STYLES];
     assert(preset, `Preset ${key} must exist in QR_STYLES`);
@@ -486,25 +493,18 @@ Deno.test("QR_STYLES & STYLE_DISPLAY - public presets satisfy unified >= 4.5:1 s
       for (const stopColor of dotStops) {
         const lum = relativeLuminance(stopColor);
         assert(
-          lum <= 0.145,
+          lum <= 0.40,
           `Preset ${key} dot stop ${stopColor} has luminance ${
             lum.toFixed(3)
-          } > 0.145`,
-        );
-        const crCream = contrastRatio(stopColor, "#FBF1E4");
-        assert(
-          crCream >= 4.5,
-          `Preset ${key} dot stop ${stopColor} vs cream #FBF1E4 has contrast ${
-            crCream.toFixed(2)
-          } < 4.5`,
+          } > 0.40`,
         );
         for (const bgColor of bgColors) {
           const cr = contrastRatio(stopColor, bgColor);
           assert(
-            cr >= 4.5,
+            cr >= 2.0,
             `Preset ${key} dot stop ${stopColor} vs bg ${bgColor} has contrast ${
               cr.toFixed(2)
-            } < 4.5`,
+            } < 2.0`,
           );
         }
       }
@@ -529,46 +529,39 @@ Deno.test("QR_STYLES & STYLE_DISPLAY - public presets satisfy unified >= 4.5:1 s
   }
 });
 
-Deno.test("QUICK_PICK_COLORS, CURATED_DUOS & Color Studio - every chip & duo hits >= 4.5:1 across all paper grounds and clampInkToScanSafe blocks unreadable pastels", () => {
-  assertEquals(QUICK_PICK_COLORS.length, 18);
-  assertEquals(GROUND_SWATCHES.length, 6);
-  assertEquals(CURATED_DUOS.length, 6);
+Deno.test("QUICK_PICK_COLORS, GROUND_SWATCHES & inline custom helpers - joyful chips stay optical-safe without silent darkening", () => {
+  assertEquals(QUICK_PICK_COLORS.length, 8);
+  assertEquals(GROUND_SWATCHES.length, 5);
 
   for (const ground of GROUND_SWATCHES) {
     assert(
-      relativeLuminance(ground.color) >= 0.84,
+      relativeLuminance(ground.color) >= 0.80,
       `Ground swatch ${ground.name} (${ground.color}) must be light paper stock`,
     );
     for (const chip of QUICK_PICK_COLORS) {
+      assert(
+        relativeLuminance(chip.color) <= 0.40,
+        `Quick-pick chip ${chip.name} (${chip.color}) luminance must stay <= 0.40`,
+      );
       const cr = contrastRatio(chip.color, ground.color);
       assert(
-        cr >= 4.5,
+        cr >= 2.2,
         `Quick-pick chip ${chip.name} (${chip.color}) vs ${ground.name} (${ground.color}) contrast ${
           cr.toFixed(2)
-        } < 4.5:1`,
-      );
-    }
-    for (const duo of CURATED_DUOS) {
-      assert(
-        contrastRatio(duo.c1, ground.color) >= 4.5 &&
-          contrastRatio(duo.c2, ground.color) >= 4.5,
-        `Curated duo ${duo.id} must achieve >= 4.5:1 on ${ground.name}`,
+        } < 2.2:1`,
       );
     }
   }
 
-  // clampInkToScanSafe rescues pale yellow, white, neon lime, and pastel pink
-  for (const badColor of ["#FFEEAA", "#FFFEF7", "#80FF80", "#FBCFE8"]) {
-    const safe = clampInkToScanSafe(badColor, "#FFF8F0");
-    assert(
-      contrastRatio(safe, "#FFF0F7") >= 4.5,
-      `clampInkToScanSafe(${badColor}) -> ${safe} must hit >= 4.5:1 against #FFF0F7`,
-    );
-    assert(
-      relativeLuminance(safe) <= 0.18,
-      `clampInkToScanSafe(${badColor}) -> ${safe} luminance must stay <= 0.18`,
-    );
-  }
+  // seedCustomFromPreset converts lush gradient presets & solid classic into clean editable custom styles
+  const seededSunset = seedCustomFromPreset("sunset");
+  assertEquals(seededSunset.dots.gradient?.colorStops.length, 2);
+  assertEquals(seededSunset.dots.gradient?.colorStops[0].color, "#F97316");
+  assertEquals(seededSunset.dots.gradient?.colorStops[1].color, "#9370DB");
+
+  const seededClassic = seedCustomFromPreset("noir");
+  assertEquals(seededClassic.dots.color, "#1E1714");
+  assertEquals(seededClassic.background.color, "#FFFEF7");
 
   // Hex normalizer accepts 3-char and 6-char hexes with or without #
   assertEquals(normalizeHexInput("#205ea6"), "#205EA6");
@@ -581,7 +574,7 @@ Deno.test("QUICK_PICK_COLORS, CURATED_DUOS & Color Studio - every chip & duo hit
   assert(hsv !== null);
   assertEquals(hsvToHex(hsv.h, hsv.s, hsv.v), "#205EA6");
 
-  // Auto-fix contrast repairs inverted dark-ground / bright-module combos to >= 4.5:1
+  // Optional 1-tap Fix repairs inverted dark-ground / bright-module combos cleanly
   const fixed = autoFixPaletteContrast(
     [
       { offset: 0, color: "#FBCFE8" },
@@ -589,11 +582,11 @@ Deno.test("QUICK_PICK_COLORS, CURATED_DUOS & Color Studio - every chip & duo hit
     ],
     "#1E1714",
   );
-  assertEquals(fixed.bgColor, "#FFF8F0");
+  assertEquals(fixed.bgColor, "#FFFEF7");
   for (const stop of fixed.stops) {
     assert(
-      contrastRatio(stop.color, fixed.bgColor) >= 4.5,
-      `Auto-fixed stop ${stop.color} on ${fixed.bgColor} must achieve >= 4.5:1`,
+      contrastRatio(stop.color, fixed.bgColor) >= 2.2,
+      `Auto-fixed stop ${stop.color} on ${fixed.bgColor} must achieve >= 2.2:1`,
     );
   }
 

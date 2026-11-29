@@ -83,6 +83,22 @@ export default function HomeStage(
           </ErrorBoundary>
         </div>
 
+        {/* Style Selector - top-right 1-tap themes */}
+        <div
+          role="region"
+          class="absolute top-5 right-4 sm:top-12 sm:right-6 z-50 animate-fade-in"
+          aria-label={isEs ? "Selector de estilos" : "Style selector"}
+        >
+          <ErrorBoundary>
+            <StyleSelector
+              style={style}
+              customStyle={customStyle}
+              isHidden={isModalOpen}
+              lang={lang}
+            />
+          </ErrorBoundary>
+        </div>
+
         <main
           id="main-content"
           class="w-full max-w-md space-y-4 sm:space-y-7 sm:my-auto"

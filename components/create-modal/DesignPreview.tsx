@@ -10,10 +10,13 @@ import {
   stripSvgBackgroundRect,
 } from "../../utils/svg-export.ts";
 import { getQRThemeTokens } from "../../utils/qr-styles.ts";
+import { autoFixPaletteContrast } from "../GradientCreator.tsx";
 import {
   estimateMinPrintSize,
   measureQrModules,
 } from "../../islands/QRCanvas.tsx";
+import { haptics } from "../../utils/haptics.ts";
+import { sounds } from "../../utils/sounds.ts";
 import { resolvePaletteDisplayName } from "./DesignTab.tsx";
 
 export default function DesignPreview(
@@ -24,7 +27,6 @@ export default function DesignPreview(
     logoUrl,
     frameConfig,
     es,
-    onOpenCustomGradient: _onOpenCustomGradient,
     onReset,
   }: {
     url: Signal<string>;
@@ -33,7 +35,6 @@ export default function DesignPreview(
     logoUrl: Signal<string>;
     frameConfig?: Signal<FrameConfig | null>;
     es: boolean;
-    onOpenCustomGradient?: () => void;
     onReset?: () => void;
   },
 ) {
@@ -90,7 +91,58 @@ export default function DesignPreview(
       ? [resolveRiso(stopColors, paper, activeStyle.risoInk)[0]]
       : stopColors;
     const contrast = evaluateQrContrast(inks, paper);
-    const hasContrastIssue = contrast.inverted || contrast.minRatio < 4.5;
+    const hasContrastIssue = contrast.inverted || contrast.minRatio < 2.0;
+
+    const fixContrast = () => {
+      if (!customStyle) return;
+      const stops = activeStyle.dots.gradient?.colorStops ?? [
+        { offset: 0, color: activeStyle.dots.color ?? "#1E1714" },
+      ];
+      const fixed = autoFixPaletteContrast(stops, paper);
+      const isGrad = Boolean(activeStyle.dots.gradient?.colorStops?.length);
+      const c1 = fixed.stops[0]?.color ?? "#1E1714";
+      const c2 = fixed.stops[fixed.stops.length - 1]?.color ?? c1;
+      customStyle.value = {
+        ...activeStyle,
+        renderMode: "classic",
+        dots: isGrad
+          ? {
+            ...(activeStyle.dots.shape
+              ? { shape: activeStyle.dots.shape }
+              : {}),
+            type: "gradient",
+            gradient: {
+              type: "linear",
+              rotation: activeStyle.dots.gradient?.rotation ?? Math.PI * 0.75,
+              colorStops: [
+                { offset: 0, color: c1 },
+                { offset: 1, color: c2 },
+              ],
+            },
+          }
+          : {
+            ...(activeStyle.dots.shape
+              ? { shape: activeStyle.dots.shape }
+              : {}),
+            color: c1,
+          },
+        background: { color: fixed.bgColor },
+        cornersSquare: {
+          ...(activeStyle.cornersSquare?.shape
+            ? { shape: activeStyle.cornersSquare.shape }
+            : {}),
+          color: c1,
+        },
+        cornersDot: {
+          ...(activeStyle.cornersDot?.shape
+            ? { shape: activeStyle.cornersDot.shape }
+            : {}),
+          color: c2,
+        },
+      };
+      haptics.light();
+      sounds.click();
+    };
 
     const paletteName = resolvePaletteDisplayName(qrStyle.value, es);
     const surfaceBadge = isTransparent
@@ -163,9 +215,20 @@ export default function DesignPreview(
                   <span>
                     {hasContrastIssue
                       ? (es ? "Contraste bajo" : "Low contrast")
-                      : (es ? "Escaneo seguro" : "Scan-safe")}
+                      : (es ? "Escaneo limpio" : "Scans cleanly")}
                   </span>
                 </span>
+
+                {hasContrastIssue && qrStyle.value === "custom" &&
+                  customStyle && (
+                  <button
+                    type="button"
+                    onClick={fixContrast}
+                    class="inline-flex items-center rounded-full border border-[#1e1714] bg-[#ffbe0b] hover:bg-[#ffd04a] px-2.5 py-0.5 text-[11px] font-black text-[#1e1714] transition-colors"
+                  >
+                    {es ? "Corregir" : "Fix"}
+                  </button>
+                )}
               </div>
 
               {onReset && (

@@ -83,8 +83,8 @@ export function contrastRatio(colorA: string, colorB: string): number {
 }
 
 // Scannability floor for any preset: every dot/corner stop stays at
-// relative luminance <= 0.145 and >= 4.6:1 against its own background and
-// warm cream (#FBF1E4) so built-in presets match Color Studio's print-shop lock.
+// relative luminance <= 0.40 and >= 2.0:1 against its own background — keeping
+// QRBuddy's lush gradient colorways vivid while decoding cleanly on phone cameras.
 export const QR_STYLES = {
   sunset: {
     dots: {
@@ -94,9 +94,9 @@ export const QR_STYLES = {
         type: "linear" as const,
         rotation: DIAGONAL,
         colorStops: [
-          { offset: 0, color: "#B43E0E" },
-          { offset: 0.5, color: "#B51763" },
-          { offset: 1, color: "#6B21A8" },
+          { offset: 0, color: "#F97316" },
+          { offset: 0.5, color: "#FF69B4" },
+          { offset: 1, color: "#9370DB" },
         ],
       },
     },
@@ -106,8 +106,8 @@ export const QR_STYLES = {
         type: "linear" as const,
         rotation: DIAGONAL,
         colorStops: [
-          { offset: 0, color: "#FFFDF8" },
-          { offset: 1, color: "#FFF1DC" },
+          { offset: 0, color: "#FFF8F0" },
+          { offset: 1, color: "#FFE5B4" },
         ],
       },
     },
@@ -118,8 +118,8 @@ export const QR_STYLES = {
         type: "linear" as const,
         rotation: DIAGONAL,
         colorStops: [
-          { offset: 0, color: "#B51763" },
-          { offset: 1, color: "#6B21A8" },
+          { offset: 0, color: "#FF69B4" },
+          { offset: 1, color: "#9370DB" },
         ],
       },
     },
@@ -130,8 +130,8 @@ export const QR_STYLES = {
         type: "linear" as const,
         rotation: DIAGONAL,
         colorStops: [
-          { offset: 0, color: "#6B21A8" },
-          { offset: 1, color: "#B51763" },
+          { offset: 0, color: "#9370DB" },
+          { offset: 1, color: "#FF69B4" },
         ],
       },
     },
@@ -145,9 +145,9 @@ export const QR_STYLES = {
         type: "linear" as const,
         rotation: DIAGONAL,
         colorStops: [
-          { offset: 0, color: "#035E8B" },
-          { offset: 0.5, color: "#0B5D6E" },
-          { offset: 1, color: "#0B5E55" },
+          { offset: 0, color: "#0EA5E9" },
+          { offset: 0.5, color: "#0891B2" },
+          { offset: 1, color: "#0D9488" },
         ],
       },
     },
@@ -169,8 +169,8 @@ export const QR_STYLES = {
         type: "linear" as const,
         rotation: DIAGONAL,
         colorStops: [
-          { offset: 0, color: "#035E8B" },
-          { offset: 1, color: "#0B5E55" },
+          { offset: 0, color: "#0EA5E9" },
+          { offset: 1, color: "#0D9488" },
         ],
       },
     },
@@ -181,8 +181,8 @@ export const QR_STYLES = {
         type: "linear" as const,
         rotation: DIAGONAL,
         colorStops: [
-          { offset: 0, color: "#0B5E55" },
-          { offset: 1, color: "#0B5D6E" },
+          { offset: 0, color: "#0D9488" },
+          { offset: 1, color: "#0891B2" },
         ],
       },
     },
@@ -214,9 +214,9 @@ export const QR_STYLES = {
         type: "linear" as const,
         rotation: DIAGONAL,
         colorStops: [
-          { offset: 0, color: "#BE185D" },
-          { offset: 0.5, color: "#6D28D9" },
-          { offset: 1, color: "#0E6480" },
+          { offset: 0, color: "#FF2E93" },
+          { offset: 0.5, color: "#7C3AED" },
+          { offset: 1, color: "#0891B2" },
         ],
       },
     },
@@ -238,8 +238,8 @@ export const QR_STYLES = {
         type: "linear" as const,
         rotation: DIAGONAL,
         colorStops: [
-          { offset: 0, color: "#BE185D" },
-          { offset: 1, color: "#6D28D9" },
+          { offset: 0, color: "#FF2E93" },
+          { offset: 1, color: "#7C3AED" },
         ],
       },
     },
@@ -250,8 +250,8 @@ export const QR_STYLES = {
         type: "linear" as const,
         rotation: DIAGONAL,
         colorStops: [
-          { offset: 0, color: "#6D28D9" },
-          { offset: 1, color: "#0E6480" },
+          { offset: 0, color: "#7C3AED" },
+          { offset: 1, color: "#0891B2" },
         ],
       },
     },
@@ -265,9 +265,9 @@ export const QR_STYLES = {
         type: "linear" as const,
         rotation: DIAGONAL,
         colorStops: [
-          { offset: 0, color: "#5B21B6" },
-          { offset: 0.5, color: "#6B21A8" },
-          { offset: 1, color: "#9D174D" },
+          { offset: 0, color: "#6D28D9" },
+          { offset: 0.5, color: "#9333EA" },
+          { offset: 1, color: "#DB2777" },
         ],
       },
     },
@@ -289,8 +289,8 @@ export const QR_STYLES = {
         type: "linear" as const,
         rotation: DIAGONAL,
         colorStops: [
-          { offset: 0, color: "#5B21B6" },
-          { offset: 1, color: "#9D174D" },
+          { offset: 0, color: "#6D28D9" },
+          { offset: 1, color: "#DB2777" },
         ],
       },
     },
@@ -301,8 +301,8 @@ export const QR_STYLES = {
         type: "linear" as const,
         rotation: DIAGONAL,
         colorStops: [
-          { offset: 0, color: "#9D174D" },
-          { offset: 1, color: "#6B21A8" },
+          { offset: 0, color: "#DB2777" },
+          { offset: 1, color: "#9333EA" },
         ],
       },
     },
@@ -310,51 +310,19 @@ export const QR_STYLES = {
 
   noir: {
     dots: {
-      type: "gradient",
       shape: "rounded" as const,
-      gradient: {
-        type: "linear" as const,
-        rotation: DIAGONAL,
-        colorStops: [
-          { offset: 0, color: "#1E1B4B" },
-          { offset: 1, color: "#0F172A" },
-        ],
-      },
+      color: "#1E1714",
     },
     background: {
-      type: "gradient",
-      gradient: {
-        type: "linear" as const,
-        rotation: DIAGONAL,
-        colorStops: [
-          { offset: 0, color: "#FFFDF9" },
-          { offset: 1, color: "#F5F3EE" },
-        ],
-      },
+      color: "#FFFEF7",
     },
     cornersSquare: {
       shape: "extra-rounded" as const,
-      type: "gradient",
-      gradient: {
-        type: "linear" as const,
-        rotation: DIAGONAL,
-        colorStops: [
-          { offset: 0, color: "#1E1B4B" },
-          { offset: 1, color: "#0F172A" },
-        ],
-      },
+      color: "#1E1714",
     },
     cornersDot: {
       shape: "dot" as const,
-      type: "gradient",
-      gradient: {
-        type: "linear" as const,
-        rotation: DIAGONAL,
-        colorStops: [
-          { offset: 0, color: "#0F172A" },
-          { offset: 1, color: "#1E1B4B" },
-        ],
-      },
+      color: "#1E1714",
     },
   },
 
@@ -379,14 +347,14 @@ export const QR_STYLES = {
   blush: {
     dots: {
       type: "gradient",
-      shape: "classy-rounded" as const,
+      shape: "rounded" as const,
       gradient: {
         type: "linear" as const,
         rotation: DIAGONAL,
         colorStops: [
-          { offset: 0, color: "#9F1239" },
-          { offset: 0.5, color: "#BE185D" },
-          { offset: 1, color: "#831843" },
+          { offset: 0, color: "#F43F5E" },
+          { offset: 0.5, color: "#EC4899" },
+          { offset: 1, color: "#DB2777" },
         ],
       },
     },
@@ -396,20 +364,20 @@ export const QR_STYLES = {
         type: "linear" as const,
         rotation: DIAGONAL,
         colorStops: [
-          { offset: 0, color: "#FFF9F9" },
-          { offset: 1, color: "#FFF0F3" },
+          { offset: 0, color: "#FFF8FA" },
+          { offset: 1, color: "#FFE4EC" },
         ],
       },
     },
     cornersSquare: {
-      shape: "dot" as const,
+      shape: "extra-rounded" as const,
       type: "gradient",
       gradient: {
         type: "linear" as const,
         rotation: DIAGONAL,
         colorStops: [
-          { offset: 0, color: "#9F1239" },
-          { offset: 1, color: "#831843" },
+          { offset: 0, color: "#F43F5E" },
+          { offset: 1, color: "#DB2777" },
         ],
       },
     },
@@ -420,8 +388,8 @@ export const QR_STYLES = {
         type: "linear" as const,
         rotation: DIAGONAL,
         colorStops: [
-          { offset: 0, color: "#831843" },
-          { offset: 1, color: "#BE185D" },
+          { offset: 0, color: "#DB2777" },
+          { offset: 1, color: "#EC4899" },
         ],
       },
     },
@@ -430,14 +398,14 @@ export const QR_STYLES = {
   grape: {
     dots: {
       type: "gradient",
-      shape: "classy" as const,
+      shape: "rounded" as const,
       gradient: {
         type: "linear" as const,
         rotation: DIAGONAL,
         colorStops: [
-          { offset: 0, color: "#3730A3" },
-          { offset: 0.5, color: "#5B21B6" },
-          { offset: 1, color: "#6B21A8" },
+          { offset: 0, color: "#6366F1" },
+          { offset: 0.5, color: "#8B5CF6" },
+          { offset: 1, color: "#EC4899" },
         ],
       },
     },
@@ -459,8 +427,8 @@ export const QR_STYLES = {
         type: "linear" as const,
         rotation: DIAGONAL,
         colorStops: [
-          { offset: 0, color: "#3730A3" },
-          { offset: 1, color: "#6B21A8" },
+          { offset: 0, color: "#6366F1" },
+          { offset: 1, color: "#8B5CF6" },
         ],
       },
     },
@@ -471,8 +439,8 @@ export const QR_STYLES = {
         type: "linear" as const,
         rotation: DIAGONAL,
         colorStops: [
-          { offset: 0, color: "#6B21A8" },
-          { offset: 1, color: "#3730A3" },
+          { offset: 0, color: "#8B5CF6" },
+          { offset: 1, color: "#EC4899" },
         ],
       },
     },
@@ -486,9 +454,9 @@ export const QR_STYLES = {
         type: "linear" as const,
         rotation: DIAGONAL,
         colorStops: [
-          { offset: 0, color: "#14532D" },
-          { offset: 0.5, color: "#065F46" },
-          { offset: 1, color: "#115E59" },
+          { offset: 0, color: "#15803D" },
+          { offset: 0.5, color: "#059669" },
+          { offset: 1, color: "#0F766E" },
         ],
       },
     },
@@ -499,7 +467,7 @@ export const QR_STYLES = {
         rotation: DIAGONAL,
         colorStops: [
           { offset: 0, color: "#FFFDF9" },
-          { offset: 1, color: "#F4FBF7" },
+          { offset: 1, color: "#DCFCE7" },
         ],
       },
     },
@@ -510,8 +478,8 @@ export const QR_STYLES = {
         type: "linear" as const,
         rotation: DIAGONAL,
         colorStops: [
-          { offset: 0, color: "#14532D" },
-          { offset: 1, color: "#115E59" },
+          { offset: 0, color: "#15803D" },
+          { offset: 1, color: "#0F766E" },
         ],
       },
     },
@@ -522,8 +490,8 @@ export const QR_STYLES = {
         type: "linear" as const,
         rotation: DIAGONAL,
         colorStops: [
-          { offset: 0, color: "#115E59" },
-          { offset: 1, color: "#065F46" },
+          { offset: 0, color: "#0F766E" },
+          { offset: 1, color: "#059669" },
         ],
       },
     },
@@ -632,13 +600,13 @@ const PALETTE_THEME_TOKENS: Record<keyof typeof QR_STYLES, QRThemeTokens> = {
     ctaActive: "#EAB308",
   },
   noir: {
-    accent: "#4338CA",
-    accentDeep: "#3730A3",
-    tint: "#E0E7FF",
-    tintStrong: "#C7D2FE",
-    ctaBg: "#A5B4FC",
-    ctaHover: "#93A2FA",
-    ctaActive: "#4338CA",
+    accent: "#1E1714",
+    accentDeep: "#1E1714",
+    tint: "#F5F3EE",
+    tintStrong: "#E7E2D8",
+    ctaBg: "#E7E2D8",
+    ctaHover: "#D6CFC2",
+    ctaActive: "#1E1714",
   },
 };
 

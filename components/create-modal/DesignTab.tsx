@@ -1,8 +1,14 @@
-import { type Signal, useSignal } from "@preact/signals";
+import { type Signal } from "@preact/signals";
 import { useEffect, useState } from "preact/hooks";
 import { haptics } from "../../utils/haptics.ts";
 import { sounds } from "../../utils/sounds.ts";
-import GradientCreator from "../GradientCreator.tsx";
+import {
+  DEFAULT_BG_COLOR,
+  GROUND_SWATCHES,
+  normalizeHexInput,
+  QUICK_PICK_COLORS,
+  seedCustomFromPreset,
+} from "../GradientCreator.tsx";
 import LogoUploader from "../LogoUploader.tsx";
 import PalettePills, { pillState } from "./PalettePills.tsx";
 import type {
@@ -20,7 +26,7 @@ import {
   stampUrl,
 } from "../../utils/qr-design.ts";
 import { toSvgDataUrl } from "../../utils/qr-vector-svg.ts";
-import { canExportTransparent } from "../../utils/svg-export.ts";
+import { canExportTransparent, escapeXml } from "../../utils/svg-export.ts";
 import {
   buildCounterCardPrintHtml,
   buildPrintProofSheetHtml,
@@ -28,7 +34,7 @@ import {
 } from "../../utils/print-artifacts.ts";
 import { addToast } from "../../islands/ToastManager.tsx";
 import { resetDesignPreferences } from "../../utils/design-preferences.ts";
-import { getQRThemeTokens } from "../../utils/qr-styles.ts";
+import { contrastRatio, getQRThemeTokens } from "../../utils/qr-styles.ts";
 import {
   RISO_DUOS,
   RISO_REGISTERS,
@@ -45,7 +51,6 @@ interface DesignTabProps {
   customStyle?: Signal<QRStyle | null>;
   pngSize?: Signal<1000 | 2000 | 3000>;
   onClose: () => void;
-  onOpenCustomGradient?: () => void;
   lang?: Locale;
 }
 
@@ -66,20 +71,13 @@ const MODULE_SHAPES: readonly {
 ];
 
 const LEGACY_STYLE_NAMES: Record<string, { name: string; nameEs: string }> = {
-  blush: { name: "Crimson", nameEs: "Carmesí" },
-  grape: { name: "Cosmic", nameEs: "Cósmico" },
+  vapor: { name: "Vaporwave", nameEs: "Vaporwave" },
+  brutalist: { name: "Brutal", nameEs: "Brutal" },
   candy: { name: "Candy", nameEs: "Dulce" },
   terminal: { name: "Matrix", nameEs: "Matrix" },
 };
 
 const MONOGRAM_DATA_PREFIX = "data:image/svg+xml;base64,";
-
-export const QUICK_LABEL_CHIPS = [
-  { en: "Scan Me", es: "Escanéame" },
-  { en: "Menu", es: "Menú" },
-  { en: "Wi-Fi", es: "Wi-Fi" },
-  { en: "Guest Pass", es: "Acceso" },
-] as const;
 
 export function resolvePaletteDisplayName(
   styleKey: string,
@@ -94,6 +92,17 @@ export function resolvePaletteDisplayName(
   return es ? (preset.nameEs ?? preset.name) : preset.name;
 }
 
+export function buildMonogramSvgDataUrl(raw: string): string {
+  const value = raw.replace(/[^\p{L}\p{N}&+]/gu, "").slice(0, 3).toUpperCase();
+  if (!value) return "";
+  const safeText = escapeXml(value);
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><text x="60" y="64" text-anchor="middle" dominant-baseline="middle" font-family="system-ui, sans-serif" font-size="${
+      value.length === 3 ? 46 : 64
+    }" font-weight="900" fill="#1e1714">${safeText}</text></svg>`;
+  return toSvgDataUrl(svg);
+}
+
 export function decodeMonogramFromLogoUrl(rawLogoUrl: string): string {
   if (!rawLogoUrl || !rawLogoUrl.startsWith(MONOGRAM_DATA_PREFIX)) return "";
   try {
@@ -105,8 +114,14 @@ export function decodeMonogramFromLogoUrl(rawLogoUrl: string): string {
     const svg = new TextDecoder().decode(bytes);
     const match = svg.match(/<text[^>]*>([^<]+)<\/text>/i);
     if (!match) return "";
-    return match[1]
-      .replace(/[^\p{L}\p{N}]/gu, "")
+    const unescaped = match[1]
+      .replaceAll("&amp;", "&")
+      .replaceAll("&lt;", "<")
+      .replaceAll("&gt;", ">")
+      .replaceAll("&quot;", '"')
+      .replaceAll("&apos;", "'");
+    return unescaped
+      .replace(/[^\p{L}\p{N}&+]/gu, "")
       .slice(0, 3)
       .toUpperCase();
   } catch {
@@ -139,7 +154,7 @@ export function resetQrDesignState({
   sounds.click();
 }
 
-/** Three calm Studio pods: Color & Finish, Shape & Mark, Export & Print. */
+/** Three calm Studio pods: Colors & finish, Style & center, Size & print. */
 export default function DesignTab(
   {
     url,
@@ -148,7 +163,6 @@ export default function DesignTab(
     frameConfig,
     customStyle,
     pngSize,
-    onOpenCustomGradient,
     lang,
   }: DesignTabProps,
 ) {
@@ -162,7 +176,9 @@ export default function DesignTab(
   const [monogram, setMonogram] = useState(() =>
     decodeMonogramFromLogoUrl(logoUrl.value)
   );
-  const localGradientOpen = useSignal(false);
+  const [activeStop, setActiveStop] = useState<0 | 1>(0);
+  const [hexDraft1, setHexDraft1] = useState("");
+  const [hexDraft2, setHexDraft2] = useState("");
 
   useEffect(() => {
     setMonogram(decodeMonogramFromLogoUrl(logoUrl.value));
@@ -175,11 +191,30 @@ export default function DesignTab(
       globalThis.removeEventListener("qr-design-reset", clearMonogram);
   }, []);
 
+  const customActive = qrStyle.value === "custom";
+  const currentStops = current.dots.gradient?.colorStops;
+  const isGradientCustom = Boolean(currentStops && currentStops.length >= 2);
+  const ink1 =
+    normalizeHexInput(currentStops?.[0]?.color ?? current.dots.color ?? "") ??
+      "#E11D48";
+  const ink2 = normalizeHexInput(
+    currentStops?.[currentStops.length - 1]?.color ?? "",
+  ) ?? (ink1 === "#EC4899" ? "#7C3AED" : "#EC4899");
+  const activeGround = normalizeHexInput(
+    current.background.color ??
+      current.background.gradient?.colorStops?.[0]?.color ??
+      "",
+  ) ?? DEFAULT_BG_COLOR;
+
+  useEffect(() => {
+    setHexDraft1(ink1);
+    setHexDraft2(ink2);
+  }, [ink1, ink2, customActive]);
+
   const tap = () => {
     haptics.light();
     sounds.click();
   };
-  const paletteName = resolvePaletteDisplayName(qrStyle.value, es);
   const accent = getQRThemeTokens(qrStyle.value, customStyle?.value).accent;
 
   const caption = frameConfig?.value?.enabled
@@ -210,6 +245,72 @@ export default function DesignTab(
       ...patch,
       renderMode: "classic",
     };
+    tap();
+  };
+
+  const commitCustomColors = ({
+    mode,
+    c1,
+    c2,
+    bg,
+    silent = false,
+  }: {
+    mode: "solid" | "gradient";
+    c1: string;
+    c2: string;
+    bg: string;
+    silent?: boolean;
+  }) => {
+    if (!customStyle) return;
+    const dotShape = current.dots?.shape;
+    const eyeShape = current.cornersSquare?.shape;
+    const innerShape = current.cornersDot?.shape;
+    const baseNext: QRStyle = {
+      ...current,
+      renderMode: "classic",
+      transparentBg: bg !== activeGround ? false : current.transparentBg,
+      background: { color: bg },
+      dots: mode === "solid"
+        ? {
+          ...(dotShape ? { shape: dotShape } : {}),
+          color: c1,
+        }
+        : {
+          ...(dotShape ? { shape: dotShape } : {}),
+          type: "gradient",
+          gradient: {
+            type: "linear",
+            rotation: Math.PI * 0.75,
+            colorStops: [
+              { offset: 0, color: c1 },
+              { offset: 1, color: c2 },
+            ],
+          },
+        },
+      cornersSquare: {
+        ...(eyeShape ? { shape: eyeShape } : {}),
+        color: c1,
+      },
+      cornersDot: {
+        ...(innerShape ? { shape: innerShape } : {}),
+        color: mode === "solid" ? c1 : c2,
+      },
+    };
+    customStyle.value = baseNext;
+    qrStyle.value = "custom";
+    if (!silent) tap();
+  };
+
+  const openCustomInline = () => {
+    if (!customStyle) return;
+    if (qrStyle.value !== "custom") {
+      customStyle.value = seedCustomFromPreset(
+        qrStyle.value,
+        customStyle.value,
+      );
+      qrStyle.value = "custom";
+    }
+    setActiveStop(0);
     tap();
   };
 
@@ -334,43 +435,44 @@ export default function DesignTab(
     }
   };
 
-  const customActive = qrStyle.value === "custom";
-  const customSwatchStyle = customActive && customStyle?.value?.dots
-    ? (customStyle.value.dots.gradient?.colorStops?.length
-      ? {
-        background: `linear-gradient(135deg, ${
-          customStyle.value.dots.gradient.colorStops.map((s) => s.color).join(
-            ", ",
-          )
-        })`,
-      }
-      : customStyle.value.dots.color
-      ? { backgroundColor: customStyle.value.dots.color }
-      : undefined)
-    : undefined;
+  const customSwatchStyle = customActive
+    ? {
+      background: isGradientCustom
+        ? `linear-gradient(135deg, ${ink1}, ${ink2})`
+        : ink1,
+    }
+    : {
+      background:
+        "conic-gradient(from 45deg, #F97316, #EC4899, #8B5CF6, #0EA5E9, #10B981, #F97316)",
+    };
 
-  const activeSizeLabel = pngSize?.value === 2000
-    ? (es ? "2000px · Imprenta" : "2000px · Print")
-    : pngSize?.value === 3000
-    ? (es ? "3000px · Póster" : "3000px · Poster")
-    : (es ? "1000px · Pantalla" : "1000px · Screen");
+  const isPresetGround = GROUND_SWATCHES.some((s) =>
+    s.color.toUpperCase() === activeGround.toUpperCase()
+  );
+  const customGroundGlyphInk = contrastRatio(activeGround, "#1e1714") >= 4.5
+    ? "text-[#1e1714]"
+    : "text-[#fffef7]";
+
+  const applyChipColor = (hex: string) => {
+    const mode = isGradientCustom ? "gradient" : "solid";
+    if (mode === "solid" || activeStop === 0) {
+      commitCustomColors({ mode, c1: hex, c2: ink2, bg: activeGround });
+    } else {
+      commitCustomColors({ mode, c1: ink1, c2: hex, bg: activeGround });
+    }
+  };
 
   return (
     <div class="space-y-3 text-[#1e1714]">
-      {/* Pod 1: Color & Finish */}
+      {/* Pod 1: Colors & Finish */}
       <section
         class="qr-menu-pod p-3.5 space-y-3"
-        aria-label={es ? "Color y acabado" : "Color and finish"}
+        aria-label={es ? "Colores y acabado" : "Colors and finish"}
       >
-        <div class="flex items-center justify-between gap-2">
-          <h3 class="qr-section-eyebrow truncate">
-            <span class="qr-section-pip" aria-hidden="true" />
-            <span>{es ? "Color y acabado" : "Color & finish"}</span>
-          </h3>
-          <span class="rounded-full bg-[#f7ecdc] border border-[#1e1714]/20 px-2.5 py-0.5 text-[11px] font-black text-[#4a3f39]">
-            {paletteName}
-          </span>
-        </div>
+        <h3 class="qr-section-eyebrow truncate">
+          <span class="qr-section-pip" aria-hidden="true" />
+          <span>{es ? "Colores y acabado" : "Colors & finish"}</span>
+        </h3>
 
         <PalettePills
           swatches
@@ -383,27 +485,437 @@ export default function DesignTab(
             <button
               type="button"
               aria-pressed={customActive}
-              onClick={() => {
-                if (onOpenCustomGradient) {
-                  onOpenCustomGradient();
-                } else {
-                  localGradientOpen.value = true;
-                }
-                tap();
-              }}
-              aria-label={es ? "Estudio de color" : "Color studio"}
-              title={es ? "Estudio de color" : "Color studio"}
+              onClick={openCustomInline}
+              aria-label={es ? "Colores propios" : "Custom colors"}
+              title={es ? "Colores propios" : "Custom colors"}
               style={customSwatchStyle}
-              class={`w-9 h-9 sm:w-10 sm:h-10 rounded-full text-sm font-black active:scale-95 transition-all flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e1714] focus-visible:ring-offset-2 focus-visible:ring-offset-[#fffef7] ${
+              class={`w-9 h-9 sm:w-10 sm:h-10 rounded-full active:scale-95 transition-all flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e1714] focus-visible:ring-offset-2 focus-visible:ring-offset-[#fbf1e4] ${
                 customActive
-                  ? "border-2 border-[#1e1714] ring-2 ring-[#1e1714] ring-offset-2 ring-offset-[#fffef7] scale-105 text-[#fffef7] bg-[#ffbe0b]"
-                  : "border-2 border-[#1e1714] bg-[#ffbe0b] hover:bg-[#ffd04a] text-[#1e1714] shadow-[0_1.5px_0_#1e1714]"
+                  ? "border-2 border-[#1e1714] ring-2 ring-[#1e1714] ring-offset-2 ring-offset-[#fbf1e4] scale-105"
+                  : "border-2 border-[#1e1714] hover:scale-105"
               }`}
             >
-              <span class={customActive ? "drop-shadow" : ""}>✦</span>
+              <span
+                aria-hidden="true"
+                class="w-3.5 h-3.5 rounded-full bg-[#fffef7] border border-[#1e1714]/80"
+              />
             </button>
           }
         />
+
+        {/* Inline Custom Color Drawer */}
+        {customStyle && customActive && (
+          <div
+            data-custom-color-drawer
+            class="rounded-xl border-2 border-[#1e1714]/25 bg-[#fbf1e4] p-3 space-y-3"
+          >
+            {/* Solid vs Gradient toggle */}
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-black uppercase tracking-wider text-[#574c44]">
+                {es ? "Tinta" : "Ink"}
+              </span>
+              <div class="inline-grid grid-cols-2 gap-1 p-0.5 rounded-xl border-2 border-[#1e1714] bg-[#efe9dc]">
+                <button
+                  type="button"
+                  aria-pressed={!isGradientCustom}
+                  onClick={() => {
+                    setActiveStop(0);
+                    commitCustomColors({
+                      mode: "solid",
+                      c1: ink1,
+                      c2: ink2,
+                      bg: activeGround,
+                    });
+                  }}
+                  class={`min-h-[28px] px-2.5 rounded-lg text-[11px] font-black transition-all ${
+                    !isGradientCustom
+                      ? "bg-[#fffef7] text-[#1e1714] border border-[#1e1714] shadow-[0_1px_0_#1e1714]"
+                      : "text-[#4a3f39] hover:text-[#1e1714]"
+                  }`}
+                >
+                  {es ? "Sólido" : "Solid"}
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={isGradientCustom}
+                  onClick={() => {
+                    const partner = ink2.toUpperCase() === ink1.toUpperCase()
+                      ? (ink1 === "#EC4899" ? "#7C3AED" : "#EC4899")
+                      : ink2;
+                    commitCustomColors({
+                      mode: "gradient",
+                      c1: ink1,
+                      c2: partner,
+                      bg: activeGround,
+                    });
+                  }}
+                  class={`min-h-[28px] px-2.5 rounded-lg text-[11px] font-black transition-all ${
+                    isGradientCustom
+                      ? "bg-[#fffef7] text-[#1e1714] border border-[#1e1714] shadow-[0_1px_0_#1e1714]"
+                      : "text-[#4a3f39] hover:text-[#1e1714]"
+                  }`}
+                >
+                  {es ? "Degradado" : "Gradient"}
+                </button>
+              </div>
+            </div>
+
+            {/* 1 or 2 clean color wells */}
+            {!isGradientCustom
+              ? (
+                <div class="flex items-center gap-2 min-h-[42px] px-2.5 rounded-xl border-2 border-[#1e1714] bg-[#fffef7]">
+                  <label
+                    class="w-7 h-7 rounded-full border-2 border-[#1e1714] shrink-0 cursor-pointer overflow-hidden relative"
+                    style={{ backgroundColor: ink1 }}
+                    title={es ? "Elegir color" : "Pick ink color"}
+                  >
+                    <input
+                      type="color"
+                      value={ink1}
+                      aria-label={es ? "Color de tinta" : "Ink color"}
+                      onInput={(e) => {
+                        const val = normalizeHexInput(e.currentTarget.value);
+                        if (val) {
+                          commitCustomColors({
+                            mode: "solid",
+                            c1: val,
+                            c2: ink2,
+                            bg: activeGround,
+                            silent: true,
+                          });
+                        }
+                      }}
+                      class="absolute inset-0 opacity-0 w-full h-full cursor-pointer"
+                    />
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={7}
+                    value={hexDraft1}
+                    aria-label={es ? "Código HEX de tinta" : "Ink color HEX"}
+                    onInput={(e) => {
+                      const raw = e.currentTarget.value;
+                      setHexDraft1(raw);
+                      const clean = raw.trim().replace(/^#/, "");
+                      if (/^[0-9a-fA-F]{6}$/.test(clean)) {
+                        commitCustomColors({
+                          mode: "solid",
+                          c1: `#${clean.toUpperCase()}`,
+                          c2: ink2,
+                          bg: activeGround,
+                          silent: true,
+                        });
+                      }
+                    }}
+                    onBlur={() => {
+                      const norm = normalizeHexInput(hexDraft1);
+                      if (norm) {
+                        commitCustomColors({
+                          mode: "solid",
+                          c1: norm,
+                          c2: ink2,
+                          bg: activeGround,
+                          silent: true,
+                        });
+                      } else {
+                        setHexDraft1(ink1);
+                      }
+                    }}
+                    class="min-w-0 flex-1 bg-transparent font-mono text-xs font-black uppercase text-[#1e1714] focus:outline-none"
+                  />
+                </div>
+              )
+              : (
+                <div class="flex items-center gap-1.5">
+                  {/* Start color well */}
+                  <div
+                    class={`flex-1 min-w-0 flex items-center gap-1.5 min-h-[40px] px-2 rounded-xl border-2 bg-[#fffef7] ${
+                      activeStop === 0
+                        ? "border-[#1e1714] shadow-[0_1.5px_0_#1e1714]"
+                        : "border-[#1e1714]/25"
+                    }`}
+                  >
+                    <label
+                      class="w-6 h-6 rounded-full border-2 border-[#1e1714] shrink-0 cursor-pointer overflow-hidden relative"
+                      style={{ backgroundColor: ink1 }}
+                      title={es ? "Primer color" : "Start color"}
+                    >
+                      <input
+                        type="color"
+                        value={ink1}
+                        aria-label={es ? "Primer color" : "Start color"}
+                        onClick={() => setActiveStop(0)}
+                        onInput={(e) => {
+                          setActiveStop(0);
+                          const val = normalizeHexInput(e.currentTarget.value);
+                          if (val) {
+                            commitCustomColors({
+                              mode: "gradient",
+                              c1: val,
+                              c2: ink2,
+                              bg: activeGround,
+                              silent: true,
+                            });
+                          }
+                        }}
+                        class="absolute inset-0 opacity-0 w-full h-full cursor-pointer"
+                      />
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={7}
+                      value={hexDraft1}
+                      onFocus={() => setActiveStop(0)}
+                      aria-label={es
+                        ? "Código HEX del primer color"
+                        : "Start color HEX"}
+                      onInput={(e) => {
+                        const raw = e.currentTarget.value;
+                        setHexDraft1(raw);
+                        const clean = raw.trim().replace(/^#/, "");
+                        if (/^[0-9a-fA-F]{6}$/.test(clean)) {
+                          commitCustomColors({
+                            mode: "gradient",
+                            c1: `#${clean.toUpperCase()}`,
+                            c2: ink2,
+                            bg: activeGround,
+                            silent: true,
+                          });
+                        }
+                      }}
+                      onBlur={() => {
+                        const norm = normalizeHexInput(hexDraft1);
+                        if (norm) {
+                          commitCustomColors({
+                            mode: "gradient",
+                            c1: norm,
+                            c2: ink2,
+                            bg: activeGround,
+                            silent: true,
+                          });
+                        } else {
+                          setHexDraft1(ink1);
+                        }
+                      }}
+                      class="min-w-0 flex-1 bg-transparent font-mono text-[11px] font-black uppercase text-[#1e1714] focus:outline-none"
+                    />
+                  </div>
+
+                  {/* Swap stops button */}
+                  <button
+                    type="button"
+                    aria-label={es
+                      ? "Invertir colores"
+                      : "Swap gradient colors"}
+                    title={es ? "Invertir colores" : "Swap colors"}
+                    onClick={() =>
+                      commitCustomColors({
+                        mode: "gradient",
+                        c1: ink2,
+                        c2: ink1,
+                        bg: activeGround,
+                      })}
+                    class="w-9 h-9 shrink-0 rounded-xl border-2 border-[#1e1714]/25 hover:border-[#1e1714] bg-[#fffef7] text-xs font-black flex items-center justify-center transition-colors"
+                  >
+                    ⇄
+                  </button>
+
+                  {/* End color well */}
+                  <div
+                    class={`flex-1 min-w-0 flex items-center gap-1.5 min-h-[40px] px-2 rounded-xl border-2 bg-[#fffef7] ${
+                      activeStop === 1
+                        ? "border-[#1e1714] shadow-[0_1.5px_0_#1e1714]"
+                        : "border-[#1e1714]/25"
+                    }`}
+                  >
+                    <label
+                      class="w-6 h-6 rounded-full border-2 border-[#1e1714] shrink-0 cursor-pointer overflow-hidden relative"
+                      style={{ backgroundColor: ink2 }}
+                      title={es ? "Segundo color" : "End color"}
+                    >
+                      <input
+                        type="color"
+                        value={ink2}
+                        aria-label={es ? "Segundo color" : "End color"}
+                        onClick={() => setActiveStop(1)}
+                        onInput={(e) => {
+                          setActiveStop(1);
+                          const val = normalizeHexInput(e.currentTarget.value);
+                          if (val) {
+                            commitCustomColors({
+                              mode: "gradient",
+                              c1: ink1,
+                              c2: val,
+                              bg: activeGround,
+                              silent: true,
+                            });
+                          }
+                        }}
+                        class="absolute inset-0 opacity-0 w-full h-full cursor-pointer"
+                      />
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={7}
+                      value={hexDraft2}
+                      onFocus={() => setActiveStop(1)}
+                      aria-label={es
+                        ? "Código HEX del segundo color"
+                        : "End color HEX"}
+                      onInput={(e) => {
+                        const raw = e.currentTarget.value;
+                        setHexDraft2(raw);
+                        const clean = raw.trim().replace(/^#/, "");
+                        if (/^[0-9a-fA-F]{6}$/.test(clean)) {
+                          commitCustomColors({
+                            mode: "gradient",
+                            c1: ink1,
+                            c2: `#${clean.toUpperCase()}`,
+                            bg: activeGround,
+                            silent: true,
+                          });
+                        }
+                      }}
+                      onBlur={() => {
+                        const norm = normalizeHexInput(hexDraft2);
+                        if (norm) {
+                          commitCustomColors({
+                            mode: "gradient",
+                            c1: ink1,
+                            c2: norm,
+                            bg: activeGround,
+                            silent: true,
+                          });
+                        } else {
+                          setHexDraft2(ink2);
+                        }
+                      }}
+                      class="min-w-0 flex-1 bg-transparent font-mono text-[11px] font-black uppercase text-[#1e1714] focus:outline-none"
+                    />
+                  </div>
+                </div>
+              )}
+
+            {/* 8 joyful quick-pick ink chips */}
+            <div class="grid grid-cols-8 gap-1.5">
+              {QUICK_PICK_COLORS.map((chip) => {
+                const targetHex = !isGradientCustom || activeStop === 0
+                  ? ink1
+                  : ink2;
+                const selected =
+                  targetHex.toUpperCase() === chip.color.toUpperCase();
+                return (
+                  <button
+                    key={chip.color}
+                    type="button"
+                    title={es ? chip.es : chip.name}
+                    aria-label={`${es ? chip.es : chip.name} (${chip.color})`}
+                    aria-pressed={selected}
+                    onClick={() => applyChipColor(chip.color)}
+                    class={`aspect-square w-full min-h-[28px] rounded-full border-2 border-[#1e1714] flex items-center justify-center transition-transform hover:scale-110 active:scale-95 ${
+                      selected
+                        ? "ring-2 ring-[#1e1714] ring-offset-1 ring-offset-[#fbf1e4] scale-105"
+                        : ""
+                    }`}
+                    style={{ backgroundColor: chip.color }}
+                  >
+                    {selected && (
+                      <span
+                        aria-hidden="true"
+                        class="text-[#fffef7] text-[10px] font-black"
+                      >
+                        ✓
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Paper & Custom Background */}
+            <div class="space-y-1.5 pt-1 border-t border-[#1e1714]/10">
+              <span class="block text-[10px] font-black uppercase tracking-wider text-[#574c44]">
+                {es ? "Fondo" : "Background"}
+              </span>
+              <div class="grid grid-cols-6 gap-1.5">
+                {GROUND_SWATCHES.map((swatch) => {
+                  const selected =
+                    activeGround.toUpperCase() === swatch.color.toUpperCase() &&
+                    !transparentActive;
+                  return (
+                    <button
+                      key={swatch.color}
+                      type="button"
+                      title={es ? swatch.es : swatch.name}
+                      aria-label={es ? swatch.es : swatch.name}
+                      aria-pressed={selected}
+                      onClick={() =>
+                        commitCustomColors({
+                          mode: isGradientCustom ? "gradient" : "solid",
+                          c1: ink1,
+                          c2: ink2,
+                          bg: swatch.color,
+                        })}
+                      class={`h-8 rounded-lg border-2 flex items-center justify-center transition-transform active:scale-95 ${
+                        selected
+                          ? "border-[#1e1714] ring-2 ring-[#1e1714] ring-offset-1 ring-offset-[#fbf1e4]"
+                          : "border-[#1e1714]/30 hover:border-[#1e1714]"
+                      }`}
+                      style={{ backgroundColor: swatch.color }}
+                    >
+                      {selected && (
+                        <span
+                          aria-hidden="true"
+                          class="text-[#1e1714] text-xs font-black"
+                        >
+                          ✓
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+                <label
+                  title={es
+                    ? "Color de fondo personalizado"
+                    : "Custom background color"}
+                  class={`h-8 rounded-lg border-2 flex items-center justify-center cursor-pointer relative overflow-hidden ${
+                    !isPresetGround && !transparentActive
+                      ? "border-[#1e1714] ring-2 ring-[#1e1714] ring-offset-1 ring-offset-[#fbf1e4]"
+                      : "border-[#1e1714]/35 hover:border-[#1e1714]"
+                  }`}
+                  style={{ backgroundColor: activeGround }}
+                >
+                  <span
+                    aria-hidden="true"
+                    class={`text-xs font-black pointer-events-none ${customGroundGlyphInk}`}
+                  >
+                    +
+                  </span>
+                  <input
+                    type="color"
+                    value={activeGround}
+                    aria-label={es
+                      ? "Color de fondo personalizado"
+                      : "Custom background color"}
+                    onInput={(e) => {
+                      const val = normalizeHexInput(e.currentTarget.value);
+                      if (val) {
+                        commitCustomColors({
+                          mode: isGradientCustom ? "gradient" : "solid",
+                          c1: ink1,
+                          c2: ink2,
+                          bg: val,
+                          silent: true,
+                        });
+                      }
+                    }}
+                    class="absolute inset-0 opacity-0 w-full h-full cursor-pointer"
+                  />
+                </label>
+              </div>
+            </div>
+          </div>
+        )}
 
         {customStyle && (
           <div class="space-y-1.5 pt-1 border-t border-[#1e1714]/10">
@@ -413,7 +925,7 @@ export default function DesignTab(
               </span>
               {activeFinish === "clear" && (
                 <span class="text-[11px] font-semibold text-[#574c44]">
-                  {es ? "PNG/SVG sin fondo" : "No background rect"}
+                  {es ? "PNG/SVG sin fondo" : "Transparent PNG/SVG"}
                 </span>
               )}
             </div>
@@ -434,7 +946,7 @@ export default function DesignTab(
                   ? (es ? "Quita la etiqueta primero" : "Remove label first")
                   : (es
                     ? "Fondo transparente (PNG/SVG)"
-                    : "Transparent ground (PNG/SVG)")}
+                    : "Transparent background (PNG/SVG)")}
                 onClick={() => pickFinish("clear")}
                 class={`${KEY} inline-flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:pointer-events-none ${
                   pillState(activeFinish === "clear")
@@ -577,15 +1089,15 @@ export default function DesignTab(
         )}
       </section>
 
-      {/* Pod 2: Shape, Center Mark & Card Label */}
+      {/* Pod 2: Style, Center & Card Label */}
       <section
         class="qr-menu-pod p-3.5 space-y-3"
-        aria-label={es ? "Forma y marca" : "Shape and mark"}
+        aria-label={es ? "Estilo y centro" : "Style and center"}
       >
         <div class="flex items-center justify-between gap-2">
           <h3 class="qr-section-eyebrow">
             <span class="qr-section-pip" aria-hidden="true" />
-            <span>{es ? "Forma y marca" : "Shape & mark"}</span>
+            <span>{es ? "Estilo y centro" : "Style & center"}</span>
           </h3>
           {logoUrl.value && (
             <button
@@ -597,15 +1109,15 @@ export default function DesignTab(
               }}
               class="min-h-[28px] px-2.5 rounded-full border border-[#1e1714]/25 bg-[#fbf1e4] hover:border-[#1e1714] text-[11px] font-black text-[#1e1714]"
             >
-              ✕ {es ? "Quitar marca" : "Clear mark"}
+              ✕ {es ? "Quitar" : "Clear"}
             </button>
           )}
         </div>
 
-        {/* Module Geometry */}
+        {/* Dots */}
         <div class="space-y-1.5">
           <span class="block text-[10px] font-black uppercase tracking-wider text-[#574c44]">
-            {es ? "Forma de módulos" : "Module shape"}
+            {es ? "Puntos" : "Dots"}
           </span>
           <div class="grid grid-cols-5 gap-1.5">
             {MODULE_SHAPES.map((m) => {
@@ -625,10 +1137,10 @@ export default function DesignTab(
           </div>
         </div>
 
-        {/* Center Mark */}
+        {/* Center */}
         <div class="space-y-2 pt-1 border-t border-[#1e1714]/10">
           <span class="block text-[10px] font-black uppercase tracking-wider text-[#574c44]">
-            {es ? "Marca central" : "Center mark"}
+            {es ? "Centro" : "Center"}
           </span>
           <div class="grid grid-cols-5 gap-1.5">
             {STAMPS.map((stamp) => {
@@ -663,8 +1175,8 @@ export default function DesignTab(
               logoUrl={logoUrl}
               lang={locale}
               compactLabel={/^data:image\/(png|jpeg|webp)/.test(logoUrl.value)
-                ? (es ? "Cambiar logo" : "Replace logo")
-                : (es ? "Subir logo" : "Upload logo")}
+                ? (es ? "Cambiar imagen" : "Change photo")
+                : (es ? "Foto o logo" : "Photo or logo")}
               onPicked={() => {
                 setMonogram("");
                 setMark(logoUrl.value, "squircle");
@@ -684,23 +1196,22 @@ export default function DesignTab(
                 type="text"
                 maxLength={3}
                 value={monogram}
-                placeholder="VIP"
+                placeholder="M&J"
                 aria-label={es
-                  ? "Texto de la marca, hasta 3 caracteres"
-                  : "Monogram, up to 3 characters"}
+                  ? "Iniciales o texto corto, hasta 3 caracteres"
+                  : "Initials or short mark, up to 3 characters"}
                 class="min-w-0 flex-1 bg-transparent px-1.5 text-sm font-black uppercase placeholder:text-[#7c7267] focus:outline-none"
                 onInput={(e) => {
                   const value = e.currentTarget.value.replace(
-                    /[^\p{L}\p{N}]/gu,
+                    /[^\p{L}\p{N}&+]/gu,
                     "",
                   )
                     .slice(0, 3).toUpperCase();
                   setMonogram(value);
-                  const svg =
-                    `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><text x="60" y="64" text-anchor="middle" dominant-baseline="middle" font-family="system-ui, sans-serif" font-size="${
-                      value.length === 3 ? 50 : 66
-                    }" font-weight="900" fill="#1e1714">${value}</text></svg>`;
-                  setMark(value ? toSvgDataUrl(svg) : "", "circle");
+                  setMark(
+                    value ? buildMonogramSvgDataUrl(value) : "",
+                    "circle",
+                  );
                 }}
               />
             </div>
@@ -709,13 +1220,13 @@ export default function DesignTab(
 
         {/* Optional Card Label */}
         {frameConfig && (
-          <div class="space-y-2 pt-1 border-t border-[#1e1714]/10">
+          <div class="space-y-1.5 pt-1 border-t border-[#1e1714]/10">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[10px] font-black uppercase tracking-wider text-[#574c44]">
                 {es ? "Etiqueta de tarjeta" : "Card label"}
               </span>
               <span class="text-[11px] font-bold text-[#6e6058]">
-                {es ? "Opcional · máx. 24" : "Optional · 24 chars"}
+                {es ? "Opcional" : "Optional"}
               </span>
             </div>
             <div
@@ -730,8 +1241,8 @@ export default function DesignTab(
                 maxLength={24}
                 value={caption}
                 placeholder={es
-                  ? "Ej. Escanéame, Menú, Wi-Fi…"
-                  : "e.g. Scan me, Menu, Wi-Fi…"}
+                  ? "Ej. Nuestras fotos, Menú, Wi-Fi…"
+                  : "e.g. Our Photos, Menu, Wi-Fi…"}
                 aria-label={es ? "Etiqueta de la tarjeta" : "Card label"}
                 class="min-w-0 flex-1 bg-transparent px-3 text-sm font-black placeholder:text-[#7c7267] placeholder:font-semibold focus:outline-none"
                 onInput={(e) => writeCaption(e.currentTarget.value)}
@@ -774,59 +1285,20 @@ export default function DesignTab(
                 </button>
               )}
             </div>
-            <div
-              class="flex flex-wrap gap-1.5"
-              role="group"
-              aria-label={es ? "Etiquetas rápidas" : "Quick labels"}
-            >
-              {QUICK_LABEL_CHIPS.map((chip) => {
-                const label = es ? chip.es : chip.en;
-                const chipActive =
-                  caption.toLowerCase() === label.toLowerCase();
-                return (
-                  <button
-                    key={chip.en}
-                    type="button"
-                    aria-pressed={chipActive}
-                    onClick={() => {
-                      writeCaption(chipActive ? "" : label);
-                      tap();
-                    }}
-                    class={`min-h-[30px] inline-flex items-center gap-1.5 rounded-full px-2.5 text-[11px] font-black transition-[transform,box-shadow,border-color,background-color] duration-[70ms] active:translate-y-[1.5px] active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e1714] ${
-                      pillState(chipActive)
-                    }`}
-                  >
-                    {chipActive && (
-                      <span
-                        aria-hidden="true"
-                        class="w-1.5 h-1.5 rounded-full shrink-0"
-                        style={{ backgroundColor: accent }}
-                      />
-                    )}
-                    <span>{label}</span>
-                  </button>
-                );
-              })}
-            </div>
           </div>
         )}
       </section>
 
-      {/* Pod 3: Export & Print */}
+      {/* Pod 3: Size & Print */}
       {pngSize && (
         <section
           class="qr-menu-pod p-3.5 space-y-2.5"
-          aria-label={es ? "Exportar e imprimir" : "Export and print"}
+          aria-label={es ? "Tamaño e impresión" : "Size and print"}
         >
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <h3 class="qr-section-eyebrow shrink-0">
-              <span class="qr-section-pip" aria-hidden="true" />
-              <span>{es ? "Exportar e imprimir" : "Export & print"}</span>
-            </h3>
-            <span class="rounded-full bg-[#f7ecdc] border border-[#1e1714]/20 px-2.5 py-0.5 text-[11px] font-black text-[#4a3f39] tabular-nums">
-              {activeSizeLabel}
-            </span>
-          </div>
+          <h3 class="qr-section-eyebrow shrink-0">
+            <span class="qr-section-pip" aria-hidden="true" />
+            <span>{es ? "Tamaño e impresión" : "Size & print"}</span>
+          </h3>
           <div class="grid grid-cols-3 gap-2" role="group">
             {([
               { size: 1000, hint: es ? "Pantalla" : "Screen" },
@@ -907,25 +1379,6 @@ export default function DesignTab(
             </button>
           </div>
         </section>
-      )}
-
-      {!onOpenCustomGradient && (
-        <GradientCreator
-          isOpen={localGradientOpen}
-          initialStyle={customStyle?.value}
-          previewData={url.value}
-          zIndexClass="z-[70]"
-          lang={locale}
-          onCustomGradient={(gradient) => {
-            if (customStyle) {
-              const prevShape = customStyle.value?.centerShape;
-              customStyle.value = prevShape
-                ? { ...gradient, centerShape: prevShape }
-                : gradient;
-            }
-            qrStyle.value = "custom";
-          }}
-        />
       )}
     </div>
   );
