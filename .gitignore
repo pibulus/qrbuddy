@@ -24,3 +24,11 @@ node_modules/
 .claude/*.png
 scratch/
 /docs/verification-artifacts-2026-10-13/
+
+# Local agent & ops notes (untracked on GitHub)
+.claude
+AGENTS.md
+CLAUDE.md
+GLOSSARY.md
+TINKER.md
+.launch-hints.yaml
