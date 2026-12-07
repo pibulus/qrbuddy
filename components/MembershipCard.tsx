@@ -34,6 +34,7 @@ import { haptics } from "../utils/haptics.ts";
 import { sounds } from "../utils/sounds.ts";
 
 const AVATAR_KEY = "qrbuddy:passport_avatar";
+const vaultHashCache = new Map<string, string>();
 
 export interface PassportMembershipCardProps {
   passport: QRBuddyPassport;
@@ -111,7 +112,10 @@ export function PassportMembershipCard({
   const revealTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const qrTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const [vaultHash, setVaultHash] = useState("");
+  const trimmedCode = passport.code?.trim() || "";
+  const [vaultHash, setVaultHash] = useState(
+    () => (trimmedCode ? vaultHashCache.get(trimmedCode) ?? "" : ""),
+  );
   const [shuffleSeed, setShuffleSeed] = useState(0);
   const [customAvatarUri, setCustomAvatarUri] = useState("");
   const [copied, setCopied] = useState(false);
@@ -132,8 +136,16 @@ export function PassportMembershipCard({
         alive = false;
       };
     }
+    const cached = vaultHashCache.get(code);
+    if (cached) {
+      setVaultHash(cached);
+      return () => {
+        alive = false;
+      };
+    }
     sha256Hex(idInput(code))
       .then((hash) => {
+        vaultHashCache.set(code, hash);
         if (alive) setVaultHash(hash);
       })
       .catch(() => {
@@ -245,7 +257,9 @@ export function PassportMembershipCard({
     const card = hostRef.current?.querySelector(".passport-card") as
       | HTMLElement
       | null;
-    card?.style.setProperty("--hovered", hovered ? "1" : "0");
+    if (!card) return;
+    card.style.setProperty("--hovered", hovered ? "1" : "0");
+    writePointerVars(pendingRef.current.x, pendingRef.current.y);
   }, [hovered, markup]);
 
   useEffect(() => {
@@ -461,6 +475,17 @@ export function PassportMembershipCard({
       e.preventDefault();
       cycleSkin();
     }
+  }
+
+  // Wait for the async SHA-256 hash when a code exists so the card never
+  // flashes skin #0 for 1 frame before snapping to the holder's real palette.
+  if (trimmedCode && !vaultHash) {
+    return (
+      <div
+        aria-hidden="true"
+        class="w-full max-w-[342px] aspect-[1.586/1] rounded-[1.55rem] border-2 border-[#1e1714]/20 bg-[#f7ecdc]"
+      />
+    );
   }
 
   return (

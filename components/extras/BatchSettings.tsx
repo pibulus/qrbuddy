@@ -109,8 +109,8 @@ export default function BatchSettings({
 
   const insertSequenceExample = () => {
     const sample = es
-      ? "Mesa {01..08} | https://ejemplo.com/mesa-{01..08}"
-      : "Table {01..08} | https://example.com/table-{01..08}";
+      ? "Menú | https://cafe.com/menu\nMesa 1 | https://cafe.com/mesa-1\nMesa 2 | https://cafe.com/mesa-2"
+      : "Menu | https://cafe.com/menu\nTable 1 | https://cafe.com/table-1\nTable 2 | https://cafe.com/table-2";
     setBatchUrls(batchUrls.trim() ? `${batchUrls.trim()}\n${sample}` : sample);
     setResults([]);
   };
@@ -311,8 +311,8 @@ export default function BatchSettings({
       <div class="flex flex-wrap items-center justify-between gap-2">
         <span class="text-[11px] font-bold text-[#5c4f47]">
           {es
-            ? "Un link por línea, «Nombre | https://…» o {01..25}"
-            : 'One link per line, "Label | https://…", or {01..25}'}
+            ? "Un link por línea · etiqueta opcional con |"
+            : "One link per line · optional label with |"}
         </span>
         <div class="flex gap-1.5">
           <input
@@ -334,9 +334,12 @@ export default function BatchSettings({
             type="button"
             onClick={insertSequenceExample}
             disabled={busy}
+            title={es
+              ? "Inserta 3 enlaces de ejemplo"
+              : "Insert 3 sample links"}
             class={MINI_BTN}
           >
-            + {"{01..08}"}
+            {es ? "+ Ejemplo" : "+ Example"}
           </button>
         </div>
       </div>
@@ -351,12 +354,18 @@ export default function BatchSettings({
           if (results.length) setResults([]);
         }}
         placeholder={es
-          ? `Mesa {01..08} | https://ejemplo.com/mesa-{01..08}\nhttps://ejemplo.com/menu-vip`
-          : `Table {01..08} | https://example.com/table-{01..08}\nhttps://example.com/vip-menu`}
+          ? `https://cafe.com/menu\nMesa 1 | https://cafe.com/mesa-1\nMesa 2 | https://cafe.com/mesa-2`
+          : `https://cafe.com/menu\nTable 1 | https://cafe.com/table-1\nTable 2 | https://cafe.com/table-2`}
         rows={4}
         class="qr-input text-sm font-mono resize-none"
         disabled={busy}
       />
+
+      <p class="text-[11px] font-semibold text-[#6e6058]">
+        {es
+          ? "Truco: escribe Mesa {01..08} para numerar 8 códigos de golpe."
+          : "Shortcut: Table {01..08} auto-numbers 8 codes in one line."}
+      </p>
 
       {kind === "static" && (
         <div

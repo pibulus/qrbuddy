@@ -972,7 +972,7 @@ export default function OwnerStrip(
                                       >
                                         <div class="flex items-center justify-between gap-2 text-xs font-black text-[#1e1714] min-w-0">
                                           <span class="truncate min-w-0">
-                                            <span class="text-[#c4607a] mr-1.5">
+                                            <span class="text-[#574c44] mr-1.5">
                                               #{idx + 1}
                                             </span>
                                             {label}
@@ -1317,10 +1317,10 @@ export default function OwnerStrip(
                             aria-label={isSpanish
                               ? `Quitar ${prettyName(f.name)}`
                               : `Remove ${prettyName(f.name)}`}
-                            class={`h-8 rounded-full border-2 text-xs font-black text-[#c4607a] transition-colors disabled:opacity-50 ${
+                            class={`h-8 rounded-full border-2 text-xs font-black text-[#1e1714] transition-colors disabled:opacity-50 ${
                               armedRemoveId === f.id
-                                ? "px-3 border-[#c4607a] bg-[#fde8ee]"
-                                : "w-8 border-[#1e1714]/30 bg-[#fffef7] hover:border-[#1e1714] hover:bg-[#fde8ee]"
+                                ? "px-3 border-[#1e1714] bg-[#fde68a]"
+                                : "w-8 border-[#1e1714]/30 bg-[#fffef7] hover:border-[#1e1714] hover:bg-[#fde68a]"
                             }`}
                           >
                             {armedRemoveId === f.id

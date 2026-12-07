@@ -914,3 +914,203 @@ export function setHistoryItemTags(
     storageOverride,
   );
 }
+
+const RAW_PROTOCOL_TITLE_RE =
+  /^(?:SMSTO:|sms:|WIFI:|BEGIN:VCARD|BEGIN:VEVENT|mailto:|tel:|geo:)/i;
+const QRBUDDY_INTERNAL_URL_RE =
+  /^(?:https?:\/\/)?(?:www\.)?qrbuddy\.app\/(f|bucket|note|r)(?:\/([^?#\s]+)|\?([^#\s]+))?/i;
+
+function truncateLabel(value: string, max = 44): string {
+  const clean = value.trim();
+  return clean.length > max ? `${clean.slice(0, max - 1)}…` : clean;
+}
+
+/**
+ * Turns internal QRBuddy URLs (like `/f/<uuid>`, `/bucket/<code>`, `/note/<code>`,
+ * `/r?code=<code>`) or bare URLs into clean human labels instead of raw UUID dumps.
+ */
+export function humanizeSavedUrl(
+  rawUrl: string,
+  isSpanish = false,
+): { title: string; subtitle: string; badge?: string } | null {
+  const trimmed = (rawUrl || "").trim();
+  if (!trimmed) return null;
+
+  const internalMatch = QRBUDDY_INTERNAL_URL_RE.exec(trimmed);
+  if (internalMatch) {
+    const kind = internalMatch[1].toLowerCase();
+    const pathId = (internalMatch[2] ?? "").trim();
+    const query = internalMatch[3] ?? "";
+    if (kind === "f") {
+      const shortId = pathId ? `#${pathId.slice(0, 6)}` : "";
+      return {
+        title: isSpanish ? "Envío de archivo" : "File Drop",
+        subtitle: shortId,
+        badge: isSpanish ? "Archivo" : "File Drop",
+      };
+    }
+    if (kind === "bucket") {
+      const shortId = pathId ? `#${pathId.slice(0, 8)}` : "";
+      return {
+        title: isSpanish ? "Buzón de archivos" : "File Locker",
+        subtitle: shortId,
+        badge: isSpanish ? "Buzón" : "Locker",
+      };
+    }
+    if (kind === "note") {
+      const shortId = pathId ? `#${pathId.slice(0, 8)}` : "";
+      return {
+        title: isSpanish ? "Nota de texto" : "Text Note",
+        subtitle: shortId,
+        badge: isSpanish ? "Nota" : "Note",
+      };
+    }
+    if (kind === "r") {
+      const code = new URLSearchParams(query).get("code")?.trim() || pathId;
+      return {
+        title: isSpanish ? "Link editable" : "Editable Link",
+        subtitle: code ? `#${code}` : "",
+        badge: "Editable",
+      };
+    }
+  }
+
+  if (/^https?:\/\//i.test(trimmed)) {
+    try {
+      const parsed = new URL(trimmed);
+      const host = parsed.hostname.replace(/^www\./, "");
+      const path = parsed.pathname === "/"
+        ? ""
+        : parsed.pathname.replace(/\/$/, "");
+      return {
+        title: truncateLabel(`${host}${path}` || host, 44),
+        subtitle: "",
+      };
+    } catch {
+      return {
+        title: truncateLabel(
+          trimmed.replace(/^https?:\/\/(?:www\.)?/i, ""),
+          44,
+        ),
+        subtitle: "",
+      };
+    }
+  }
+
+  return null;
+}
+
+function isRawSavedTitle(value: string): boolean {
+  const s = value.trim();
+  if (!s) return true;
+  if (RAW_PROTOCOL_TITLE_RE.test(s)) return true;
+  if (QRBUDDY_INTERNAL_URL_RE.test(s)) return true;
+  if (/^https?:\/\//i.test(s)) return true;
+  return false;
+}
+
+/**
+ * Produces a clean human title and non-redundant subtitle for a Saved drawer row,
+ * stripping raw protocol strings (`SMSTO:...`, `WIFI:...`) and long UUID URLs.
+ */
+export function formatSavedItemDisplay(
+  item: HistoryItem,
+  isSpanish = false,
+): {
+  title: string;
+  subtitle: string;
+  displayType: HistoryItem["type"];
+  kindBadge?: string;
+} {
+  const summary = summarizeQrPayload(item.content);
+  const displayType: HistoryItem["type"] =
+    item.type === "url" && summary.type !== "url" ? summary.type : item.type;
+
+  const explicitLabel = typeof item.metadata?.label === "string"
+    ? item.metadata.label.trim()
+    : "";
+  const rawMetaTitle = typeof item.metadata?.title === "string"
+    ? item.metadata.title.trim()
+    : "";
+  const cleanMetaTitle = rawMetaTitle && !isRawSavedTitle(rawMetaTitle)
+    ? rawMetaTitle
+    : "";
+
+  const shortCode = typeof item.metadata?.shortCode === "string"
+    ? item.metadata.shortCode.trim()
+    : "";
+  const destUrl = typeof item.metadata?.destinationUrl === "string"
+    ? item.metadata.destinationUrl.trim()
+    : (typeof item.metadata?.url === "string" ? item.metadata.url.trim() : "");
+
+  const destHuman = destUrl ? humanizeSavedUrl(destUrl, isSpanish) : null;
+  const contentHuman = humanizeSavedUrl(item.content, isSpanish);
+
+  let title = explicitLabel || cleanMetaTitle;
+  if (!title) {
+    if (destHuman && destUrl !== item.content) {
+      title = destHuman.title;
+    } else if (contentHuman) {
+      title = contentHuman.title;
+    } else {
+      title = summary.title;
+    }
+  }
+
+  // Build a calm, single-line subtitle that never repeats the title or dumps UUIDs
+  let subtitle = "";
+  if (isEditableHistoryItem(item)) {
+    const destDisplay = destHuman
+      ? (destHuman.title !== title ? destHuman.title : destHuman.subtitle)
+      : "";
+    subtitle = [destDisplay, shortCode ? `#${shortCode}` : ""]
+      .filter(Boolean)
+      .join(" · ");
+  } else if (contentHuman?.badge) {
+    subtitle = contentHuman.subtitle;
+  } else if (item.type === "file") {
+    const bucketCode = typeof item.metadata?.bucketCode === "string"
+      ? item.metadata.bucketCode.trim()
+      : "";
+    subtitle = bucketCode
+      ? `#${bucketCode.slice(0, 8)}`
+      : (isSpanish ? "Buzón de archivos" : "File Locker");
+  } else {
+    const rawSub = typeof item.metadata?.subtitle === "string"
+      ? item.metadata.subtitle.trim()
+      : "";
+    const candidate = rawSub && !isRawSavedTitle(rawSub)
+      ? rawSub
+      : (summary.subtitle && !isRawSavedTitle(summary.subtitle)
+        ? summary.subtitle
+        : "");
+    if (
+      candidate &&
+      candidate.toLowerCase() !== title.toLowerCase() &&
+      !(displayType === "url" && candidate === item.content)
+    ) {
+      subtitle = displayType === "wifi" && !/wi-?fi/i.test(candidate) &&
+          candidate !== "Open network"
+        ? `${candidate} Wi-Fi`
+        : candidate;
+    }
+  }
+
+  let kindBadge: string | undefined;
+  if (isEditableHistoryItem(item)) {
+    kindBadge = "Editable";
+  } else if (contentHuman?.badge) {
+    kindBadge = contentHuman.badge;
+  } else if (isFileHistoryItem(item)) {
+    kindBadge = item.type === "file"
+      ? (isSpanish ? "Buzón" : "Locker")
+      : (isSpanish ? "Archivo" : "File Drop");
+  }
+
+  return {
+    title: truncateLabel(title, 46),
+    subtitle: truncateLabel(subtitle, 54),
+    displayType,
+    kindBadge,
+  };
+}

@@ -36,8 +36,9 @@ Deno.test("Audit: no red/maroon families in the UI", async () => {
   for (const file of colorFiles) {
     const src = await read(file);
     assert(
-      !/#(?:be185d|9d174d|be123c|9f1239|881337|831843|e11d48)\b/i.test(src),
-      `${file} uses a banned maroon/crimson hex`,
+      !/#(?:be185d|9d174d|be123c|9f1239|881337|831843|e11d48|9a3412|c4607a)\b/i
+        .test(src),
+      `${file} uses a banned maroon/crimson/brown hex`,
     );
   }
 });

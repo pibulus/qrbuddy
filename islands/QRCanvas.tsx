@@ -22,7 +22,7 @@ import {
   rasterizeSvgToPngBlob,
   stripSvgBackgroundRect,
 } from "../utils/svg-export.ts";
-import { buildQrSvgString, toSvgDataUrl } from "../utils/qr-vector-svg.ts";
+import { toSvgDataUrl } from "../utils/qr-vector-svg.ts";
 import { bannerColors } from "../utils/qr-design.ts";
 import { getQRThemeTokens } from "../utils/qr-styles.ts";
 import { getClientLocale, type Locale } from "../utils/i18n.ts";
@@ -1160,34 +1160,7 @@ export default function QRCanvas(
               }
               {!qrReady && (
                 <img
-                  src={!url.value && style.value === "sunset" &&
-                      !getCurrentStyle().renderMode && !getCurrentStyle().print
-                    ? "/qr-default.png"
-                    : toSvgDataUrl(
-                      buildQrSvgString({
-                        data: url.value || "https://qrbuddy.app",
-                        palette: style.value === "custom"
-                          ? "sunset"
-                          : style.value,
-                        dotShape: getCurrentStyle().dots?.shape,
-                        cornerSquareShape: getCurrentStyle().cornersSquare
-                          ?.shape as
-                            | "dot"
-                            | "square"
-                            | "extra-rounded"
-                            | undefined,
-                        renderMode: getCurrentStyle().renderMode,
-                        artSample: getCurrentStyle().artSample,
-                        halftoneTone: getCurrentStyle().halftoneTone,
-                        halftoneShape: getCurrentStyle().halftoneShape,
-                        halftoneDetail: getCurrentStyle().halftoneDetail,
-                        print: getCurrentStyle().print,
-                        risoInk: getCurrentStyle().risoInk,
-                        risoStock: getCurrentStyle().risoStock,
-                        risoRegister: getCurrentStyle().risoRegister,
-                        foilDepth: getCurrentStyle().foilDepth,
-                      }),
-                    )}
+                  src={toSvgDataUrl(styledQrSvg(getQrOptions(720)))}
                   alt={isSpanish
                     ? "Vista previa del código QR"
                     : "QR code preview"}

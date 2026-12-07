@@ -222,6 +222,9 @@ export default function StyleSelector(
 
   const pick = (key: keyof typeof STYLE_DISPLAY) => {
     if (style) style.value = key;
+    if (customStyle?.value?.risoInk && customStyle.value.risoInk !== "auto") {
+      customStyle.value = { ...customStyle.value, risoInk: "auto" };
+    }
     sounds.gradientShimmer(ARCHETYPE_KEYS.indexOf(key));
     haptics.light();
     isOpen.value = false;

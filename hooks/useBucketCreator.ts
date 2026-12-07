@@ -9,6 +9,10 @@ import { reportFailure } from "../utils/report-failure.ts";
 import { MAX_FILE_SIZE } from "../utils/file-validation.ts";
 import { getSupporterPass } from "../utils/supporter-pass.ts";
 import { uploadViaR2 } from "../utils/r2-upload.ts";
+import {
+  appendNoteStyleParams,
+  type NoteStyleConfig,
+} from "../utils/note-styles.ts";
 
 export interface CreateBucketOptions {
   bucketType?: "file" | "text" | "link";
@@ -29,6 +33,7 @@ export function useBucketCreator({ url, bucketUrl }: UseBucketCreatorProps) {
   // Create text bucket (Smart Dynamic for text)
   const createTextBucket = async (
     text: string,
+    noteStyle?: NoteStyleConfig,
   ): Promise<
     { bucket_code: string; owner_token: string; note_url: string } | null
   > => {
@@ -67,12 +72,14 @@ export function useBucketCreator({ url, bucketUrl }: UseBucketCreatorProps) {
             owner_token: bucketData.owner_token,
             type: "text",
             content: text,
+            ...(noteStyle ? { note_style: noteStyle } : {}),
           }),
         },
         "Failed to save text",
       );
 
-      const noteUrl = bucketData.bucket_url.replace("/bucket/", "/note/");
+      const baseNoteUrl = bucketData.bucket_url.replace("/bucket/", "/note/");
+      const noteUrl = appendNoteStyleParams(baseNoteUrl, noteStyle);
 
       // 3. Update UI
       url.value = noteUrl;

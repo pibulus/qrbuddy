@@ -13,10 +13,15 @@ export interface DesignPreferences {
 export const STORAGE_KEY = "qrbuddy_design_prefs";
 export const MAX_STORED_LOGO_LENGTH = 250_000; // ~180KB data URL
 
+export const DEFAULT_PAPER_SUNSET_STYLE: QRStyle = {
+  ...QR_STYLES.sunset,
+  print: "paper",
+};
+
 export const DEFAULT_DESIGN_PREFERENCES: DesignPreferences = {
   version: 1,
   style: "sunset",
-  customStyle: null,
+  customStyle: DEFAULT_PAPER_SUNSET_STYLE,
   logoUrl: "",
   frameConfig: null,
   pngSize: 1000,

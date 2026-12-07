@@ -7,12 +7,17 @@ import {
 } from "../../utils/api.ts";
 import NoteCard from "../../islands/NoteCard.tsx";
 import { type Locale, resolveRequestLocale } from "../../utils/i18n.ts";
+import {
+  type NoteStyleConfig,
+  parseNoteStyle,
+} from "../../utils/note-styles.ts";
 
 interface NotePageData {
   code: string;
   content: string;
   openedLabel: string;
   unbranded: boolean;
+  noteStyle: NoteStyleConfig;
   lang: Locale;
 }
 
@@ -59,6 +64,15 @@ export const handler: Handlers<NotePageData> = {
         });
       }
 
+      const reqUrl = new URL(req.url);
+      const storedStyle = bucketResponse.metadata?.note_style as
+        | { header?: string; text?: string }
+        | undefined;
+      const noteStyle = parseNoteStyle({
+        h: reqUrl.searchParams.get("h") ?? storedStyle?.header,
+        t: reqUrl.searchParams.get("t") ?? storedStyle?.text,
+      });
+
       return ctx.render({
         code,
         content: bucketResponse.content,
@@ -71,6 +85,7 @@ export const handler: Handlers<NotePageData> = {
           },
         ),
         unbranded: bucketResponse.unbranded === true,
+        noteStyle,
         lang,
       });
     } catch (error) {
@@ -104,12 +119,13 @@ export default function NotePage({ data }: PageProps<NotePageData>) {
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       </Head>
 
-      <main class="min-h-[100dvh] w-full overflow-x-hidden bg-gradient-to-br from-qr-cream via-qr-sunsetMid to-qr-sunset1 text-black flex items-center justify-center px-5 py-8 sm:p-8">
+      <main class="relative min-h-[100dvh] w-full overflow-x-hidden bg-gradient-to-br from-qr-cream via-qr-sunsetMid to-qr-sunset1 text-[#1e1714] flex items-center justify-center px-5 py-10 sm:p-8">
         <NoteCard
           code={data.code}
           content={data.content}
           openedLabel={data.openedLabel}
           unbranded={data.unbranded}
+          noteStyle={data.noteStyle}
           lang={data.lang}
         />
       </main>

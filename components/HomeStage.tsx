@@ -10,6 +10,7 @@ import { PricingModal } from "../islands/PricingModal.tsx";
 import FooterDock from "../islands/FooterDock.tsx";
 import DesignPreferencesSync from "../islands/DesignPreferencesSync.tsx";
 import { QR_STYLES } from "../utils/qr-styles.ts";
+import { DEFAULT_PAPER_SUNSET_STYLE } from "../utils/design-preferences.ts";
 import type { QRStyle } from "../types/qr-types.ts";
 import { UNLIMITED_SCANS } from "../utils/constants.ts";
 import type { Locale } from "../utils/i18n.ts";
@@ -28,7 +29,9 @@ export default function HomeStage(
   const style = useSignal<keyof typeof QR_STYLES | "custom">(
     initialStyle ?? "sunset",
   );
-  const customStyle = useSignal<QRStyle | null>(null);
+  const customStyle = useSignal<QRStyle | null>(
+    initialStyle ? null : DEFAULT_PAPER_SUNSET_STYLE,
+  );
   const triggerDownload = useSignal(false);
   const isDestructible = useSignal(false);
   const isDynamic = useSignal(false);
@@ -65,7 +68,7 @@ export default function HomeStage(
           logoUrl={logoUrl}
           frameConfig={frameConfig}
           pngSize={pngSize}
-          restoreStyle={!initialStyle}
+          restoreStyle={false}
         />
 
         {/* Saved Codes - top-left counterweight opposite StyleSelector */}
@@ -104,9 +107,12 @@ export default function HomeStage(
           class="w-full max-w-md flex-1 flex flex-col justify-center pt-12 pb-3 sm:py-6 space-y-4 sm:space-y-6"
         >
           {/* Hero Text */}
-          <header class="text-center space-y-1 px-4 mb-1 sm:mb-2 animate-fade-in">
-            <h1 class="text-3xl min-[360px]:text-4xl sm:text-5xl font-black text-black tracking-tight">
+          <header class="text-center space-y-1.5 px-4 mb-1 sm:mb-2 animate-fade-in">
+            <h1 class="font-chunky text-[2.45rem] min-[360px]:text-[2.85rem] sm:text-[3.5rem] font-black text-[#1e1714] tracking-[-0.035em] leading-[1.04]">
               QRBuddy
+              <span class="qr-marker text-[0.68em] tracking-[-0.02em]">
+                .app
+              </span>
             </h1>
             <p class="text-sm sm:text-base text-[#574c44] font-bold leading-snug">
               {isEs

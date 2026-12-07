@@ -25,16 +25,16 @@ export function closeAboutModal() {
 // About manifesto: what's wrong with the others, then what this one does.
 const PITCH_ITEMS = {
   en: [
-    "Print-ready codes from one paste.",
-    "Static codes free forever, no account.",
-    "Editable links and scan stats on a flat yearly Passport. No auto-renew.",
-    "Wi-Fi and contact cards, photo drops, mixtapes, file lockers.",
+    "Static codes, vector SVG & custom styling — free forever.",
+    "Wi-Fi signs, contact cards, notes, photo drops & audio mixtapes.",
+    "Editable links, scan stats & big drops on a flat yearly Passport.",
+    "Zero accounts, zero trackers, zero auto-renew.",
   ],
   es: [
-    "Códigos listos para imprimir con un solo pegado.",
-    "Códigos estáticos gratis para siempre, sin cuenta.",
-    "Links editables y estadísticas con un Pasaporte anual fijo. Sin renovación automática.",
-    "Tarjetas Wi-Fi y de contacto, fotos, mixtapes, buzones de archivos.",
+    "Códigos estáticos, SVG vectorial y diseño propio — gratis para siempre.",
+    "Carteles Wi-Fi, contactos, notas, galerías de fotos y mixtapes de audio.",
+    "Links editables, estadísticas y envíos grandes con un Pasaporte anual fijo.",
+    "Sin cuentas, sin rastreadores, sin renovación automática.",
   ],
 };
 
@@ -93,20 +93,15 @@ export function AboutModal({ lang }: { lang?: Locale } = {}) {
                   </>
                 )}
               tagline={isSpanish
-                ? "Pega un link. Imprímelo grande. Para siempre."
-                : "Paste a link. Print it big. Keep it forever."}
+                ? "Links, Wi-Fi, fotos y mixtapes — listos para imprimir en segundos."
+                : "Links, Wi-Fi, photo drops & mixtapes — print-ready in seconds."}
             />
 
             <div class="qr-pitch-copy">
               <p>
                 {isSpanish
-                  ? "La mayoría de los sitios de QR parecen un formulario de impuestos, esconden la descarga tras un registro y cobran cada mes mientras el código siga impreso. Deja de pagar y cada menú, sticker y póster se muere."
-                  : "Most QR sites look like a tax form, hide the download behind a signup, then bill monthly for as long as the code is in print. Stop paying and every menu, sticker and poster goes dead."}
-              </p>
-              <p>
-                {isSpanish
-                  ? "Me harté, así que hice QRBuddy."
-                  : "I got sick of it, so I made QRBuddy."}
+                  ? "La mayoría esconde la descarga tras un registro y cobra renta mientras el póster siga colgado. Deja de pagar y el código muere. QRBuddy rompe ese trato."
+                  : "Most QR tools hide downloads behind a signup, then charge rent for as long as the poster stays up. Stop paying and the code dies. QRBuddy skips the trap."}
               </p>
               <ul class="qr-pitch-list">
                 {PITCH_ITEMS[locale].map((item) => <li key={item}>{item}</li>)}

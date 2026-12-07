@@ -310,7 +310,18 @@ serve(async (req) => {
       if (type === "text") {
         contentData = content;
         uploadedContentType = "text";
-        contentMetadata = { length: content.length };
+        const rawStyle = body.note_style;
+        const validHeaders = new Set(["ribbon", "ticket", "minimal"]);
+        const validTexts = new Set(["poster", "letter", "typewriter"]);
+        const noteStyle = rawStyle && typeof rawStyle === "object" &&
+            validHeaders.has(String(rawStyle.header ?? "")) &&
+            validTexts.has(String(rawStyle.text ?? ""))
+          ? { header: String(rawStyle.header), text: String(rawStyle.text) }
+          : undefined;
+        contentMetadata = {
+          length: content.length,
+          ...(noteStyle ? { note_style: noteStyle } : {}),
+        };
       } else if (type === "link") {
         contentData = content;
         uploadedContentType = "link";

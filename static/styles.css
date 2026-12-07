@@ -251,6 +251,40 @@ body {
   display: none;
 }
 
+/* Soft Neo Toybrut house scrollbar for long modal/drawer bodies */
+.qr-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(30, 23, 20, 0.28) transparent;
+}
+.qr-scrollbar::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+.qr-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 8px 0;
+}
+.qr-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgba(30, 23, 20, 0.24);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+.qr-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(30, 23, 20, 0.55);
+}
+
+/* Gentle, non-jumpy expand transition for Content drill-in & panels */
+@keyframes qr-panel-enter {
+  from {
+    opacity: 0;
+    transform: translateY(7px) scale(0.992);
+  }
+}
+.qr-panel-enter {
+  animation: qr-panel-enter 200ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
 /* SoftStack Pitch Kit (TalkType-unified modal language: marker highlight,
    ✓ pitch list, warm yellow primary CTA, pink circular close button, and
    interactive holographic Passport preview card). */
@@ -311,7 +345,7 @@ body {
   flex-shrink: 0;
   margin-top: 0.125rem;
   font-weight: 900;
-  color: #9a3412;
+  color: #1e1714;
 }
 
 /* Intro poster lines: plain, centred, the words carry it — no chips, no

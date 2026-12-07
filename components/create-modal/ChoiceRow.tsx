@@ -4,6 +4,8 @@ interface ChoiceRowProps {
   icon: string;
   title: string;
   description?: string;
+  /** Optional native hover tooltip with extra context. */
+  tooltip?: string;
   active?: boolean;
   /** Optional chromatic pastel/gradient background for the icon square. */
   iconBg?: string;
@@ -35,6 +37,7 @@ export default function ChoiceRow(
     icon,
     title,
     description,
+    tooltip,
     active = false,
     iconBg,
     shimmer = false,
@@ -51,7 +54,7 @@ export default function ChoiceRow(
 ) {
   const shell = active
     ? "border-[#1e1714] bg-[var(--qr-theme-tint-strong,#fbcfe8)] shadow-[2px_2px_0_#1e1714]"
-    : "border-[#1e1714]/25 bg-[#fffef7] hover:border-[#1e1714] hover:bg-[var(--qr-theme-tint,#fce7f3)]/40 hover:shadow-[0_2px_0_#1e1714]";
+    : "border-[#1e1714]/35 bg-[#fffef7] shadow-[0_2px_0_rgba(30,23,20,0.12)] hover:border-[#1e1714] hover:bg-[var(--qr-theme-tint,#fce7f3)]/45 hover:shadow-[0_3px_0_#1e1714]";
   const iconStyle = iconBg ? { background: iconBg } : undefined;
   const iconShimmy = shimmer
     ? "transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6"
@@ -174,7 +177,7 @@ export default function ChoiceRow(
             )}
         </div>
         {active && children && (
-          <div class="p-3.5 sm:p-4 bg-[#fffef7] animate-slide-down">
+          <div class="p-3.5 sm:p-4 bg-[#fffef7] qr-panel-enter">
             {children}
           </div>
         )}
@@ -187,6 +190,7 @@ export default function ChoiceRow(
       role="button"
       tabIndex={0}
       aria-pressed={active}
+      title={tooltip ?? description}
       onClick={onClick}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
@@ -194,10 +198,10 @@ export default function ChoiceRow(
           onClick();
         }
       }}
-      class={`group w-full rounded-2xl border-2 text-left transition-all hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] flex items-center cursor-pointer select-none ${
+      class={`group w-full rounded-2xl border-2 text-left transition-[transform,box-shadow,background-color,border-color] duration-150 ease-out hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.985] flex items-center cursor-pointer select-none ${
         description
-          ? "min-h-[68px] px-3 py-2.5 gap-3"
-          : "min-h-[52px] sm:min-h-[56px] px-2 min-[380px]:px-2.5 sm:px-3 py-2 gap-1.5 min-[380px]:gap-2 sm:gap-2.5"
+          ? "min-h-[68px] px-3 sm:px-3.5 py-2.5 gap-2.5 sm:gap-3"
+          : "min-h-[58px] sm:min-h-[62px] px-2.5 sm:px-3.5 py-2.5 gap-2 sm:gap-2.5"
       } ${shell}`}
     >
       <span
@@ -205,7 +209,7 @@ export default function ChoiceRow(
         class={`rounded-xl border-2 border-[#1e1714] bg-[#fffef7] flex items-center justify-center shrink-0 shadow-[1.5px_1.5px_0_#1e1714] ${
           description
             ? "w-10 h-10 text-lg"
-            : "w-8 h-8 min-[380px]:w-9 min-[380px]:h-9 sm:w-10 sm:h-10 text-sm min-[380px]:text-base sm:text-lg"
+            : "w-9 h-9 sm:w-10 sm:h-10 text-base sm:text-lg"
         } ${iconShimmy}`}
       >
         {icon}
@@ -213,16 +217,10 @@ export default function ChoiceRow(
       <span class="min-w-0 flex-1">
         <span
           class={`flex items-center gap-1.5 ${
-            description ? "flex-wrap" : "min-w-0"
+            description ? "min-w-0" : "min-w-0"
           }`}
         >
-          <span
-            class={`font-black text-[#1e1714] leading-tight ${
-              description
-                ? "text-sm sm:text-[15px]"
-                : "text-[11px] min-[380px]:text-[13px] sm:text-[15px] whitespace-nowrap truncate"
-            }`}
-          >
+          <span class="font-black text-[#1e1714] leading-tight text-[13px] sm:text-[14.5px] whitespace-nowrap truncate">
             {title}
           </span>
           {badge && !chevron && (
@@ -232,7 +230,7 @@ export default function ChoiceRow(
           )}
         </span>
         {description && (
-          <span class="block text-xs text-[#4a3f39] font-medium leading-snug mt-0.5">
+          <span class="block text-[11px] text-[#5c4f47] font-semibold leading-tight mt-0.5 truncate">
             {description}
           </span>
         )}

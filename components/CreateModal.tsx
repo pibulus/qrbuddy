@@ -40,6 +40,12 @@ import WebsiteForm from "./templates/WebsiteForm.tsx";
 import WhatsAppForm from "./templates/WhatsAppForm.tsx";
 import WiFiForm from "./templates/WiFiForm.tsx";
 import { addToast } from "../islands/ToastManager.tsx";
+import {
+  DEFAULT_NOTE_STYLE,
+  NOTE_HEADER_STYLES,
+  NOTE_TEXT_STYLES,
+  type NoteStyleConfig,
+} from "../utils/note-styles.ts";
 
 export type ActiveTab = "type" | "options" | "design";
 
@@ -126,7 +132,10 @@ interface CreateModalProps {
   onGenerateBatch: (format?: "png" | "svg" | "both") => void;
   onLockerConfirm: (options: CreateBucketOptions) => Promise<boolean>;
   onLockerDisable: () => void;
-  onTextCardConfirm: (text: string) => Promise<boolean>;
+  onTextCardConfirm: (
+    text: string,
+    noteStyle?: NoteStyleConfig,
+  ) => Promise<boolean>;
   isCreatingLocker: boolean;
   onCreateEditable: () => void;
   onDisableEditable?: () => void;
@@ -361,6 +370,9 @@ export default function CreateModal({
   >(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [isSavingDynamic, setIsSavingDynamic] = useState(false);
+  const [noteStyle, setNoteStyle] = useState<NoteStyleConfig>(
+    DEFAULT_NOTE_STYLE,
+  );
   const busySavingDynamic = isUpdatingEditable || isSavingDynamic;
 
   const lockerActive = isBucket.value && bucketUrl.value !== "";
@@ -571,7 +583,7 @@ export default function CreateModal({
   };
 
   const handleTextCardConfirm = async () => {
-    const success = await onTextCardConfirm(url.value);
+    const success = await onTextCardConfirm(url.value, noteStyle);
     if (success) {
       setTypeIntent("qr");
       setCompletionKind("text-card");
@@ -703,7 +715,7 @@ export default function CreateModal({
               class="qr-input text-base resize-none"
             />
             {url.value.trim() !== "" && (
-              <div class="flex items-center justify-between gap-2 animate-slide-down">
+              <div class="flex items-center justify-between gap-2 qr-panel-enter">
                 <span class="inline-flex items-center gap-1.5 rounded-full bg-[#dcfce7] border border-[#1e1714]/30 px-2.5 py-0.5 text-[11px] font-black text-[#1e1714]">
                   {isSpanish
                     ? "✓ Guardado en el QR · sin internet"
@@ -711,6 +723,87 @@ export default function CreateModal({
                 </span>
               </div>
             )}
+
+            {/* 3×3 modular look for hosted Text Note pages */}
+            <div class="rounded-xl border-2 border-[#1e1714]/15 bg-[#fbf1e4] p-2.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-black uppercase tracking-wider text-[#574c44]">
+                  {isSpanish ? "Estilo de tarjeta web" : "Note page look"}
+                </span>
+                <span class="text-[10px] font-bold text-[#6e6058]">
+                  3 × 3
+                </span>
+              </div>
+              <div class="grid grid-cols-[64px_1fr] items-center gap-2">
+                <span class="text-[11px] font-bold text-[#574c44]">
+                  {isSpanish ? "Encabezado" : "Header"}
+                </span>
+                <div
+                  class="grid grid-cols-3 gap-1"
+                  role="group"
+                  aria-label={isSpanish
+                    ? "Estilo de encabezado"
+                    : "Note header style"}
+                >
+                  {NOTE_HEADER_STYLES.map((opt) => {
+                    const active = noteStyle.header === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => {
+                          setNoteStyle((prev) => ({ ...prev, header: opt.id }));
+                          haptics.light();
+                          sounds.click();
+                        }}
+                        class={`min-h-[30px] rounded-lg px-2 text-[11px] font-black border-2 transition-all ${
+                          active
+                            ? "border-[#1e1714] bg-[var(--qr-theme-tint-strong,#ffd8b8)] text-[#1e1714] shadow-[0_1.5px_0_#1e1714]"
+                            : "border-[#1e1714]/20 bg-[#fffef7] text-[#4a3f39] hover:border-[#1e1714]"
+                        }`}
+                      >
+                        {isSpanish ? opt.es : opt.en}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <div class="grid grid-cols-[64px_1fr] items-center gap-2">
+                <span class="text-[11px] font-bold text-[#574c44]">
+                  {isSpanish ? "Texto" : "Text"}
+                </span>
+                <div
+                  class="grid grid-cols-3 gap-1"
+                  role="group"
+                  aria-label={isSpanish ? "Estilo de texto" : "Note text style"}
+                >
+                  {NOTE_TEXT_STYLES.map((opt) => {
+                    const active = noteStyle.text === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => {
+                          setNoteStyle((prev) => ({ ...prev, text: opt.id }));
+                          haptics.light();
+                          sounds.click();
+                        }}
+                        class={`min-h-[30px] rounded-lg px-2 text-[11px] font-black border-2 transition-all ${
+                          active
+                            ? "border-[#1e1714] bg-[var(--qr-theme-tint-strong,#ffd8b8)] text-[#1e1714] shadow-[0_1.5px_0_#1e1714]"
+                            : "border-[#1e1714]/20 bg-[#fffef7] text-[#4a3f39] hover:border-[#1e1714]"
+                        }`}
+                      >
+                        {isSpanish ? opt.es : opt.en}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
             <button
               type="button"
               onClick={handleTextCardConfirm}
@@ -818,13 +911,19 @@ export default function CreateModal({
 
         {contentStep === "pick"
           ? (
-            <div class="animate-fade-in">
-              <div class="grid grid-cols-2 gap-2 sm:gap-2.5">
+            <div class="qr-panel-enter">
+              <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
                 {/* 1. Website */}
                 <ChoiceRow
                   icon="🔗"
                   iconBg="linear-gradient(135deg, #FEF3C7, #FDE68A)"
                   title={isSpanish ? "Sitio web" : "Website"}
+                  description={isSpanish
+                    ? "Cualquier link o web"
+                    : "Any link or page"}
+                  tooltip={isSpanish
+                    ? "Abre un sitio web, menú, tienda o enlace directo"
+                    : "Open a website, menu, shop, or direct link"}
                   active={typeIntent === "qr" && !isBatchMode &&
                     !lockerActive && selectedTemplate === "url"}
                   onClick={() => handleTemplateSelect("url")}
@@ -835,6 +934,12 @@ export default function CreateModal({
                   icon="📶"
                   iconBg="linear-gradient(135deg, #FFEDD5, #FED7AA)"
                   title="Wi-Fi"
+                  description={isSpanish
+                    ? "Escanear y conectar"
+                    : "Scan to join"}
+                  tooltip={isSpanish
+                    ? "Conecta teléfonos al Wi-Fi sin escribir la contraseña"
+                    : "Connect phones to Wi-Fi without typing the password"}
                   active={typeIntent === "qr" && !isBatchMode &&
                     !lockerActive && selectedTemplate === "wifi"}
                   onClick={() => handleTemplateSelect("wifi")}
@@ -845,6 +950,12 @@ export default function CreateModal({
                   icon="🪪"
                   iconBg="linear-gradient(135deg, #FCE7F3, #FBCFE8)"
                   title={isSpanish ? "Contacto" : "Contact"}
+                  description={isSpanish
+                    ? "vCard, WhatsApp, email"
+                    : "vCard, WhatsApp, email"}
+                  tooltip={isSpanish
+                    ? "Tarjeta de contacto, redes, WhatsApp, llamada o correo"
+                    : "Saveable contact card, socials, WhatsApp, phone, SMS or email"}
                   active={typeIntent === "qr" && !isBatchMode &&
                     !lockerActive &&
                     CONTACT_HUB_TYPES.includes(selectedTemplate)}
@@ -861,37 +972,89 @@ export default function CreateModal({
                   icon="📝"
                   iconBg="linear-gradient(135deg, #E0E7FF, #C7D2FE)"
                   title={isSpanish ? "Nota" : "Text Note"}
+                  description={isSpanish
+                    ? "Nota offline o tarjeta"
+                    : "Offline note or card"}
+                  tooltip={isSpanish
+                    ? "Guarda una nota directo en el QR o como tarjeta web estilizada"
+                    : "Store a note offline in the QR or host as a styled note card"}
                   active={typeIntent === "qr" && !isBatchMode &&
                     !lockerActive && selectedTemplate === "text"}
                   onClick={() => handleTemplateSelect("text")}
                 />
 
-                {/* 5. Share Files */}
+                {/* 5. Photo Gallery (promoted from Share Files) */}
+                <ChoiceRow
+                  icon="🖼️"
+                  iconBg="linear-gradient(135deg, #FCE7F3, #FDE68A)"
+                  shimmer
+                  title={isSpanish ? "Galería Fotos" : "Photo Gallery"}
+                  description={isSpanish ? "Hasta 10 fotos" : "Up to 10 photos"}
+                  tooltip={isSpanish
+                    ? "Elige hasta 10 fotos para compartirlas en una galería deslizable"
+                    : "Pick up to 10 photos for a swipeable gallery behind one QR"}
+                  onClick={handlePhotoSelect}
+                />
+
+                {/* 6. Audio Mixtape (promoted from Share Files) */}
+                <ChoiceRow
+                  icon="🎵"
+                  iconBg="linear-gradient(135deg, #DDD6FE, #FBCFE8)"
+                  shimmer
+                  title={isSpanish ? "Mixtape Audio" : "Audio Mixtape"}
+                  description={isSpanish
+                    ? "Pistas con reproductor"
+                    : "Tracks with player"}
+                  tooltip={isSpanish
+                    ? "Sube pistas MP3/WAV y genera un reproductor de mixtape en un QR"
+                    : "Drop MP3/WAV tracks to turn a QR into a playable audio mixtape"}
+                  onClick={handleAudioSelect}
+                />
+
+                {/* 7. Share Files */}
                 <ChoiceRow
                   icon="📦"
                   iconBg="linear-gradient(135deg, #E0F2FE, #BAE6FD)"
                   shimmer
                   title={isSpanish ? "Archivos" : "Share Files"}
+                  description={isSpanish
+                    ? "Enviar archivo por QR"
+                    : "Send any file via QR"}
+                  tooltip={isSpanish
+                    ? "Comparte PDFs, ZIPs o documentos con descarga directa"
+                    : "Share PDFs, ZIPs, or any file with a clean download page"}
                   active={!isBatchMode && typeIntent === "share-file"}
                   onClick={handleShareFileSelect}
                 />
 
-                {/* 6. Photo Drop */}
+                {/* 8. Photo Drop */}
                 <ChoiceRow
                   icon="📥"
                   iconBg="linear-gradient(135deg, #D1FAE5, #A7F3D0)"
                   shimmer
                   title={isSpanish ? "Buzón Fotos" : "Photo Drop"}
+                  description={isSpanish
+                    ? "Recibir fotos y archivos"
+                    : "Inbound guest uploads"}
+                  tooltip={isSpanish
+                    ? "Crea un buzón para que invitados suban fotos o archivos con un escaneo"
+                    : "Collect photos or files from guests with one scan — no app needed"}
                   active={!isBatchMode &&
                     (typeIntent === "collect-files" || lockerActive)}
                   onClick={handleCollectFilesSelect}
                 />
 
-                {/* 7. Event & Map */}
+                {/* 9. Event & Map */}
                 <ChoiceRow
                   icon="📅"
                   iconBg="linear-gradient(135deg, #FEF9C3, #FDE047)"
                   title={isSpanish ? "Evento y Mapa" : "Event & Map"}
+                  description={isSpanish
+                    ? "Calendario y mapa"
+                    : "Calendar & map pin"}
+                  tooltip={isSpanish
+                    ? "Agrega un evento al calendario o abre una dirección en el mapa"
+                    : "Save an event straight to calendar or drop a venue map pin"}
                   active={typeIntent === "qr" && !isBatchMode &&
                     !lockerActive &&
                     EVENT_PLACE_TYPES.includes(selectedTemplate)}
@@ -903,11 +1066,17 @@ export default function CreateModal({
                     )}
                 />
 
-                {/* 8. Bulk ZIP */}
+                {/* 10. Bulk ZIP */}
                 <ChoiceRow
                   icon="🗂️"
                   iconBg="linear-gradient(135deg, #EDE9FE, #DDD6FE)"
                   title={isSpanish ? "Lote ZIP" : "Bulk ZIP"}
+                  description={isSpanish
+                    ? "Decenas de QRs a la vez"
+                    : "Many QRs at once"}
+                  tooltip={isSpanish
+                    ? "Pega varios links y descarga todos los QR en un ZIP u hoja de etiquetas"
+                    : "Paste a list of links and export all QR codes as a ZIP or sticker sheet"}
                   active={isBatchMode}
                   onClick={handleBulkCreateSelect}
                 />
@@ -915,7 +1084,7 @@ export default function CreateModal({
             </div>
           )
           : (
-            <div ref={fillStageRef} class="space-y-3 animate-slide-up">
+            <div ref={fillStageRef} class="space-y-3 qr-panel-enter">
               {/* Unified Stage Bar: Back button + inline sub-type switcher (eliminates stacked nav soup) */}
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <button
@@ -1475,7 +1644,7 @@ export default function CreateModal({
           aria-labelledby="create-modal-title"
           tabindex={-1}
           style={themeStyleVars}
-          class={`relative w-full max-w-lg max-h-[92dvh] sm:max-h-[88dvh] bg-[#fbf1e4] border-t-4 sm:border-3 border-[#1e1714] rounded-t-3xl sm:rounded-3xl shadow-chunky-hover flex flex-col overflow-hidden focus:outline-none focus-visible:outline-none ${
+          class={`relative w-full max-w-lg h-[84dvh] sm:h-[640px] max-h-[92dvh] sm:max-h-[88dvh] bg-[#fbf1e4] border-t-4 sm:border-3 border-[#1e1714] rounded-t-3xl sm:rounded-3xl shadow-chunky-hover flex flex-col overflow-hidden focus:outline-none focus-visible:outline-none ${
             shell.closing
               ? "charm-modal--closing animate-modal-exit"
               : "animate-slide-up sm:animate-pop-in"
@@ -1591,7 +1760,7 @@ export default function CreateModal({
             aria-labelledby={hasCompletion
               ? undefined
               : `create-modal-tab-${activeTab}`}
-            class={`flex-1 min-h-0 overflow-y-auto scrollbar-none px-4 sm:px-6 ${
+            class={`flex-1 min-h-0 overflow-y-auto qr-scrollbar px-4 sm:px-6 ${
               activeTab === "design" ? "py-3 sm:py-2.5" : "py-4 sm:py-4 pb-5"
             }`}
           >

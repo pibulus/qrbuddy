@@ -126,7 +126,7 @@ export default function FooterDock({ lang }: { lang?: Lang }) {
           <button
             type="button"
             onClick={openPricingModal}
-            class="inline-flex items-center justify-center gap-1.5 px-[clamp(8px,2.4vw,14px)] min-h-[44px] rounded-full border-[1.5px] border-[#1e1714] bg-[#f7ecdc] text-[#1e1714] text-[clamp(12px,3.4vw,14px)] font-black whitespace-nowrap transition-all hover:bg-[#fde68a] active:scale-95"
+            class="inline-flex items-center justify-center gap-1.5 px-[clamp(10px,2.6vw,16px)] min-h-[44px] rounded-full border-2 border-[#1e1714] bg-gradient-to-br from-[#ffe28a] via-[#ffd04a] to-[#ffbe0b] text-[#1e1714] text-[clamp(12px,3.4vw,14px)] font-black whitespace-nowrap shadow-[1.5px_1.5px_0_#1e1714] transition-all hover:brightness-105 hover:-translate-y-px active:translate-y-px active:shadow-none"
           >
             {t.supporter}
           </button>

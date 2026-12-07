@@ -83,7 +83,7 @@ export function CardModal({
         />
 
         <div
-          class={`max-h-[calc(92dvh-2rem)] overflow-y-auto scrollbar-none bg-[#fbf1e4] border-3 border-[#1e1714] rounded-3xl shadow-chunky-hover ${padClass}`}
+          class={`max-h-[calc(92dvh-2rem)] overflow-y-auto qr-scrollbar bg-[#fbf1e4] border-3 border-[#1e1714] rounded-3xl shadow-chunky-hover ${padClass}`}
         >
           {badge && (
             <div class="flex justify-center mb-4" aria-hidden="true">
@@ -138,7 +138,7 @@ export function CardHeading(
         {props.title}
       </h2>
       {props.tagline && (
-        <p class="text-sm sm:text-base font-bold tracking-tight text-[#9a3412]">
+        <p class="text-sm sm:text-base font-bold tracking-tight text-[#574c44]">
           {props.tagline}
         </p>
       )}
@@ -190,7 +190,7 @@ export function CardSignature(
         href={props.makerUrl}
         target="_blank"
         rel="noopener noreferrer"
-        class="font-black text-[#1e1714] underline decoration-2 decoration-[#1e1714]/40 underline-offset-2 hover:text-[#9a3412] hover:decoration-[#9a3412] transition-colors"
+        class="font-black text-[#1e1714] underline decoration-2 decoration-[#1e1714]/40 underline-offset-2 hover:text-[#1e1714] hover:decoration-[#ffbe0b] transition-colors"
       >
         Pablo
       </a>
@@ -218,7 +218,7 @@ export function CardQuietLink(
   props: { href?: string; onClick?: () => void; children: ComponentChildren },
 ) {
   const cls =
-    "font-bold text-[#1e1714] hover:text-[#9a3412] underline underline-offset-2 transition-colors";
+    "font-bold text-[#1e1714] hover:text-[#1e1714] underline decoration-2 decoration-[#1e1714]/35 hover:decoration-[#ffbe0b] underline-offset-2 transition-colors";
   if (props.href) {
     return <a href={props.href} class={cls}>{props.children}</a>;
   }

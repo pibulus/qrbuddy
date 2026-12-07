@@ -33,13 +33,12 @@ import {
   openPrintArtifactWindow,
 } from "../../utils/print-artifacts.ts";
 import { addToast } from "../../islands/ToastManager.tsx";
-import { resetDesignPreferences } from "../../utils/design-preferences.ts";
-import { contrastRatio, getQRThemeTokens } from "../../utils/qr-styles.ts";
 import {
-  RISO_DUOS,
-  RISO_REGISTERS,
-  RISO_STOCKS,
-} from "../../utils/qr-print.ts";
+  DEFAULT_PAPER_SUNSET_STYLE,
+  resetDesignPreferences,
+} from "../../utils/design-preferences.ts";
+import { contrastRatio, getQRThemeTokens } from "../../utils/qr-styles.ts";
+import { RISO_REGISTERS, RISO_STOCKS } from "../../utils/qr-print.ts";
 import { STYLE_DISPLAY } from "../../islands/StyleSelector.tsx";
 import { getClientLocale, type Locale } from "../../utils/i18n.ts";
 
@@ -58,17 +57,20 @@ const KEY =
   "min-h-[40px] rounded-xl px-2 text-xs font-black transition-[transform,box-shadow,border-color,background-color] duration-[70ms] active:translate-y-[2px] active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e1714] focus-visible:ring-offset-2 focus-visible:ring-offset-[#fffef7]";
 
 const MODULE_SHAPES: readonly {
-  id: "preset" | DotShape;
-  eye?: CornerSquareShape;
+  id: DotShape;
+  eye: CornerSquareShape;
   en: string;
   es: string;
 }[] = [
-  { id: "preset", en: "Auto", es: "Auto" },
   { id: "rounded", eye: "extra-rounded", en: "Round", es: "Suave" },
   { id: "dots", eye: "dot", en: "Dots", es: "Puntos" },
   { id: "diamond", eye: "octagon", en: "Gem", es: "Gema" },
   { id: "square", eye: "square", en: "Pixel", es: "Píxel" },
 ];
+
+const CURATED_RISO_STOCKS = RISO_STOCKS.filter((s) =>
+  s.id === "cream" || s.id === "kraft" || s.id === "midnight"
+);
 
 const LEGACY_STYLE_NAMES: Record<string, { name: string; nameEs: string }> = {
   vapor: { name: "Vaporwave", nameEs: "Vaporwave" },
@@ -144,7 +146,7 @@ export function resetQrDesignState({
   pngSize?: Signal<1000 | 2000 | 3000>;
 }) {
   qrStyle.value = "sunset";
-  if (customStyle) customStyle.value = null;
+  if (customStyle) customStyle.value = DEFAULT_PAPER_SUNSET_STYLE;
   logoUrl.value = "";
   if (frameConfig) frameConfig.value = null;
   if (pngSize) pngSize.value = 1000;
@@ -233,10 +235,14 @@ export default function DesignTab(
     ? "paper"
     : "clean";
 
-  const risoInk = current.risoInk ?? "auto";
-  const risoStock = current.risoStock ?? "cream";
+  const risoStock = current.risoStock ?? "auto";
   const risoRegister = current.risoRegister ?? "loose";
-  const explicitShape = customStyle?.value?.dots?.shape ?? "preset";
+  const rawShape = customStyle?.value?.dots?.shape ?? current.dots?.shape ??
+    "rounded";
+  const activeShape: DotShape = rawShape === "dots" ||
+      rawShape === "diamond" || rawShape === "square"
+    ? rawShape
+    : "rounded";
 
   const writeStylePatch = (patch: Partial<QRStyle>) => {
     if (!customStyle) return;
@@ -324,6 +330,17 @@ export default function DesignTab(
         print: "clean",
         transparentBg: true,
       };
+    } else if (finish === "riso") {
+      customStyle.value = {
+        ...current,
+        renderMode: "classic",
+        print: "riso",
+        // Keep Riso faithful to the active palette instead of hijacking ink colors.
+        risoInk: "auto",
+        risoStock: current.risoStock ?? "auto",
+        risoRegister: current.risoRegister ?? "loose",
+        transparentBg: false,
+      };
     } else {
       customStyle.value = {
         ...current,
@@ -336,35 +353,19 @@ export default function DesignTab(
   };
 
   const setModuleShape = (
-    shapeId: "preset" | DotShape,
-    eye?: CornerSquareShape,
+    shapeId: DotShape,
+    eye: CornerSquareShape,
   ) => {
     if (!customStyle) return;
-    if (shapeId === "preset") {
-      const base = customStyle.value ?? current;
-      const cleanedDots = { ...base.dots };
-      delete cleanedDots.shape;
-      const cleanedCorners = base.cornersSquare
-        ? { ...base.cornersSquare }
-        : undefined;
-      if (cleanedCorners) delete cleanedCorners.shape;
-      customStyle.value = {
-        ...current,
-        renderMode: "classic",
-        dots: cleanedDots,
-        cornersSquare: cleanedCorners,
-      };
-    } else {
-      customStyle.value = {
-        ...current,
-        renderMode: "classic",
-        dots: { ...current.dots, shape: shapeId },
-        cornersSquare: {
-          ...(current.cornersSquare ?? {}),
-          shape: eye ?? "extra-rounded",
-        },
-      };
-    }
+    customStyle.value = {
+      ...current,
+      renderMode: "classic",
+      dots: { ...current.dots, shape: shapeId },
+      cornersSquare: {
+        ...(current.cornersSquare ?? {}),
+        shape: eye,
+      },
+    };
     tap();
   };
 
@@ -479,6 +480,12 @@ export default function DesignTab(
           value={qrStyle.value}
           onChange={(key) => {
             qrStyle.value = key;
+            if (
+              customStyle?.value?.risoInk &&
+              customStyle.value.risoInk !== "auto"
+            ) {
+              customStyle.value = { ...customStyle.value, risoInk: "auto" };
+            }
           }}
           lang={locale}
           trailing={
@@ -918,18 +925,20 @@ export default function DesignTab(
         )}
 
         {customStyle && (
-          <div class="space-y-1.5 pt-1 border-t border-[#1e1714]/10">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[10px] font-black uppercase tracking-wider text-[#574c44]">
-                {es ? "Acabado" : "Finish"}
-              </span>
-              {activeFinish === "clear" && (
-                <span class="text-[11px] font-semibold text-[#574c44]">
-                  {es ? "PNG/SVG sin fondo" : "Transparent PNG/SVG"}
-                </span>
-              )}
-            </div>
-            <div class="grid grid-cols-4 gap-1.5">
+          <div class="space-y-2 pt-1.5 border-t border-[#1e1714]/10">
+            <div
+              class="grid grid-cols-4 gap-1.5"
+              role="group"
+              aria-label={es ? "Acabado" : "Finish"}
+            >
+              <button
+                type="button"
+                aria-pressed={activeFinish === "paper"}
+                onClick={() => pickFinish("paper")}
+                class={`${KEY} ${pillState(activeFinish === "paper")}`}
+              >
+                {es ? "Papel" : "Paper"}
+              </button>
               <button
                 type="button"
                 aria-pressed={activeFinish === "clean"}
@@ -964,112 +973,36 @@ export default function DesignTab(
               </button>
               <button
                 type="button"
-                aria-pressed={activeFinish === "paper"}
-                onClick={() => pickFinish("paper")}
-                class={`${KEY} ${pillState(activeFinish === "paper")}`}
-              >
-                {es ? "Papel" : "Paper"}
-              </button>
-              <button
-                type="button"
                 aria-pressed={activeFinish === "riso"}
                 onClick={() => pickFinish("riso")}
+                title={es
+                  ? "Efecto risografía con tu paleta"
+                  : "Two-drum risograph print using the active palette"}
                 class={`${KEY} ${pillState(activeFinish === "riso")}`}
               >
                 Riso
               </button>
             </div>
-          </div>
-        )}
 
-        {/* Progressive Riso Tray */}
-        {activeFinish === "riso" && (
-          <div class="rounded-xl border-2 border-[#1e1714]/25 bg-[#fbf1e4] p-2.5 space-y-2.5">
-            <div class="space-y-1.5">
-              <span class="block text-[10px] font-black uppercase tracking-wider text-[#574c44]">
-                {es ? "Tintas (2 tambores)" : "Ink duo"}
-              </span>
-              <div class="grid grid-cols-3 gap-1.5">
-                {RISO_DUOS.map((duo) => (
-                  <button
-                    key={duo.id}
-                    type="button"
-                    aria-pressed={risoInk === duo.id}
-                    onClick={() => writeStylePatch({ risoInk: duo.id })}
-                    class={`${KEY} ${pillState(risoInk === duo.id)} !px-1.5`}
-                  >
-                    <span class="flex items-center justify-center gap-1">
-                      {duo.inks[0] && (
-                        <>
-                          <span
-                            aria-hidden="true"
-                            class="w-2.5 h-2.5 rounded-full border border-[#1e1714]/40 shrink-0"
-                            style={{ background: duo.inks[0] }}
-                          />
-                          <span
-                            aria-hidden="true"
-                            class="w-2.5 h-2.5 rounded-full border border-[#1e1714]/40 shrink-0"
-                            style={{ background: duo.inks[1] }}
-                          />
-                        </>
-                      )}
-                      <span class="truncate">{duo.label}</span>
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2">
-              <div class="space-y-1.5">
-                <span class="block text-[10px] font-black uppercase tracking-wider text-[#574c44]">
-                  {es ? "Papel" : "Stock"}
-                </span>
-                <div class="grid grid-cols-5 gap-1">
-                  {RISO_STOCKS.map((stock) => (
-                    <button
-                      key={stock.id}
-                      type="button"
-                      aria-pressed={risoStock === stock.id}
-                      aria-label={stock.label}
-                      title={stock.label}
-                      onClick={() => writeStylePatch({ risoStock: stock.id })}
-                      class={`h-9 rounded-lg border-2 flex items-center justify-center transition-transform duration-[70ms] active:translate-y-[1px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e1714] focus-visible:ring-offset-2 focus-visible:ring-offset-[#fbf1e4] ${
-                        risoStock === stock.id
-                          ? "border-[#1e1714]"
-                          : "border-[#1e1714]/25"
-                      }`}
-                      style={{ background: stock.paper }}
-                    >
-                      {risoStock === stock.id && (
-                        <span
-                          aria-hidden="true"
-                          class={`text-[11px] font-black ${
-                            stock.id === "midnight"
-                              ? "text-[#fbf1e4]"
-                              : "text-[#1e1714]"
-                          }`}
-                        >
-                          ✓
-                        </span>
-                      )}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div class="space-y-1.5">
-                <span class="block text-[10px] font-black uppercase tracking-wider text-[#574c44]">
-                  {es ? "Registro" : "Registration"}
-                </span>
-                <div class="grid grid-cols-3 gap-1">
+            {/* Compact Riso press controls: offset + paper stock, always respecting active palette */}
+            {activeFinish === "riso" && (
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1 qr-panel-enter">
+                <div
+                  class="flex items-center gap-1"
+                  role="group"
+                  aria-label={es ? "Registro riso" : "Riso offset"}
+                >
                   {RISO_REGISTERS.map((mode) => (
                     <button
                       key={mode.id}
                       type="button"
                       aria-pressed={risoRegister === mode.id}
-                      onClick={() => writeStylePatch({ risoRegister: mode.id })}
-                      class={`${KEY} !px-1 !min-h-[36px] ${
+                      onClick={() =>
+                        writeStylePatch({
+                          risoRegister: mode.id,
+                          risoInk: "auto",
+                        })}
+                      class={`min-h-[32px] px-2.5 rounded-lg text-[11px] font-black transition-all ${
                         pillState(risoRegister === mode.id)
                       }`}
                     >
@@ -1083,21 +1016,76 @@ export default function DesignTab(
                     </button>
                   ))}
                 </div>
+
+                <div
+                  class="flex items-center gap-1.5"
+                  role="group"
+                  aria-label={es ? "Papel riso" : "Riso paper"}
+                >
+                  <button
+                    type="button"
+                    aria-pressed={risoStock === "auto"}
+                    aria-label={es ? "Papel de la paleta" : "Palette paper"}
+                    title={es ? "Papel de la paleta" : "Palette paper"}
+                    onClick={() =>
+                      writeStylePatch({ risoStock: "auto", risoInk: "auto" })}
+                    class={`w-7 h-7 rounded-full border-2 flex items-center justify-center text-[10px] font-black transition-transform active:scale-95 ${
+                      risoStock === "auto"
+                        ? "border-[#1e1714] bg-[#fffef7] ring-2 ring-[#1e1714] ring-offset-1 ring-offset-[#fffef7]"
+                        : "border-[#1e1714]/30 bg-[#fffef7] hover:border-[#1e1714]"
+                    }`}
+                  >
+                    {risoStock === "auto" ? "✓" : "A"}
+                  </button>
+                  {CURATED_RISO_STOCKS.map((stock) => (
+                    <button
+                      key={stock.id}
+                      type="button"
+                      aria-pressed={risoStock === stock.id}
+                      aria-label={stock.label}
+                      title={stock.label}
+                      onClick={() =>
+                        writeStylePatch({
+                          risoStock: stock.id,
+                          risoInk: "auto",
+                        })}
+                      class={`w-7 h-7 rounded-full border-2 flex items-center justify-center transition-transform active:scale-95 ${
+                        risoStock === stock.id
+                          ? "border-[#1e1714] ring-2 ring-[#1e1714] ring-offset-1 ring-offset-[#fffef7]"
+                          : "border-[#1e1714]/30 hover:border-[#1e1714]"
+                      }`}
+                      style={{ background: stock.paper }}
+                    >
+                      {risoStock === stock.id && (
+                        <span
+                          aria-hidden="true"
+                          class={`text-[10px] font-black ${
+                            stock.id === "midnight"
+                              ? "text-[#fbf1e4]"
+                              : "text-[#1e1714]"
+                          }`}
+                        >
+                          ✓
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
           </div>
         )}
       </section>
 
-      {/* Pod 2: Style, Center & Card Label */}
+      {/* Pod 2: Dots & Center Badge */}
       <section
         class="qr-menu-pod p-3.5 space-y-3"
-        aria-label={es ? "Estilo y centro" : "Style and center"}
+        aria-label={es ? "Puntos y centro" : "Dots and center"}
       >
         <div class="flex items-center justify-between gap-2">
           <h3 class="qr-section-eyebrow">
             <span class="qr-section-pip" aria-hidden="true" />
-            <span>{es ? "Estilo y centro" : "Style & center"}</span>
+            <span>{es ? "Puntos y centro" : "Dots & center"}</span>
           </h3>
           {logoUrl.value && (
             <button
@@ -1114,45 +1102,46 @@ export default function DesignTab(
           )}
         </div>
 
-        {/* Dots */}
-        <div class="space-y-1.5">
-          <span class="block text-[10px] font-black uppercase tracking-wider text-[#574c44]">
-            {es ? "Puntos" : "Dots"}
-          </span>
-          <div class="grid grid-cols-5 gap-1.5">
-            {MODULE_SHAPES.map((m) => {
-              const selected = explicitShape === m.id;
-              return (
-                <button
-                  key={m.id}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => setModuleShape(m.id, m.eye)}
-                  class={`${KEY} !px-1 ${pillState(selected)}`}
-                >
-                  {es ? m.es : m.en}
-                </button>
-              );
-            })}
-          </div>
+        {/* Dots (4 crisp shapes) */}
+        <div
+          class="grid grid-cols-4 gap-1.5"
+          role="group"
+          aria-label={es ? "Forma de puntos" : "Dot shape"}
+        >
+          {MODULE_SHAPES.map((m) => {
+            const selected = activeShape === m.id;
+            return (
+              <button
+                key={m.id}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => setModuleShape(m.id, m.eye)}
+                class={`${KEY} !px-1 ${pillState(selected)}`}
+              >
+                {es ? m.es : m.en}
+              </button>
+            );
+          })}
         </div>
 
-        {/* Center */}
-        <div class="space-y-2 pt-1 border-t border-[#1e1714]/10">
-          <span class="block text-[10px] font-black uppercase tracking-wider text-[#574c44]">
-            {es ? "Centro" : "Center"}
-          </span>
-          <div class="grid grid-cols-5 gap-1.5">
+        {/* Roomier, labelled Center Badge picker */}
+        <div class="space-y-2 pt-1.5 border-t border-[#1e1714]/10">
+          <div
+            class="grid grid-cols-5 gap-1.5"
+            role="group"
+            aria-label={es ? "Íconos de centro" : "Center badges"}
+          >
             {STAMPS.map((stamp) => {
               const active = logoUrl.value === stampUrl(stamp.path);
+              const label = es ? stamp.es : stamp.en;
               return (
                 <button
                   key={stamp.id}
                   type="button"
-                  aria-label={es ? stamp.es : stamp.en}
-                  title={es ? stamp.es : stamp.en}
+                  aria-label={label}
+                  title={label}
                   aria-pressed={active}
-                  class={`${KEY} flex items-center justify-center ${
+                  class={`min-h-[54px] rounded-xl px-1 py-1.5 flex flex-col items-center justify-center gap-1 text-[10px] font-black transition-[transform,box-shadow,border-color,background-color] duration-[70ms] active:translate-y-[2px] active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e1714] ${
                     pillState(active)
                   }`}
                   onClick={() => {
@@ -1166,6 +1155,7 @@ export default function DesignTab(
                     width="18"
                     height="18"
                   />
+                  <span class="leading-none truncate max-w-full">{label}</span>
                 </button>
               );
             })}
@@ -1217,18 +1207,20 @@ export default function DesignTab(
             </div>
           </div>
         </div>
+      </section>
 
-        {/* Optional Card Label */}
-        {frameConfig && (
-          <div class="space-y-1.5 pt-1 border-t border-[#1e1714]/10">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[10px] font-black uppercase tracking-wider text-[#574c44]">
-                {es ? "Etiqueta de tarjeta" : "Card label"}
-              </span>
-              <span class="text-[11px] font-bold text-[#6e6058]">
-                {es ? "Opcional" : "Optional"}
-              </span>
-            </div>
+      {/* Pod 3: Label & Print */}
+      {(frameConfig || pngSize) && (
+        <section
+          class="qr-menu-pod p-3.5 space-y-2.5"
+          aria-label={es ? "Etiqueta e impresión" : "Label and print"}
+        >
+          <h3 class="qr-section-eyebrow shrink-0">
+            <span class="qr-section-pip" aria-hidden="true" />
+            <span>{es ? "Etiqueta e impresión" : "Label & print"}</span>
+          </h3>
+
+          {frameConfig && (
             <div
               class={`flex items-center min-h-[42px] rounded-xl transition-all focus-within:ring-2 focus-within:ring-[#1e1714] focus-within:ring-offset-1 ${
                 caption
@@ -1241,8 +1233,8 @@ export default function DesignTab(
                 maxLength={24}
                 value={caption}
                 placeholder={es
-                  ? "Ej. Nuestras fotos, Menú, Wi-Fi…"
-                  : "e.g. Our Photos, Menu, Wi-Fi…"}
+                  ? "Etiqueta opcional: Menú, Wi-Fi…"
+                  : "Optional card label: Menu, Wi-Fi…"}
                 aria-label={es ? "Etiqueta de la tarjeta" : "Card label"}
                 class="min-w-0 flex-1 bg-transparent px-3 text-sm font-black placeholder:text-[#7c7267] placeholder:font-semibold focus:outline-none"
                 onInput={(e) => writeCaption(e.currentTarget.value)}
@@ -1285,99 +1277,91 @@ export default function DesignTab(
                 </button>
               )}
             </div>
-          </div>
-        )}
-      </section>
+          )}
 
-      {/* Pod 3: Size & Print */}
-      {pngSize && (
-        <section
-          class="qr-menu-pod p-3.5 space-y-2.5"
-          aria-label={es ? "Tamaño e impresión" : "Size and print"}
-        >
-          <h3 class="qr-section-eyebrow shrink-0">
-            <span class="qr-section-pip" aria-hidden="true" />
-            <span>{es ? "Tamaño e impresión" : "Size & print"}</span>
-          </h3>
-          <div class="grid grid-cols-3 gap-2" role="group">
-            {([
-              { size: 1000, hint: es ? "Pantalla" : "Screen" },
-              { size: 2000, hint: es ? "Imprenta" : "Print" },
-              { size: 3000, hint: es ? "Gran formato" : "Poster" },
-            ] as const).map(({ size, hint }) => {
-              const active = pngSize.value === size;
-              return (
+          {pngSize && (
+            <>
+              <div class="grid grid-cols-3 gap-1.5" role="group">
+                {([
+                  { size: 1000, hint: es ? "Pantalla" : "Screen" },
+                  { size: 2000, hint: es ? "Imprenta" : "Print" },
+                  { size: 3000, hint: es ? "Póster" : "Poster" },
+                ] as const).map(({ size, hint }) => {
+                  const active = pngSize.value === size;
+                  return (
+                    <button
+                      key={size}
+                      type="button"
+                      aria-pressed={active}
+                      title={`${size}px · ${hint}`}
+                      onClick={() => {
+                        pngSize.value = size;
+                        tap();
+                      }}
+                      class={`${KEY} flex flex-col items-center justify-center py-1 ${
+                        pillState(active)
+                      }`}
+                    >
+                      <span>{size}px</span>
+                      <span class="text-[10px] font-bold opacity-75 leading-none mt-0.5">
+                        {hint}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
                 <button
-                  key={size}
                   type="button"
-                  aria-pressed={active}
-                  title={`${size}px · ${hint}`}
-                  onClick={() => {
-                    pngSize.value = size;
-                    tap();
-                  }}
-                  class={`${KEY} flex flex-col items-center justify-center py-1 ${
-                    pillState(active)
-                  }`}
+                  onClick={() => launchPrintArtifact("sign")}
+                  class={`${KEY} min-h-[38px] border-2 border-[#1e1714] bg-[#fbf1e4] hover:bg-[#ffbe0b] text-[#1e1714] shadow-[0_1.5px_0_#1e1714] flex items-center justify-center gap-1.5`}
                 >
-                  <span>{size}px</span>
-                  <span class="text-[10px] font-bold opacity-75 leading-none mt-0.5">
-                    {hint}
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    width="14"
+                    height="14"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="shrink-0"
+                  >
+                    <rect x="5" y="3" width="14" height="14" rx="2" />
+                    <path d="M9 21h6M12 17v4" />
+                  </svg>
+                  <span class="truncate">
+                    {es ? "Letrero / Caballete" : "Counter Sign"}
                   </span>
                 </button>
-              );
-            })}
-          </div>
-          <div class="grid grid-cols-2 gap-2 pt-1.5 border-t border-[#1e1714]/10">
-            <button
-              type="button"
-              onClick={() => launchPrintArtifact("sign")}
-              class={`${KEY} min-h-[40px] border-2 border-[#1e1714] bg-[#fbf1e4] hover:bg-[#ffbe0b] text-[#1e1714] shadow-[0_1.5px_0_#1e1714] flex items-center justify-center gap-1.5`}
-            >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                width="14"
-                height="14"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.4"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                class="shrink-0"
-              >
-                <rect x="5" y="3" width="14" height="14" rx="2" />
-                <path d="M9 21h6M12 17v4" />
-              </svg>
-              <span class="truncate">
-                {es ? "Letrero / Caballete" : "Counter Sign / Tent"}
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => launchPrintArtifact("proof")}
-              class={`${KEY} min-h-[40px] border-2 border-[#1e1714]/35 hover:border-[#1e1714] bg-[#fffef7] hover:bg-[#f7ecdc] text-[#1e1714] flex items-center justify-center gap-1.5`}
-            >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                width="14"
-                height="14"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.4"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                class="shrink-0"
-              >
-                <rect x="3" y="7" width="18" height="10" rx="2" />
-                <path d="M7 7v4M11 7v3M15 7v4M19 7v3" />
-              </svg>
-              <span class="truncate">
-                {es ? "Hoja de prueba mm" : "Size Proof Sheet"}
-              </span>
-            </button>
-          </div>
+                <button
+                  type="button"
+                  onClick={() => launchPrintArtifact("proof")}
+                  class={`${KEY} min-h-[38px] border-2 border-[#1e1714]/35 hover:border-[#1e1714] bg-[#fffef7] hover:bg-[#f7ecdc] text-[#1e1714] flex items-center justify-center gap-1.5`}
+                >
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    width="14"
+                    height="14"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="shrink-0"
+                  >
+                    <rect x="3" y="7" width="18" height="10" rx="2" />
+                    <path d="M7 7v4M11 7v3M15 7v4M19 7v3" />
+                  </svg>
+                  <span class="truncate">
+                    {es ? "Prueba de tamaño" : "Size Proof"}
+                  </span>
+                </button>
+              </div>
+            </>
+          )}
         </section>
       )}
     </div>

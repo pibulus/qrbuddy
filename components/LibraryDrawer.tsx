@@ -23,8 +23,10 @@ import {
   clearHistory,
   exportVaultJson,
   filterHistoryItems,
+  formatSavedItemDisplay,
   getHistory,
   type HistoryItem,
+  humanizeSavedUrl,
   importVaultJson,
   isEditableHistoryItem,
   isFileHistoryItem,
@@ -32,7 +34,6 @@ import {
   renameHistoryItem,
   type SavedQrDesign,
   setHistoryItemTags,
-  summarizeQrPayload,
   updateHistoryItem,
   type VaultFilter,
 } from "../utils/history.ts";
@@ -1408,7 +1409,7 @@ export default function LibraryDrawer(
         </div>
 
         {/* Body */}
-        <div class="flex-1 overflow-y-auto scrollbar-none py-3.5 space-y-3">
+        <div class="flex-1 overflow-y-auto qr-scrollbar pr-0.5 py-3.5 space-y-3">
           {/* Search Bar + Filter Pills */}
           <div class="space-y-2">
             <div class="relative">
@@ -1683,7 +1684,17 @@ export default function LibraryDrawer(
                       ? (c.scan_count === 1 ? "escaneo" : "escaneos")
                       : (c.scan_count === 1 ? "scan" : "scans")
                   }`;
-                  const metaLine = [c.destination_url, scanMeta, shortDate]
+                  const destHuman = humanizeSavedUrl(
+                    c.destination_url,
+                    isSpanish,
+                  );
+                  const destText = destHuman?.title || c.destination_url;
+                  const metaLine = [
+                    destText,
+                    `#${c.short_code}`,
+                    scanMeta,
+                    shortDate,
+                  ]
                     .filter(Boolean)
                     .join(" · ");
 
@@ -1712,9 +1723,12 @@ export default function LibraryDrawer(
                       matchingLocal.metadata.label.trim()) ||
                     (c.title && c.title !== c.destination_url ? c.title : "") ||
                     (typeof matchingLocal?.metadata?.title === "string" &&
-                        matchingLocal.metadata.title !== c.destination_url
+                        matchingLocal.metadata.title !== c.destination_url &&
+                        !/^https?:\/\//i.test(matchingLocal.metadata.title)
                       ? matchingLocal.metadata.title
                       : "");
+                  const displayTitle = resolvedLabel || destText ||
+                    c.short_code;
                   const rowToken = ownerTokensByCode[c.short_code] ||
                     extractTokenFromEditHref(editHref);
                   const isRowExpanded = expandedRowKey === rowKey;
@@ -1722,14 +1736,14 @@ export default function LibraryDrawer(
                   return (
                     <div
                       key={c.id}
-                      class="qr-menu-pod px-3 py-2.5 space-y-2"
+                      class="rounded-2xl border-2 border-[#1e1714]/85 bg-[#fffef7] shadow-[0_2px_0_rgba(30,23,20,0.85)] px-3.5 py-2.5 space-y-2 transition-colors hover:border-[#1e1714]"
                     >
                       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <button
                           type="button"
                           onClick={triggerServerLoad}
                           disabled={!onSelect}
-                          class="flex items-center gap-2.5 min-w-0 flex-1 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1e1714] rounded-xl disabled:cursor-default"
+                          class="flex items-center gap-3 min-w-0 flex-1 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1e1714] rounded-xl disabled:cursor-default"
                         >
                           <span
                             aria-hidden="true"
@@ -1738,15 +1752,15 @@ export default function LibraryDrawer(
                             <StageGlyph kind="dynamic" size={16} />
                           </span>
                           <div class="min-w-0 flex-1">
-                            <div class="flex items-center gap-1.5 flex-wrap">
+                            <div class="flex items-center gap-1.5 min-w-0">
                               <span class="font-black text-sm text-[#1e1714] truncate">
-                                {resolvedLabel || c.title || c.short_code}
+                                {displayTitle}
                               </span>
-                              <span class="px-1.5 py-0.5 text-[10px] font-black uppercase bg-[#ede9fe] text-[#1e1714] border border-[#1e1714]/45 rounded-md">
+                              <span class="shrink-0 px-1.5 py-0.5 text-[10px] font-black bg-[#ede9fe] text-[#1e1714] border border-[#1e1714]/35 rounded-md">
                                 {isSpanish ? "Editable" : "Editable"}
                               </span>
                               {designBadge && (
-                                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-black bg-[#fffef7] text-[#1e1714] border border-[#1e1714]/40 rounded-md">
+                                <span class="shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-bold bg-[#fbf1e4] text-[#4a3f39] border border-[#1e1714]/25 rounded-md">
                                   <span
                                     aria-hidden="true"
                                     class="w-2 h-2 rounded-full border border-[#1e1714]/50 shrink-0"
@@ -1756,20 +1770,20 @@ export default function LibraryDrawer(
                                 </span>
                               )}
                               {c.is_legacy && (
-                                <span class="px-1.5 py-0.5 text-[10px] font-black bg-[#fef3c7] text-[#1e1714] border border-[#1e1714]/45 rounded-md">
+                                <span class="shrink-0 px-1.5 py-0.5 text-[10px] font-black bg-[#fef3c7] text-[#1e1714] border border-[#1e1714]/35 rounded-md">
                                   {isSpanish ? "Clásico" : "Legacy"}
                                 </span>
                               )}
                               {tags.map((tag) => (
                                 <span
                                   key={tag}
-                                  class="px-1.5 py-0.5 text-[10px] font-bold bg-[#f7ecdc] text-[#57524b] border border-[#1e1714]/20 rounded-md"
+                                  class="shrink-0 px-1.5 py-0.5 text-[10px] font-bold bg-[#f7ecdc] text-[#57524b] border border-[#1e1714]/20 rounded-md"
                                 >
                                   #{tag}
                                 </span>
                               ))}
                             </div>
-                            <p class="text-xs font-medium text-[#57524b] truncate mt-0.5">
+                            <p class="text-xs font-medium text-[#6e6058] truncate mt-0.5">
                               {metaLine}
                             </p>
                           </div>
@@ -1824,16 +1838,12 @@ export default function LibraryDrawer(
                 })}
 
                 {filteredLocalHistory.map((item) => {
-                  const summary = summarizeQrPayload(item.content);
-                  const displayType =
-                    item.type === "url" && summary.type !== "url"
-                      ? summary.type
-                      : item.type;
+                  const formatted = formatSavedItemDisplay(item, isSpanish);
+                  const displayType = formatted.displayType;
                   const explicitLabel = typeof item.metadata?.label === "string"
                     ? item.metadata.label.trim()
                     : "";
-                  const title = explicitLabel || item.metadata?.title ||
-                    summary.title;
+                  const title = formatted.title;
                   const shortCode = typeof item.metadata?.shortCode === "string"
                     ? item.metadata.shortCode.trim()
                     : "";
@@ -1843,16 +1853,6 @@ export default function LibraryDrawer(
                       : (typeof item.metadata?.url === "string"
                         ? item.metadata.url
                         : item.content);
-                  const rawSubtitle = item.type === "file"
-                    ? (isSpanish ? "Buzón de archivos" : "File Locker")
-                    : ((item.metadata?.subtitle as string) ||
-                      (destUrl && destUrl !== title ? destUrl : "") ||
-                      summary.subtitle);
-                  const typedSubtitle = displayType === "wifi" && rawSubtitle &&
-                      !/wi-?fi/i.test(rawSubtitle) &&
-                      rawSubtitle !== "Open network"
-                    ? `${rawSubtitle} Wi-Fi`
-                    : rawSubtitle;
                   const shortDate = formatShortDate(item.timestamp, isSpanish);
                   const scanCount = typeof item.metadata?.scanCount === "number"
                     ? `${item.metadata.scanCount} ${
@@ -1863,7 +1863,7 @@ export default function LibraryDrawer(
                         : (item.metadata.scanCount === 1 ? "scan" : "scans")
                     }`
                     : "";
-                  const metaLine = [typedSubtitle, scanCount, shortDate]
+                  const metaLine = [formatted.subtitle, scanCount, shortDate]
                     .filter(Boolean)
                     .join(" · ");
 
@@ -1910,21 +1910,24 @@ export default function LibraryDrawer(
                   const seedLabel = explicitLabel ||
                     (typeof item.metadata?.title === "string" &&
                         item.metadata.title !== destUrl &&
-                        item.metadata.title !== item.content
+                        item.metadata.title !== item.content &&
+                        !/^(?:https?:\/\/|SMSTO:|WIFI:|BEGIN:)/i.test(
+                          item.metadata.title,
+                        )
                       ? item.metadata.title
                       : "");
 
                   return (
                     <div
                       key={item.id}
-                      class="qr-menu-pod px-3 py-2.5 space-y-2"
+                      class="rounded-2xl border-2 border-[#1e1714]/85 bg-[#fffef7] shadow-[0_2px_0_rgba(30,23,20,0.85)] px-3.5 py-2.5 space-y-2 transition-colors hover:border-[#1e1714]"
                     >
                       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <button
                           type="button"
                           onClick={triggerLoad}
                           disabled={!onSelect}
-                          class="flex items-center gap-2.5 min-w-0 flex-1 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1e1714] rounded-xl disabled:cursor-default"
+                          class="flex items-center gap-3 min-w-0 flex-1 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1e1714] rounded-xl disabled:cursor-default"
                         >
                           <span
                             class={`w-9 h-9 rounded-xl border-2 border-[#1e1714] flex items-center justify-center text-[#1e1714] shrink-0 ${
@@ -1942,25 +1945,25 @@ export default function LibraryDrawer(
                             />
                           </span>
                           <div class="min-w-0 flex-1">
-                            <div class="flex items-center gap-1.5 flex-wrap">
+                            <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
                               <span class="font-black text-sm text-[#1e1714] truncate">
                                 {title}
                               </span>
-                              {isDynamicItem && (
-                                <span class="px-1.5 py-0.5 text-[10px] font-black uppercase bg-[#ede9fe] text-[#1e1714] border border-[#1e1714]/45 rounded-md">
-                                  {shortCode ||
-                                    (isSpanish ? "Editable" : "Editable")}
-                                </span>
-                              )}
-                              {isFileItem && (
-                                <span class="px-1.5 py-0.5 text-[10px] font-black uppercase bg-[#dcfce7] text-[#1e1714] border border-[#1e1714]/45 rounded-md">
-                                  {item.type === "file"
-                                    ? (isSpanish ? "Buzón" : "Locker")
-                                    : (isSpanish ? "Archivo" : "File Drop")}
+                              {formatted.kindBadge && (
+                                <span
+                                  class={`shrink-0 px-1.5 py-0.5 text-[10px] font-black text-[#1e1714] border border-[#1e1714]/35 rounded-md ${
+                                    isDynamicItem
+                                      ? "bg-[#ede9fe]"
+                                      : isFileItem
+                                      ? "bg-[#dcfce7]"
+                                      : "bg-[#fef3c7]"
+                                  }`}
+                                >
+                                  {formatted.kindBadge}
                                 </span>
                               )}
                               {designBadge && (
-                                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-black bg-[#fffef7] text-[#1e1714] border border-[#1e1714]/40 rounded-md">
+                                <span class="shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-bold bg-[#fbf1e4] text-[#4a3f39] border border-[#1e1714]/25 rounded-md">
                                   <span
                                     aria-hidden="true"
                                     class="w-2 h-2 rounded-full border border-[#1e1714]/50 shrink-0"
@@ -1972,13 +1975,13 @@ export default function LibraryDrawer(
                               {tags.map((tag) => (
                                 <span
                                   key={tag}
-                                  class="px-1.5 py-0.5 text-[10px] font-bold bg-[#f7ecdc] text-[#57524b] border border-[#1e1714]/20 rounded-md"
+                                  class="shrink-0 px-1.5 py-0.5 text-[10px] font-bold bg-[#f7ecdc] text-[#57524b] border border-[#1e1714]/20 rounded-md"
                                 >
                                   #{tag}
                                 </span>
                               ))}
                             </div>
-                            <p class="text-xs font-medium text-[#57524b] truncate mt-0.5">
+                            <p class="text-xs font-medium text-[#6e6058] truncate mt-0.5">
                               {metaLine}
                             </p>
                           </div>
@@ -2398,7 +2401,7 @@ export default function LibraryDrawer(
                     setConfirmClear(true);
                     haptics.light();
                   }}
-                  class="min-h-[34px] px-2.5 py-1 text-xs font-black text-[#c4607a] hover:bg-[#fffef7] rounded-xl transition-colors"
+                  class="min-h-[34px] px-3 py-1 text-xs font-black text-[#574c44] hover:text-[#1e1714] hover:bg-[#fffef7] border border-transparent hover:border-[#1e1714]/25 rounded-xl transition-colors"
                 >
                   {isSpanish ? "Vaciar local" : "Clear local"}
                 </button>

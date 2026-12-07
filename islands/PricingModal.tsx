@@ -763,9 +763,16 @@ export function PricingModal({ lang }: { lang?: "en" | "es" } = {}) {
             </div>
 
             {/* One card, three apps: markup + CSS come from the shared module. */}
-            {passport && PassportCard && (
-              <div class="mx-auto w-full max-w-[342px]">
-                <PassportCard passport={passport} appName="QRBuddy" />
+            {passport && (
+              <div class="mx-auto w-full max-w-[342px] min-h-[216px] flex items-center justify-center">
+                {PassportCard
+                  ? <PassportCard passport={passport} appName="QRBuddy" />
+                  : (
+                    <div
+                      aria-hidden="true"
+                      class="w-full max-w-[342px] aspect-[1.586/1] rounded-[1.55rem] border-2 border-[#1e1714]/20 bg-[#f7ecdc]"
+                    />
+                  )}
               </div>
             )}
 
@@ -973,8 +980,8 @@ export function PricingModal({ lang }: { lang?: "en" | "es" } = {}) {
             {!hasPass && (
               <p class="text-[11px] font-bold text-[#6f6158] text-center">
                 {isSpanish
-                  ? "¿Manejas 100+ códigos para locales o clientes? "
-                  : "Managing 100+ codes across venues or clients? "}
+                  ? "¿Armando un montón para un proyecto grande? Escribe a "
+                  : "Need a stack for a big project? Email "}
                 <a
                   href="mailto:pablo@qrbuddy.app"
                   class="underline underline-offset-2 text-[#1e1714]"

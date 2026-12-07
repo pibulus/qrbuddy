@@ -75,6 +75,7 @@ import {
   QR_STYLES,
 } from "../utils/qr-styles.ts";
 import type { BannerTheme, FrameConfig, QRStyle } from "../types/qr-types.ts";
+import type { NoteStyleConfig } from "../utils/note-styles.ts";
 
 export { detectStructuredStagePayload };
 
@@ -601,7 +602,10 @@ export default function SmartInput(
     return false;
   };
 
-  const handleTextCardConfirm = async (text: string): Promise<boolean> => {
+  const handleTextCardConfirm = async (
+    text: string,
+    noteStyle?: NoteStyleConfig,
+  ): Promise<boolean> => {
     const trimmedText = text.trim();
     if (!trimmedText) return false;
 
@@ -612,7 +616,7 @@ export default function SmartInput(
     setExpiryDate("");
     splashConfig.value = null;
 
-    const result = await createTextBucket(trimmedText);
+    const result = await createTextBucket(trimmedText, noteStyle);
     if (result) {
       isBucket.value = true;
       setCreateHasUpdates(true);
