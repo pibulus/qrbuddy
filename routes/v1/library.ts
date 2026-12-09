@@ -156,7 +156,7 @@ async function proxy(req: Request): Promise<Response> {
 async function handle(req: Request): Promise<Response> {
   try {
     return await proxy(req);
-  } catch (error) {
+  } catch (_error) {
     return reply(
       { error: "API upstream unavailable. Try again shortly." },
       502,
