@@ -113,7 +113,11 @@ async function proxy(req: Request): Promise<Response> {
         total += value.byteLength;
         if (total > MAX_BODY_BYTES) {
           await reader.cancel().catch(() => {});
-          return reply({ error: "Request body too large (256 KB max)." }, 413, req);
+          return reply(
+            { error: "Request body too large (256 KB max)." },
+            413,
+            req,
+          );
         }
         chunks.push(value);
       }

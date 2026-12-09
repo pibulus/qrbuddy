@@ -46,8 +46,7 @@ function unlockCookieHeader(
   shortCode: string,
   token: string,
 ): string {
-  const isHttps =
-    req.headers.get("x-forwarded-proto") === "https" ||
+  const isHttps = req.headers.get("x-forwarded-proto") === "https" ||
     new URL(req.url).protocol === "https:";
   const secure = isHttps ? "; Secure" : "";
   return `${unlockCookieName(shortCode)}=${

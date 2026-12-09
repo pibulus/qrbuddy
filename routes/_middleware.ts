@@ -36,7 +36,8 @@ export function buildCsp(pathname = ""): string {
   return directives.join("; ");
 }
 
-const NOINDEX_PATH_RE = /^\/(?:r|q|edit|boom|api|f|bucket|note|v1|demo|version\.json)(?:\/|$)/;
+const NOINDEX_PATH_RE =
+  /^\/(?:r|q|edit|boom|api|f|bucket|note|v1|demo|version\.json)(?:\/|$)/;
 
 export const LEGACY_REDIRECTS: Readonly<Record<string, string>> = {
   "/gs1": "/for/gs1",

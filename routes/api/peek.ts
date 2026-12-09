@@ -303,7 +303,10 @@ export const handler: Handlers = {
 
     if (!target || target.length > 2048) {
       return new Response(
-        JSON.stringify({ ok: false, error: "Missing or oversized url parameter" }),
+        JSON.stringify({
+          ok: false,
+          error: "Missing or oversized url parameter",
+        }),
         { status: 400, headers: { "Content-Type": "application/json" } },
       );
     }
@@ -371,8 +374,14 @@ export const handler: Handlers = {
               nextUrl.hash = "";
             } catch {
               return new Response(
-                JSON.stringify({ ok: false, error: "Invalid redirect location" }),
-                { status: 400, headers: { "Content-Type": "application/json" } },
+                JSON.stringify({
+                  ok: false,
+                  error: "Invalid redirect location",
+                }),
+                {
+                  status: 400,
+                  headers: { "Content-Type": "application/json" },
+                },
               );
             }
 
@@ -384,7 +393,10 @@ export const handler: Handlers = {
                   ok: false,
                   error: "Redirect to non-HTTP/HTTPS protocol not allowed",
                 }),
-                { status: 400, headers: { "Content-Type": "application/json" } },
+                {
+                  status: 400,
+                  headers: { "Content-Type": "application/json" },
+                },
               );
             }
 
@@ -395,7 +407,10 @@ export const handler: Handlers = {
                   ok: false,
                   error: "Redirect to internal or private address not allowed",
                 }),
-                { status: 403, headers: { "Content-Type": "application/json" } },
+                {
+                  status: 403,
+                  headers: { "Content-Type": "application/json" },
+                },
               );
             }
 

@@ -133,10 +133,10 @@ serve(async (req) => {
       return json(req, { error: "Email is not set up yet" }, 503);
     }
 
-    const safeLink =
-      typeof bits.link === "string" && /^https:\/\/qrbuddy\.app\/(?:#|$)/.test(bits.link)
-        ? bits.link
-        : "https://qrbuddy.app/";
+    const safeLink = typeof bits.link === "string" &&
+        /^https:\/\/qrbuddy\.app\/(?:#|$)/.test(bits.link)
+      ? bits.link
+      : "https://qrbuddy.app/";
 
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
