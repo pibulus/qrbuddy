@@ -97,8 +97,9 @@ export function PassportMembershipCard({
         ? generateMemberIdentity("", "", { phrase: PREVIEW_PHRASE })
         : generateMemberIdentity("", passport?.code || "", {
           phrase: effectivePhrase,
+          name: passport?.name || "",
         }),
-    [effectivePreview, passport?.code, effectivePhrase],
+    [effectivePreview, passport?.code, passport?.name, effectivePhrase],
   );
 
   // Preview cards carry ZERO QR. Unlocked cards encode `#phrase=<4-words>` locally.

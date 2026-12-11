@@ -161,7 +161,7 @@ function applySupporterClaims(passport: QRBuddyPassport): boolean {
         passport.secret = derived.secret;
         passport.name = derived.name;
         dirty = true;
-      } else if (passport.name !== parsedClaimPhrase.name) {
+      } else if (!passport.name || !passport.name.trim()) {
         passport.name = parsedClaimPhrase.name;
         dirty = true;
       }
