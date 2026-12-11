@@ -25,7 +25,7 @@ import {
 } from "../supabase/functions/_shared/license.ts";
 
 const EXPECTED_MANIFEST_SHA256 =
-  "5f731dc4e198f80a9d7341e95cce033a9179378aae3440215ee6a2f7e6603bcc";
+  "dd088a7e9a38e472f2763e177cd9bd398652f9bc56dc1d92b8578857ffacbe65";
 
 const vector = JSON.parse(
   await Deno.readTextFile(

@@ -57,21 +57,31 @@ function emailHtml(key: string, bits: PassportBits): string {
     : escapeHtml(defaultLink);
   return `<!doctype html><html><body style="margin:0;background:#fbf1e4;color:#1e1714;font-family:Inter,system-ui,sans-serif">
   <div style="max-width:520px;margin:0 auto;padding:32px 24px">
-    <div style="background:#fffef7;border:2px solid #1e1714;border-radius:24px;padding:28px;box-shadow:0 3px 0 #1e1714">
-      <p style="margin:0 0 6px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#ec4899">QRBuddy Passport</p>
-      <h1 style="margin:0 0 16px;font-size:24px;line-height:1.2">${
-    name ? `${name}, kept safe.` : "The key, kept safe."
+    <div style="background:#fffef7;border:2px solid #1e1714;border-radius:24px;padding:28px;box-shadow:0 4px 0 #1e1714">
+      <div style="background:linear-gradient(135deg,#fff0f6 0%,#fef3c7 52%,#e0f2fe 100%);border:2px solid #1e1714;border-radius:18px;padding:18px 20px;margin:0 0 20px;box-shadow:0 3px 0 #1e1714">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse">
+          <tr>
+            <td style="vertical-align:middle">
+              <span style="display:inline-block;width:28px;height:20px;border-radius:5px;background:linear-gradient(135deg,#f7e08a,#cfae3d,#fdf3bd);border:1px solid #8a6a18;vertical-align:middle;margin-right:8px"></span>
+              <span style="font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#1e1714;vertical-align:middle">QRBuddy Passport</span>
+            </td>
+            <td align="right" style="font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#57524b">SoftStack</td>
+          </tr>
+        </table>
+        <h1 style="margin:12px 0 8px;font-size:22px;line-height:1.15;font-weight:900;color:#1e1714">${
+    name ? name : "SoftStack Passport"
   }</h1>
-      ${
+        ${
     phrase
-      ? `<p style="margin:0 0 12px;font-size:15px;line-height:1.55">Passkey phrase: <strong>${phrase}</strong></p>`
+      ? `<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:#fffef7;border:1.5px solid #1e1714;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;font-weight:800;letter-spacing:.03em;color:#1e1714">${phrase}</div>`
       : ""
   }
-      <p style="margin:0 0 16px;font-size:15px;line-height:1.55">Open the link on any browser, or paste this key under <strong>Restore a Passport</strong>.</p>
+      </div>
+      <p style="margin:0 0 16px;font-size:15px;line-height:1.55">One 4-word Passport across every SoftStack app. Open the link on any browser, or paste the key below under <strong>Restore a Passport</strong>.</p>
       <p style="margin:0 0 20px;padding:14px;border:2px solid #1e1714;border-radius:14px;background:#fbf1e4;font-family:ui-monospace,monospace;font-size:12px;word-break:break-all">${
     key.replace(/&/g, "&amp;").replace(/</g, "&lt;")
   }</p>
-      <p style="margin:0 0 20px"><a href="${link}" style="display:inline-block;padding:12px 18px;border:2px solid #1e1714;border-radius:999px;background:#ffbe0b;color:#1e1714;font-weight:800;text-decoration:none">Open QRBuddy</a></p>
+      <p style="margin:0 0 20px"><a href="${link}" style="display:inline-block;padding:12px 20px;border:2px solid #1e1714;border-radius:999px;background:#ffbe0b;color:#1e1714;font-weight:900;text-decoration:none;box-shadow:0 3px 0 #1e1714">Open QRBuddy Passport</a></p>
       <p style="margin:0;font-size:12px;line-height:1.5;color:#57524b">Anyone with this key can use the Passport. Keep the email to yourself.</p>
     </div>
   </div></body></html>`;

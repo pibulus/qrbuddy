@@ -24,7 +24,7 @@ export function buildCsp(pathname = ""): string {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
     `media-src 'self' blob: ${R2_ORIGIN}`,
-    `connect-src 'self' data: blob: ${supabase} ${R2_ORIGIN} https://cloud.umami.is https://gateway.umami.is https://hits.madebypablo.app https://fleetcount.pibulus.deno.net https://cloudflareinsights.com`,
+    `connect-src 'self' data: blob: ${supabase} ${R2_ORIGIN} https://cloud.umami.is https://gateway.umami.is https://hits.madebypablo.app https://vault.talktype.app https://fleetcount.pibulus.deno.net https://cloudflareinsights.com`,
     "frame-src 'none'",
     "object-src 'none'",
     "base-uri 'self'",
