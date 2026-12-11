@@ -1,5 +1,9 @@
-> **SUPERSEDED (2026-12-12) by SoftStack Passport v2 Canon (`~/Projects/active/_shared-modules/passport/README.md`).**
-> Historical Nov 2026 audit kept for archive context only. Wave A (`talktype`, `ziplist`) is live on Passport v2 (Phrase-First `cardSeedFor`, zero `SS-` UI, 4 words front + 3D-flipped back with QR & earned Visa Stamps, `controller.js`). QRBuddy migration is queued for Wave B.
+> **SUPERSEDED (2026-12-12) by SoftStack Passport v2 Canon
+> (`~/Projects/active/_shared-modules/passport/README.md`).** Historical Nov
+> 2026 audit kept for archive context only. Wave A (`talktype`, `ziplist`) is
+> live on Passport v2 (Phrase-First `cardSeedFor`, zero `SS-` UI, 4 words
+> front + 3D-flipped back with QR & earned Visa Stamps, `controller.js`).
+> QRBuddy migration is queued for Wave B.
 
 # Passport parity — evidence, the one spec, and the prompt that fixes it
 

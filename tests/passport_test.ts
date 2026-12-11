@@ -32,8 +32,8 @@ import {
   setSupporterPass,
 } from "../utils/supporter-pass.ts";
 import { issueSupporterToken } from "../supabase/functions/_shared/license.ts";
-import { makeAccessiblePassportMarkup } from "../components/MembershipCard.tsx";
 import {
+  generateMemberIdentity,
   renderMembershipCard,
   selectSkin,
 } from "../utils/softstack-passport/index.js";
@@ -343,37 +343,29 @@ Deno.test("passport - 5-miss passkey lockout returns 429 on 6th miss", () => {
   resetPasskeyPhraseMisses(phraseKey);
 });
 
-Deno.test("passport - makeAccessiblePassportMarkup removes nested-interactive roles while keeping keyboard controls", () => {
-  const skin = selectSkin("a".repeat(64));
-  const raw = renderMembershipCard({
-    identity: {
-      name: "Quiet Tapir",
-      phrase: "umbra-scanner-amplify-cosmos",
-      memberId: "SS-FA39-DE19-4608",
-      initials: "QT",
-      isFallback: false,
-    },
+Deno.test("passport - canonical Passport v2 card uses accessible role=group without nested role=button", () => {
+  const identity = generateMemberIdentity("", "", {
+    phrase: "umbra-scanner-amplify-cosmos",
+  });
+  const skin = selectSkin(identity.cardSeed);
+  const html = renderMembershipCard({
+    identity,
     skin,
     appName: "QRBuddy",
-    qrUrl: "https://qrbuddy.app/#phrase=umbra-scanner-amplify-cosmos",
+    appSlug: "qrbuddy",
     qrImageUrl: "data:image/png;base64,AAAA",
+    stamps: ["qrbuddy"],
   });
 
-  const clean = makeAccessiblePassportMarkup(raw);
   assert(
-    clean.includes('role="group" aria-label="QRBuddy passport'),
+    html.includes('role="group"'),
     "outer passport card must use role=group rather than wrapping buttons in role=button",
   );
   assert(
-    !clean.includes('class="passport-id-chip" role="button"'),
-    "passport-id-chip must not wrap passport-reveal-btn inside role=button",
+    !html.includes('role="button"'),
+    "Passport v2 card must use native <button> elements with zero nested role=button",
   );
-  assert(clean.includes("data-passport-cycle"));
-  assert(
-    clean.includes('class="passport-member-id" role="button" tabindex="0"'),
-  );
-  assert(clean.includes('class="avatar-input hidden" tabindex="-1"'));
-  assert(
-    !clean.includes('class="avatar-input" tabindex="-1" aria-hidden="true"'),
-  );
+  assert(html.includes("passport-flip-btn"));
+  assert(html.includes('aria-hidden="true" inert data-passport-card-back'));
+  assert(html.includes('data-stamp="qrbuddy"'));
 });

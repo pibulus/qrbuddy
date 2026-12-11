@@ -121,10 +121,7 @@ export function uuidFromPassportSecret(secret: string): string {
 
 export function generatePassportIdentity(): QRBuddyPassport {
   const phrase = generateSyncPhrase();
-  const { id, secret } = deriveCredentialsFromPhrase(phrase);
-  const adjective = getRandomItem(PASSPORT_ADJECTIVES);
-  const creature = getRandomItem(PASSPORT_CREATURES);
-  const name = `${adjective} ${creature}`;
+  const { id, secret, name } = deriveCredentialsFromPhrase(phrase);
   const avatarEmoji = getRandomItem(PASSPORT_EMOJIS);
 
   return {
@@ -150,15 +147,25 @@ function applySupporterClaims(passport: QRBuddyPassport): boolean {
       passport.code = claims.code.trim();
       dirty = true;
     }
-    if (
-      typeof claims.phrase === "string" &&
-      claims.phrase.trim() &&
-      passport.phrase !== claims.phrase.trim()
-    ) {
-      passport.phrase = claims.phrase.trim();
-      dirty = true;
-    }
-    if (
+    const rawPhrase = typeof claims.phrase === "string"
+      ? claims.phrase.trim()
+      : "";
+    const parsedClaimPhrase = rawPhrase
+      ? parseFourWordPasskey(rawPhrase)
+      : null;
+    if (parsedClaimPhrase) {
+      if (passport.phrase !== parsedClaimPhrase.phrase) {
+        const derived = deriveCredentialsFromPhrase(parsedClaimPhrase.phrase);
+        passport.phrase = parsedClaimPhrase.phrase;
+        passport.id = derived.id;
+        passport.secret = derived.secret;
+        passport.name = derived.name;
+        dirty = true;
+      } else if (passport.name !== parsedClaimPhrase.name) {
+        passport.name = parsedClaimPhrase.name;
+        dirty = true;
+      }
+    } else if (
       typeof claims.name === "string" &&
       claims.name.trim() &&
       passport.name !== claims.name.trim()
@@ -267,19 +274,22 @@ export function rerollPassportIdentity(
   current?: QRBuddyPassport | null,
 ): QRBuddyPassport {
   const base = current ?? getOrCreatePassport();
-  let fresh = generatePassportIdentity();
+  let nextName = base.name;
+  let nextEmoji = base.avatarEmoji;
   for (
     let i = 0;
-    i < 10 &&
-    (fresh.name === base.name || fresh.avatarEmoji === base.avatarEmoji);
+    i < 10 && (nextName === base.name || nextEmoji === base.avatarEmoji);
     i++
   ) {
-    fresh = generatePassportIdentity();
+    nextName = `${getRandomItem(PASSPORT_ADJECTIVES)} ${
+      getRandomItem(PASSPORT_CREATURES)
+    }`;
+    nextEmoji = getRandomItem(PASSPORT_EMOJIS);
   }
   const updated: QRBuddyPassport = {
     ...base,
-    name: fresh.name,
-    avatarEmoji: fresh.avatarEmoji,
+    name: nextName,
+    avatarEmoji: nextEmoji,
     tier: getSupporterPass() !== null ? "plus" : base.tier,
   };
   savePassport(updated);

@@ -1,5 +1,6 @@
 import { assert, assertEquals } from "$std/assert/mod.ts";
 import {
+  cardSeedFor,
   codeInput,
   deriveLegacyPhrase,
   formatCode,
@@ -7,10 +8,13 @@ import {
   getSyncRoomId,
   idInput,
   normalizeCode,
+  normalizeStamps,
   parseFourWordPasskey,
   PASSPHRASE_ENTROPY_BITS,
   phraseFromHash,
   phraseInput,
+  PREVIEW_PHRASE,
+  PREVIEW_SEED,
   renderMembershipCard,
   selectSkin,
   WORDS,
@@ -21,7 +25,7 @@ import {
 } from "../supabase/functions/_shared/license.ts";
 
 const EXPECTED_MANIFEST_SHA256 =
-  "7b793e1d7c5677d4fb5cea6cae0f9ab3f2ebb797889f09486f33f49b8e70a50c";
+  "5f731dc4e198f80a9d7341e95cce033a9179378aae3440215ee6a2f7e6603bcc";
 
 const vector = JSON.parse(
   await Deno.readTextFile(
@@ -61,7 +65,7 @@ Deno.test("Passport: bank entropy >= 44 bits (4,096 curated words = 48 bits)", (
   assertEquals(PASSPHRASE_ENTROPY_BITS, 48);
 });
 
-Deno.test("Passport: the shared vector derives phrase -> SS code -> identity", async () => {
+Deno.test("Passport: Phrase-First vector derives identical person, skin, and internal SS- ID", async () => {
   const phraseDigest = await hmacHex(phraseInput(vector.seed), vector.secret);
   const phrase = phraseFromHash(phraseDigest);
   assertEquals(phrase, vector.phrase);
@@ -71,17 +75,24 @@ Deno.test("Passport: the shared vector derives phrase -> SS code -> identity", a
   assertEquals(code, vector.code);
   assertEquals(normalizeCode(`  ${code.toLowerCase()}  `), vector.code);
 
-  const identity = generateMemberIdentity(
-    await sha256(idInput(code)),
-    code,
-    { phrase },
-  );
-  assertEquals(identity.name, vector.identity.name);
-  assertEquals(identity.phrase, vector.identity.phrase);
-  assertEquals(identity.memberId, vector.code);
+  const vaultHash = await sha256(idInput(code));
+  assertEquals(vaultHash, vector.vaultHash);
+
+  const cardSeed = cardSeedFor(phrase);
+  assertEquals(cardSeed, vector.cardSeed);
   assertEquals(getSyncRoomId(phrase), vector.syncRoomId);
 
-  // Legacy holder keeps stored name and legacy phrase
+  const identity = generateMemberIdentity(vaultHash, code, { phrase });
+  assertEquals(identity.name, vector.identity.name);
+  assertEquals(identity.phrase, vector.identity.phrase);
+  assertEquals(identity.cardSeed, vector.cardSeed);
+
+  const skin = selectSkin(cardSeed);
+  assertEquals(skin.name, vector.card.skin);
+  assertEquals(skin.palette.name, vector.card.palette);
+  assertEquals(skin.choices, vector.card.choices);
+
+  // Legacy helper still resolves deterministically when no phrase exists
   const legacyIdentity = generateMemberIdentity(
     vector.legacy.vaultHash,
     vector.legacy.code,
@@ -102,58 +113,52 @@ Deno.test("Passport: the shared vector derives phrase -> SS code -> identity", a
   assert(performance.now() - t0 < 50);
 });
 
-Deno.test("Passport: the vector resolves the shared card skin and palette", async () => {
-  const hash = await sha256(idInput(vector.code));
-  const skin = selectSkin(hash);
-  assertEquals(skin.name, vector.card.skin);
-  assertEquals(skin.palette.name, vector.card.palette);
-  assertEquals(skin.choices, vector.card.choices);
-});
+Deno.test("Passport: v2 card renders zero-QR preview and 3D-flippable unlocked QRBuddy card", () => {
+  assertEquals(PREVIEW_PHRASE, vector.preview.phrase);
+  assertEquals(PREVIEW_SEED, vector.preview.seed);
+  const previewHtml = renderMembershipCard({
+    identity: generateMemberIdentity("", "", { phrase: PREVIEW_PHRASE }),
+    skin: selectSkin(PREVIEW_SEED),
+    appName: "QRBuddy",
+    appSlug: "qrbuddy",
+    isPreview: true,
+    qrImageUrl: "data:image/png;base64,SHOULD_NOT_RENDER",
+  });
+  assert(previewHtml.includes("is-preview"));
+  assert(previewHtml.includes("SPECIMEN · TAP TO SHUFFLE"));
+  assert(!previewHtml.includes("SHOULD_NOT_RENDER"));
+  assert(!previewHtml.includes("passport-flip-btn"));
+  assert(!previewHtml.includes("passport-card-back"));
 
-Deno.test("Passport: resting card masks words while carrying QR; reveals words on demand", async () => {
-  const hash = await sha256(idInput(vector.code));
-  const identity = generateMemberIdentity(hash, vector.code, {
+  const identity = generateMemberIdentity("", vector.code, {
     phrase: vector.phrase,
   });
-  const skin = selectSkin(hash);
-  const resting = renderMembershipCard({
-    identity,
-    skin,
-    appName: "QRBuddy",
-    qrUrl: "https://qrbuddy.app/#sync=test",
-    qrImageUrl: "data:image/png;base64,AAAA",
-  });
-
-  assert(resting.includes('data-passport-name="Quiet Tapir"'));
-  assert(resting.includes('data-passport-masked="true"'));
-  assert(!resting.includes(vector.phrase));
-  assert(resting.includes("passport-qr-stamp"));
-  assert(resting.includes("data:image/png;base64,AAAA"));
-  assert(resting.includes(">••••• ••••• ••••• •••••</p>"));
-
-  const qrHidden = renderMembershipCard({
-    identity,
-    skin,
-    appName: "QRBuddy",
-    showQr: false,
-    qrUrl: "https://qrbuddy.app/#sync=test",
-    qrImageUrl: "data:image/png;base64,AAAA",
-  });
-  assert(!qrHidden.includes("data:image/png;base64,AAAA"));
-
+  const skin = selectSkin(vector.cardSeed);
   const html = renderMembershipCard({
     identity,
     skin,
     appName: "QRBuddy",
-    revealed: true,
-    showQr: true,
-    qrUrl: "https://qrbuddy.app/#sync=test",
+    appSlug: "qrbuddy",
     qrImageUrl: "data:image/png;base64,AAAA",
+    termLabel: "GOOD TIL DEC 2027",
+    statusLabel: "PRO UNLOCKED",
+    stamps: ["qrbuddy"],
   });
-  assert(html.includes(`data-passport-phrase="${vector.phrase}"`));
-  assert(html.includes('data-member-id="SS-FA39-DE19-4608"'));
-  assert(html.includes(">Quiet Tapir</p>"));
-  assert(html.includes(`>${vector.phrase}</p>`));
+
+  assert(html.includes('data-passport-flip="front"'));
+  assert(html.includes('role="group"'));
+  assert(!html.includes('role="button"'));
+  assert(html.includes('data-passport-name="Misty Ibis"'));
+  assert(html.includes(`>${vector.phrase}</span>`));
+  assert(html.includes("GOOD TIL DEC 2027 · PRO UNLOCKED"));
+  assert(html.includes("passport-emv-chip"));
+  assert(html.includes('aria-hidden="true" inert data-passport-card-back'));
+  assert(html.includes("data:image/png;base64,AAAA"));
+  assert(html.includes('data-stamp="qrbuddy"'));
+  assert(!html.includes('data-stamp="ziplist"'));
+  assert(!html.includes("SS-FA39"));
+  assert(!html.includes("•••••"));
+  assertEquals(normalizeStamps(["qr-buddy", "qrbuddy"]), ["qrbuddy"]);
 });
 
 Deno.test("Passport: vendored files, pinned manifest hash, and static card.css match", async () => {

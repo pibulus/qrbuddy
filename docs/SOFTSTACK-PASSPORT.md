@@ -1,5 +1,8 @@
-> **SUPERSEDED (2026-12-12) by SoftStack Passport v2 Canon (`~/Projects/active/_shared-modules/passport/README.md`).**
-> Historical Nov 2026 spec kept for context until QRBuddy migrates in Wave B. Do NOT treat its `SS-` public-handle UI rules, masked resting card, or `GHOST_SEAL` assumptions as current canon.
+> **SUPERSEDED (2026-12-12) by SoftStack Passport v2 Canon
+> (`~/Projects/active/_shared-modules/passport/README.md`).** Historical Nov
+> 2026 spec kept for context until QRBuddy migrates in Wave B. Do NOT treat its
+> `SS-` public-handle UI rules, masked resting card, or `GHOST_SEAL` assumptions
+> as current canon.
 
 # SoftStack Passport — one code, one name, every app
 

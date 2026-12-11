@@ -76,6 +76,48 @@ export function supporterPassExpiry(): Date | null {
   return exp ? new Date(exp * 1000) : null;
 }
 
+const SHORT_MONTHS = [
+  "JAN",
+  "FEB",
+  "MAR",
+  "APR",
+  "MAY",
+  "JUN",
+  "JUL",
+  "AUG",
+  "SEP",
+  "OCT",
+  "NOV",
+  "DEC",
+];
+
+/** Read earned app stamps from the stored supporter pass JWT. */
+export function supporterPassStamps(): string[] {
+  const claims = getSupporterClaims();
+  if (Array.isArray(claims?.stamps)) {
+    const clean = claims.stamps.filter((s): s is string =>
+      typeof s === "string" && s.trim().length > 0
+    );
+    if (clean.length > 0) return clean;
+  }
+  return ["qrbuddy"];
+}
+
+/** Format minted-on-card term stamp from the active supporter pass. */
+export function supporterPassTermLabel(): string {
+  const claims = getSupporterClaims();
+  if (!claims) return "";
+  if (claims.lifetime === true || claims.source === "voucher") return "FOREVER";
+  const expiry = supporterPassExpiry();
+  if (!expiry) return "";
+  const label = `${
+    SHORT_MONTHS[expiry.getUTCMonth()]
+  } ${expiry.getUTCFullYear()}`;
+  return expiry.getTime() > Date.now()
+    ? `GOOD TIL ${label}`
+    : `LAPSED ${label}`;
+}
+
 /** Remember the checkout we sent the user to, so a slow webhook or a closed
  * tab doesn't strand a paid supporter — the poller retries from storage. */
 export function setPendingCheckout(checkoutId: string) {

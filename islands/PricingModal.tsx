@@ -22,7 +22,6 @@ import {
   getOrCreatePassport,
   parsePassportFromUrl,
   type QRBuddyPassport,
-  renderPassportQrSvg,
 } from "../utils/passport.ts";
 import {
   isCode,
@@ -35,7 +34,8 @@ import {
   getSupporterPass,
   setPendingCheckout,
   setSupporterPass,
-  supporterPassExpiry,
+  supporterPassStamps,
+  supporterPassTermLabel,
 } from "../utils/supporter-pass.ts";
 
 declare global {
@@ -80,7 +80,7 @@ type CheckoutAvailability =
   | "available"
   | "unavailable"
   | "error";
-type ModalView = "pitch" | "redeem" | "sync";
+type ModalView = "pitch" | "redeem";
 
 const PITCH_PERKS = {
   en: [
@@ -389,8 +389,8 @@ export function PricingModal({ lang }: { lang?: "en" | "es" } = {}) {
       sounds.error?.();
       addToast(
         isSpanish
-          ? "Ingresa tu clave de 4 palabras — el código SS- es público"
-          : "Enter the 4-word passkey — the SS- code is a public handle",
+          ? "Ingresa tu clave de 4 palabras"
+          : "Enter your 4-word passkey",
         3500,
       );
       return;
@@ -460,29 +460,6 @@ export function PricingModal({ lang }: { lang?: "en" | "es" } = {}) {
         : "That doesn't look like a valid Passport key",
       3500,
     );
-  };
-
-  const handleCopySyncUrl = async () => {
-    if (!passport) return;
-    haptics.light();
-    sounds.copy?.();
-    const syncUrl = buildPassportPhraseUrl(passport);
-    try {
-      await navigator.clipboard.writeText(syncUrl);
-      addToast(
-        isSpanish
-          ? "Link de sincronización copiado. Ábrelo en otro dispositivo."
-          : "Sync link copied. Open it on any device to pair.",
-        3000,
-      );
-    } catch {
-      addToast(
-        isSpanish
-          ? "No se pudo copiar el link automáticamente"
-          : "Could not copy link automatically",
-        3000,
-      );
-    }
   };
 
   const handleEmailPass = async () => {
@@ -560,11 +537,12 @@ export function PricingModal({ lang }: { lang?: "en" | "es" } = {}) {
     }
   };
 
-  const expiry = hasPass ? supporterPassExpiry() : null;
+  const mintedTermLabel = hasPass
+    ? supporterPassTermLabel() || "PRO PASS"
+    : "FREE PASSPORT";
+  const mintedStatusLabel = hasPass ? "PRO UNLOCKED" : "LOCAL LIBRARY";
+  const earnedStamps = hasPass ? supporterPassStamps() : ["qrbuddy"];
   const intlPrice = formatInternationalPrice(PRICING_TIERS.pro);
-  const shortPasskey = passport
-    ? passport.phrase.split(/[-_\s]+/).filter(Boolean).slice(0, 4).join("-")
-    : "golden-falcon-drifts-quietly";
   const appIcon = (
     <img
       src="/icon-192.png"
@@ -655,67 +633,6 @@ export function PricingModal({ lang }: { lang?: "en" | "es" } = {}) {
             </p>
           </CardBody>
         )
-        : view === "sync" && passport
-        ? (
-          <CardBody>
-            <CardBackBar
-              onBack={() => {
-                setView("pitch");
-                sounds.toggleOff?.();
-              }}
-              back={isSpanish ? "Volver" : "Back"}
-              eyebrow={isSpanish ? "Vincular dispositivo" : "Pair Device"}
-            />
-
-            <CardHeading
-              id="pricing-modal-title"
-              title={isSpanish
-                ? (
-                  <>
-                    Escanea para <span class="qr-marker">vincular.</span>
-                  </>
-                )
-                : (
-                  <>
-                    Scan to <span class="qr-marker">pair.</span>
-                  </>
-                )}
-              tagline={isSpanish
-                ? "Cámara del otro teléfono aquí, o el link privado."
-                : "Point the other phone here, or copy the private link."}
-            />
-
-            <div class="mx-auto w-40 h-40 bg-[#fffef7] rounded-2xl p-2.5 border-2 border-[#1e1714] shadow-[2px_2px_0_#1e1714] flex items-center justify-center">
-              <div
-                role="img"
-                aria-label={isSpanish
-                  ? "Código QR para vincular tu Pasaporte"
-                  : "Passport pairing QR code"}
-                class="w-full h-full"
-                // deno-lint-ignore react-no-danger
-                dangerouslySetInnerHTML={{
-                  __html: renderPassportQrSvg(
-                    buildPassportPhraseUrl(passport),
-                    4,
-                  ),
-                }}
-              />
-            </div>
-
-            <div class="rounded-xl border-2 border-[#1e1714]/20 bg-[#fffef7] px-3 py-2">
-              <div class="text-[10px] font-black uppercase tracking-wider text-[#6f6158]">
-                {isSpanish ? "Clave de 4 palabras" : "4-word passkey"}
-              </div>
-              <code class="block font-mono text-xs font-bold text-[#1e1714] whitespace-nowrap overflow-hidden text-ellipsis">
-                {shortPasskey}
-              </code>
-            </div>
-
-            <CardPrimaryButton onClick={handleCopySyncUrl}>
-              {isSpanish ? "Copiar link de sincronización" : "Copy sync link"}
-            </CardPrimaryButton>
-          </CardBody>
-        )
         : (
           <CardBody>
             <CardHeading
@@ -762,11 +679,19 @@ export function PricingModal({ lang }: { lang?: "en" | "es" } = {}) {
               </ul>
             </div>
 
-            {/* One card, three apps: markup + CSS come from the shared module. */}
+            {/* Canonical SoftStack Passport v2 card (front 4-word passkey + 3D back QR & stamps). */}
             {passport && (
               <div class="mx-auto w-full max-w-[342px] min-h-[216px] flex items-center justify-center">
                 {PassportCard
-                  ? <PassportCard passport={passport} appName="QRBuddy" />
+                  ? (
+                    <PassportCard
+                      passport={passport}
+                      appName="QRBuddy"
+                      termLabel={mintedTermLabel}
+                      statusLabel={mintedStatusLabel}
+                      stamps={earnedStamps}
+                    />
+                  )
                   : (
                     <div
                       aria-hidden="true"
@@ -814,25 +739,6 @@ export function PricingModal({ lang }: { lang?: "en" | "es" } = {}) {
             {hasPass
               ? (
                 <div class="space-y-2">
-                  {expiry && (
-                    <p class="text-xs font-black uppercase tracking-wider text-[#6f6158]">
-                      {isSpanish
-                        ? `Activo hasta ${
-                          expiry.toLocaleDateString("es", {
-                            day: "numeric",
-                            month: "short",
-                            year: "numeric",
-                          })
-                        }`
-                        : `Active until ${
-                          expiry.toLocaleDateString("en-AU", {
-                            day: "numeric",
-                            month: "short",
-                            year: "numeric",
-                          })
-                        }`}
-                    </p>
-                  )}
                   <button
                     type="button"
                     onClick={() => {
