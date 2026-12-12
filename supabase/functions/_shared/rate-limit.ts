@@ -204,14 +204,17 @@ export async function checkBucketPinRateLimit(
 /** Get the best client IP header exposed by the edge platform. */
 export function getClientIP(req: Request): string {
   const headers = req.headers;
-  const cfConnectingIp = headers.get("cf-connecting-ip");
+  const cfConnectingIp = headers.get("cf-connecting-ip")?.trim();
   if (cfConnectingIp) return cfConnectingIp;
 
-  const xForwardedFor = headers.get("x-forwarded-for");
-  if (xForwardedFor) return xForwardedFor.split(",")[0].trim();
-
-  const xRealIp = headers.get("x-real-ip");
+  const xRealIp = headers.get("x-real-ip")?.trim();
   if (xRealIp) return xRealIp;
+
+  const xForwardedFor = headers.get("x-forwarded-for");
+  if (xForwardedFor) {
+    const hops = xForwardedFor.split(",").map((s) => s.trim()).filter(Boolean);
+    if (hops.length > 0) return hops[hops.length - 1];
+  }
 
   return "unknown";
 }

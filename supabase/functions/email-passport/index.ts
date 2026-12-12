@@ -14,7 +14,39 @@ import { verifySupporterToken } from "../_shared/license.ts";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MAX_EMAIL = 254;
+const MAX_BODY_BYTES = 16 * 1024;
 const FROM = "QRBuddy <passport@qrbuddy.app>";
+
+async function readBoundedText(
+  req: Request,
+  maxBytes: number,
+): Promise<{ ok: true; text: string } | { ok: false; status: number }> {
+  const cl = Number(req.headers.get("content-length"));
+  if (Number.isFinite(cl) && cl > maxBytes) {
+    return { ok: false, status: 413 };
+  }
+  const reader = req.body?.getReader();
+  if (!reader) return { ok: false, status: 400 };
+  let total = 0;
+  const chunks: Uint8Array[] = [];
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.length;
+    if (total > maxBytes) {
+      await reader.cancel();
+      return { ok: false, status: 413 };
+    }
+    chunks.push(value);
+  }
+  const merged = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    merged.set(chunk, offset);
+    offset += chunk.length;
+  }
+  return { ok: true, text: new TextDecoder().decode(merged) };
+}
 
 function json(req: Request, body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -47,14 +79,10 @@ function escapeHtml(value: string): string {
 function emailHtml(key: string, bits: PassportBits): string {
   const name = bits.name ? escapeHtml(bits.name) : "";
   const phrase = bits.phrase ? escapeHtml(bits.phrase) : "";
-  const defaultLink = bits.phrase
+  const canonicalLink = bits.phrase
     ? `https://qrbuddy.app/#phrase=${encodeURIComponent(bits.phrase)}`
     : "https://qrbuddy.app/";
-  const link = bits.link &&
-      /^https:\/\/qrbuddy\.app\/(?:#|$)/.test(bits.link) &&
-      !bits.link.includes("?passport=")
-    ? escapeHtml(bits.link)
-    : escapeHtml(defaultLink);
+  const link = escapeHtml(canonicalLink);
   return `<!doctype html><html><body style="margin:0;background:#fbf1e4;color:#1e1714;font-family:Inter,system-ui,sans-serif">
   <div style="max-width:520px;margin:0 auto;padding:32px 24px">
     <div style="background:#fffef7;border:2px solid #1e1714;border-radius:24px;padding:28px;box-shadow:0 4px 0 #1e1714">
@@ -101,21 +129,23 @@ serve(async (req) => {
       return createRateLimitResponse(limited, getCorsHeaders(req));
     }
 
-    let body: { email?: unknown; pass?: unknown };
+    const rawBody = await readBoundedText(req, MAX_BODY_BYTES);
+    if (!rawBody.ok) {
+      return json(
+        req,
+        { error: rawBody.status === 413 ? "Request too large" : "Invalid JSON body" },
+        rawBody.status,
+      );
+    }
+
+    let body: { email?: unknown; pass?: unknown; passport?: Record<string, unknown> };
     try {
-      body = await req.json();
+      body = JSON.parse(rawBody.text);
     } catch {
       return json(req, { error: "Invalid JSON body" }, 400);
     }
 
     const email = typeof body.email === "string" ? body.email.trim() : "";
-    const rawPassport = (body as { passport?: Record<string, unknown> })
-      .passport ?? {};
-    const bits: PassportBits = {
-      name: clean(rawPassport.name, 60),
-      phrase: clean(rawPassport.phrase, 80),
-      link: clean(rawPassport.link, 600),
-    };
     const pass = typeof body.pass === "string" ? body.pass.trim() : "";
     if (!email || email.length > MAX_EMAIL || !EMAIL_RE.test(email)) {
       return json(req, { error: "That email address looks off" }, 400);
@@ -129,14 +159,30 @@ serve(async (req) => {
       return json(req, { error: "That key does not match" }, 401);
     }
 
+    // Derive identity & restore link strictly from the cryptographically signed JWT payload.
+    const verifiedPhrase = clean(payload.phrase, 80);
+    const verifiedName = clean(payload.name, 60);
+    const clientPhrase = clean(body.passport?.phrase, 80);
+    if (
+      clientPhrase &&
+      verifiedPhrase &&
+      clientPhrase.toLowerCase() !== verifiedPhrase.toLowerCase()
+    ) {
+      return json(req, { error: "Passport phrase does not match key" }, 400);
+    }
+
+    const bits: PassportBits = {
+      name: verifiedName,
+      phrase: verifiedPhrase,
+    };
+
     const apiKey = Deno.env.get("RESEND_API_KEY")?.trim();
     if (!apiKey) {
       return json(req, { error: "Email is not set up yet" }, 503);
     }
 
-    const safeLink = typeof bits.link === "string" &&
-        /^https:\/\/qrbuddy\.app\/(?:#|$)/.test(bits.link)
-      ? bits.link
+    const safeLink = verifiedPhrase
+      ? `https://qrbuddy.app/#phrase=${encodeURIComponent(verifiedPhrase)}`
       : "https://qrbuddy.app/";
 
     const response = await fetch("https://api.resend.com/emails", {
@@ -149,7 +195,7 @@ serve(async (req) => {
         from: FROM,
         to: [email],
         subject: "Your QRBuddy Passport key",
-        html: emailHtml(pass, { ...bits, link: safeLink }),
+        html: emailHtml(pass, bits),
         text: `${bits.name ? `${bits.name}\n` : ""}${
           bits.phrase ? `Passkey phrase: ${bits.phrase}\n` : ""
         }\nYour QRBuddy Passport key:\n\n${pass}\n\nOpen: ${safeLink}\nKeep this email private — anyone with the key can use the Passport.`,
