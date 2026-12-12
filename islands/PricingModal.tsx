@@ -881,20 +881,6 @@ export function PricingModal({ lang }: { lang?: "en" | "es" } = {}) {
                 </CardQuietLink>
               </p>
             )}
-
-            {!hasPass && (
-              <p class="text-[11px] font-bold text-[#6f6158] text-center">
-                {isSpanish
-                  ? "¿Armando un montón para un proyecto grande? Escribe a "
-                  : "Need a stack for a big project? Email "}
-                <a
-                  href="mailto:pablo@qrbuddy.app"
-                  class="underline underline-offset-2 text-[#1e1714]"
-                >
-                  pablo@qrbuddy.app
-                </a>
-              </p>
-            )}
           </CardBody>
         )}
     </CardModal>
